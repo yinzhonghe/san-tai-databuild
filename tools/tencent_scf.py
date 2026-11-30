@@ -80,8 +80,9 @@ JOBS = [
      'inputs': {}},
     {'key': 'oversold',   'h': 16, 'm': 30, 'wf': 'oversold.yml', 'ref': 'main',
      'inputs': {'skip_fetch': 'false'}},
-    # 自由推演实验室：20:00（收盘+演化后），与证据包自进化平行独立；额度闸防重复烧钱。
-    {'key': 'freelab',    'h': 20, 'm': 0,  'wf': 'freelab.yml',   'ref': 'main',
+    # 自由推演实验室：15:30（收盘后30分钟，网页当天就能看到结果），
+    # 与证据包自进化平行独立；额度闸防重复烧钱。周末不交易，[0..4] 工作日执行。
+    {'key': 'freelab',    'h': 15, 'm': 30, 'wf': 'freelab.yml',   'ref': 'main',
      'inputs': {'force': 'false', 'reason': 'scf_daily'}},
     # 季度任务：5/9/11 月 10 日 16:00（北京时间）；不限星期几（原 schedule 也不限）。
     {'key': 'refresh_basics', 'h': 16, 'm': 0, 'wf': 'refresh-basics.yml', 'ref': 'main',
