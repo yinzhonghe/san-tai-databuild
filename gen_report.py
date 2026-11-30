@@ -1291,10 +1291,12 @@ TIER_MODELS = {
 def max_tokens_for(model):
     """思考型模型必须先留够思考的额度，否则 content 为空、finish_reason=length。
 
-    4.7 也从 8000 提到 12000：参考包式稿子有 10 条新闻全文 + 四段 300 字解读，
-    8000 token 时 JSON 经常写到一半被截断，直接变成解析失败。
+    2026-11-30 修正：5.x 强制思考，思考链本身要吃上万 token。原来 24000 里
+    思考先占用、正文被挤到 length 截断。提到 48000（glm-5.3-flash 支持 128K 输出），
+    给思考留 2 万、正文留 2 万以上，实测才能稳定出完整 JSON。
+    4.7 可关思考，12000 足够。
     """
-    return 24000 if model.startswith('glm-5') else 12000
+    return 48000 if model.startswith('glm-5') else 12000
 
 
 def llm_config():
@@ -1354,9 +1356,11 @@ def call_model(facts, slot, extra_note='', prefer_fast=False, force_models=None)
         raw = b''
         err = ''
         is5 = model.startswith('glm-5')
-        # 5.x 单次要 3.5 分钟，重试一次就等于多等 4 分钟，超时宁可直接降级到 4.x
-        timeout = 240 if is5 else 120
-        delays = [0] if is5 else RETRY_DELAYS
+        # 2026-11-30 修正：5.x 强制思考，240s 读超时是历史失败主因（日志实证
+        # glm-5.3-flash 超时而 glm-4.7 57.8s 成功）。job 上限 30 分钟，
+        # 放宽到 480s 并允许 1 次重试；素材已压到约 2 万字，思考+成文够用。
+        timeout = 480 if is5 else 120
+        delays = [0, 8] if is5 else RETRY_DELAYS
         for i, delay in enumerate(delays):
             if delay:
                 print('[模型] %s 限流/故障，%ds 后重试（第 %d 次）' % (model, delay, i))
