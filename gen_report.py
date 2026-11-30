@@ -1167,23 +1167,23 @@ SYSTEM = """你是 A 股盘面分析师，给一个客户看的看盘网站写�
  "watch": "① …；② …；③ …；④ …（每条带日期/时间点与可验证的数字）"
 }
 
-【四段 points 的写法（每段 250–400 字，硬要求）】
-- 第一段「今天怎么开」：先写外围与今晨发生了什么（指数、期指、亚太盘、商品），
-  再给开盘区间的条件判断，最后列 2–3 个对冲变量。用「第一…第二…第三…」串。
-- 第二段「主线要分两层看」：挑当日最重要的一条产业/政策主线，**必须拆成两层**
-  （例：治理折价 vs 产业需求；情绪冲击 vs 产业趋势；政策托底 vs 流动性到期）。
-  每层都要有具体数字、机构观点、以及受益/受害的板块分层。
-- 第三段「方向排序：做谁、躲谁」：点名 2–3 个最顺方向（政策直接给钱的、资金已经在买的、
-  事件脉冲的），再点名 1–2 个要躲的方向，都要说不追高的理由。
-- 第四段「中期时间轴与盘后关注」必须包含三块，缺一不可：
-  ① **中期预测表浓缩**：挑 2–3 个重大事件，每个写成「事件 → 历史参照（过去同类周期股市怎么走）
-     → 未来 1–3 个月板块影响 → 关键时间节点」。历史参照必须从【历史回测案例库】里挑 1 个最像的案例，
-     写清「案例日期＋当日涨跌数字＋当时结构分化」再对照今天；案例数字只能作类比，不得冒充今日事实。
-     例如存储周期要写 DRAM 强 / NAND 弱的剪刀差、2017/2021 涨价周期的股价表现、12 月合约价与答辩日期。
-  ② **四阶段大盘时间轴**：按「未来两周 / 12 月上旬 / 12 月中下旬 / 次年 1–3 月」四段推演，
-     每段有明确的事件驱动与操作重心，不要笼统说「继续观察」。
-  ③ **三情景区间**：乐观 / 中性 / 悲观各给点位区间与触发条件（点位可作条件位，不得冒充已发生）。
-  最后列今日盘后到明晨要盯的 3–5 件事（带具体时间）。
+【四段 points 的写法（学参考稿的「通俗解读」：每段 180–280 字、四段合计 900–1200 字，硬要求）】
+参考稿的价值在「一段一个判断，说人话」：每段开头一句点题，中间用因果链展开，结尾给可执行结论。
+数字只留最关键的 2–4 个，来源只在关键处带一次；不要把事实包里每个数字都塞进去，
+不要每段都套「第一…第二…第三…」，不要满篇括号里挂来源名。写长了就是堆料，不是深度。
+
+- 第一段「今天怎么开」：外围与今晨发生了什么（挑最关键的 2–3 个数字：指数/期指/商品），
+  然后给出判断——重点不是涨不涨，而是哪个条件决定延续还是兑现；
+  给 1–2 个可验证的观察位或量能条件（必须写成条件句）。
+- 第二段「政策和外部怎么对冲」：挑当天最重要的一条政策/产业主线，拆成「托底的一侧」和「压制的一侧」，
+  用【历史回测案例库】里 1 个最像的案例做类比（必须标注「历史复盘」并写清案例日期＋当日涨跌数字），
+  说清这次和那次的不同。要写成一条因果链，不要两段独立新闻并列。
+- 第三段「结构怎么排」：做谁、躲谁各 1–2 个方向，每个给一句「为什么不追高／为什么能看」的具体理由，
+  用事实里的数字或机构观点支撑。不要罗列板块名单。
+- 第四段「今日盘后关注与中期视角」：先列今日到明晨 3–5 个可验证节点（带具体时间），
+  再用两三句话给中期视角：一个未来两周至 12 月的关键事件、一个更远的时间节点，
+  以及乐观/中性/悲观三种情景各一句（点位＋触发条件；点位只能作条件位，不得冒充已发生）。
+  历史案例只能作类比，绝不能冒充今日事实。
 
 【滚动要求】
 事实包里的「昨日滚动观点」是昨天同一时段的判断。把其中的主线、时间节点、三情景
@@ -1620,8 +1620,15 @@ def style_issues(c, slot='morning'):
     if len(pts) < 4:
         issues.append('points 只有 %d 段（要 4 段）' % len(pts))
     for i, p in enumerate(pts):
-        if len(p) < 220:
+        if len(p) < 170:
             issues.append('第 %d 段只有 %d 字，太短' % (i + 1, len(p)))
+        elif len(p) > 340:
+            # 2026-11-30 事故：此前门禁只有下限，模型为凑 250–400 字把每段写成 500–900 字，
+            # 满篇精确数字和来源括号，可读性远低于参考稿。上限必须同样硬。
+            issues.append('第 %d 段 %d 字，太长（上限 340 字，参考稿 180–280 字）' % (i + 1, len(p)))
+    if pts and sum(len(p) for p in pts) > 1400:
+        issues.append('四段合计 %d 字，堆砌（上限 1400 字，参考稿约 1000 字）'
+                      % sum(len(p) for p in pts))
     news = c.get('news') or []
     if len(news) < 8:
         issues.append('news 只有 %d 条（要 10 条上下）' % len(news))
@@ -1646,8 +1653,9 @@ def style_issues(c, slot='morning'):
         has_case_pct = bool(re.search(r'[-－−]?\d+(?:\.\d+)?\s*%|跌\d|涨\d|跌超|涨超', last))
         if not (has_case_date and has_case_pct):
             issues.append('第四段历史参照缺具体案例日期+涨跌数字（要从回测案例库点名一个）')
-        if not any(k in last for k in ('12月', '12 月', '次年', '1–3月', '1-3月')):
-            issues.append('第四段缺四阶段时间轴（12月/次年1-3月）')
+        if not any(k in last for k in ('12月', '12 月', '次年', '1–3月', '1-3月',
+                                       '未来两周', '两周', '中期', '时间轴', '1月')):
+            issues.append('第四段缺中期时间轴（未来两周/12月/次年任一）')
     one = str(c.get('oneLine') or '')
     # 代码会在 normalize 后追加「数据截至 ...」约 25 字，门禁在追加前跑，
     # 收盘稿带「胜负手 + 条件A/条件C」时按 130 字判，避免误报。
@@ -1655,6 +1663,8 @@ def style_issues(c, slot='morning'):
                    and ('条件A' in one or '条件 A' in one)) else 150
     if len(one) < need or not any(k in one for k in ('胜负手', '关键', '如果', '若', '站稳', '跌破')):
         issues.append('一句话太短或没有胜负手条件句')
+    if len(one) > 330:
+        issues.append('一句话 %d 字，太长（上限 330 字，参考稿 150–280 字）' % len(one))
     # 收盘/午间最致命的错：把盘前预测句式套到已收盘的复盘里。
     if slot == 'close':
         morning_words = ('今天怎么开', '今日怎么开', '今日大概率', '今天大概率',
@@ -1820,9 +1830,9 @@ def read_rolling(slot):
     pts = one.get('points') or []
     out = {'date': st.get('date', ''), '判断': (one.get('oneLine') or '')[:180]}
     if len(pts) >= 2:
-        out['主线分层'] = pts[1][:260]
+        out['主线分层'] = pts[1][:200]
     if len(pts) >= 4:
-        out['时间轴三情景'] = pts[3][:320]
+        out['时间轴三情景'] = pts[3][:220]
     out['关注'] = (one.get('watch') or '')[:220]
     return {k: v for k, v in out.items() if v}
 
@@ -1838,7 +1848,9 @@ def make_rolling_state(old_state, slot, content, today):
     st[slot] = {
         'verdict': content.get('verdict'),
         'oneLine': (content.get('oneLine') or '')[:400],
-        'points': [(p or '')[:500] for p in (content.get('points') or [])],
+        # 2026-11-30：原来每段存 500 字，把当天的堆料稿整段喂给第二天，风格问题逐日累积；
+        # 压到 280 字，与新提示词「每段 180–280 字」一致。
+        'points': [(p or '')[:280] for p in (content.get('points') or [])],
         'watch': (content.get('watch') or '')[:500],
     }
     return st
@@ -1876,27 +1888,36 @@ def main():
     issues = []
     if content:
         unverified = unmatched_numbers(content, facts)
-        # 篇幅门禁：points 四段合计不足 800 字基本就是模型偷懒（实测弱模型只写 230 字），
-        # 这种稿子发出去还不如不发，先让它重写一次
-        thin = sum(len(p) for p in (content.get('points') or [])) < 800
+        # 篇幅门禁双向（2026-11-30）：太短是偷懒，太长是堆料。
+        # 11-30 早报实测四段合计 2700+ 字、每段 500–900 字，满篇数字和来源括号，
+        # 可读性远低于参考稿（约 1000 字），此前门禁只查下限所以一路放任。
+        total_len = sum(len(p) for p in (content.get('points') or []))
+        thin = total_len < 800
+        fat = total_len > 1400 or any(len(p) > 340 for p in (content.get('points') or []))
+        bad_len = thin or fat
         issues = (style_issues(content, args.slot) + comparison_issues(content, facts_raw)
                   + case_as_today_issues(content, facts_raw))
         # 只有「明显有问题」才重写：1–3 个未命中数字多数是「整数关口/目标位」这类合理表述，
         # 为它们重写一次要多花 4 分钟（5.x）并可能降级，不值得
-        if len(unverified) > 3 or thin or issues:
+        if len(unverified) > 3 or bad_len or issues:
             note = []
             if unverified:
                 note.append('上一版有这些数字在事实包里找不到，必须删掉或换成包内的数字：%s'
                             % ', '.join(unverified[:20]))
             if thin:
-                note.append('上一版 points 四段合计不足 800 字，太短了。必须每段 250–400 字，'
-                            '用「第一…第二…第三…」串因果链，每段至少 4 个精确数字，写满。')
+                note.append('上一版 points 四段合计不足 800 字，太短了。必须每段 180–280 字，'
+                            '一段一个判断、说人话，数字只留最关键的 2–4 个。')
+            if fat:
+                note.append('上一版 points 堆料（合计 %d 字）。参考稿每段 180–280 字、四段约 1000 字。'
+                            '请删掉重复的精确数字与来源括号，一段只讲一个判断；'
+                            '不要每段套「第一…第二…第三…」，重写时严格压到每段不超过 340 字。'
+                            % total_len)
             if issues:
-                note.append('上一版写作不合格：%s。请按提示词重写，尤其是四段结构、'
-                            '主线分两层、新闻点名来源、第四段中期时间轴三情景。'
+                note.append('上一版写作不合格：%s。请按提示词重写，'
+                            '尤其四段各 180–280 字、一段一个判断、第四段保留三情景与中期节点。'
                             % '；'.join(issues[:8]))
-            print('[校验] 需要重写：无出处数字 %d 个；points 合计 %d 字；风格问题 %d 项'
-                  % (len(unverified), sum(len(p) for p in (content.get('points') or [])), len(issues)))
+            print('[校验] 需要重写：无出处数字 %d 个；points 合计 %d 字（太长=%s）；风格问题 %d 项'
+                  % (len(unverified), total_len, fat, len(issues)))
             content2, model2, _ = call_model(facts, args.slot, '；'.join(note), prefer_fast=True)
             if content2:
                 u2 = unmatched_numbers(content2, facts)
@@ -1904,9 +1925,10 @@ def main():
                 t1 = sum(len(p) for p in (content.get('points') or []))
                 i2 = (style_issues(content2, args.slot) + comparison_issues(content2, facts_raw)
                      + case_as_today_issues(content2, facts_raw))
-                # 重写轮用快速档，篇幅可能短一点（实测 4.7 比 5.3 少约 5%），
-                # 只要没短过 70%、数字更干净、风格问题不更多就采用，否则会白白退回模板稿
-                ok2 = (len(u2) <= len(unverified) and t2 >= t1 * 0.7 and len(i2) <= len(issues))
+                # 重写轮用快速档。原稿超长时改写稿会短很多，不能再套「不少于原稿 70%」，
+                # 否则好稿反被拒；改为直接检查落在 800–1400 的合理区间即可。
+                len_ok2 = (800 <= t2 <= 1400) if t1 > 1400 else (t2 >= t1 * 0.7 and t2 <= 1400)
+                ok2 = (len(u2) <= len(unverified) and len_ok2 and len(i2) <= len(issues))
                 if ok2:
                     content, model, unverified, issues = content2, model2, u2, i2
                     print('[校验] 重写后：剩 %d 个无出处数字，points %d 字，风格问题 %d 项'
@@ -1924,7 +1946,8 @@ def main():
                     t3 = sum(len(p) for p in (content3.get('points') or []))
                     i3 = (style_issues(content3, args.slot) + comparison_issues(content3, facts_raw)
                      + case_as_today_issues(content3, facts_raw))
-                    if len(u3) <= len(unverified) + 3 and t3 >= t1 * 0.7 and len(i3) <= len(issues) + 1:
+                    len_ok3 = (800 <= t3 <= 1400) if t1 > 1400 else (t3 >= t1 * 0.7 and t3 <= 1400)
+                    if len(u3) <= len(unverified) + 3 and len_ok3 and len(i3) <= len(issues) + 1:
                         content, model, unverified, issues = content3, model3, u3, i3
                         print('[校验] flash 降级稿已由 glm-4.7 替换：剩 %d 个无出处数字，'
                               'points %d 字，风格问题 %d 项' % (len(u3), t3, len(i3)))
