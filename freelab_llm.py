@@ -196,7 +196,7 @@ def call_model(model, key, messages, max_tokens):
             'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
             'Accept': 'application/json', 'User-Agent': 'san-tai-freelab/1.0'})
         try:
-            with urllib.request.urlopen(req, timeout=240) as resp:
+            with urllib.request.urlopen(req, timeout=480) as resp:
                 raw_resp = resp.read().decode('utf-8', 'ignore')
             try:
                 data = json.loads(raw_resp)
@@ -272,7 +272,12 @@ def main():
     if '4.7' in args.model:
         sys.exit('[freelab] 拒绝 glm-4.7')
 
-    max_tokens = int((cons.get('budget') or {}).get('maxTokensPerCall') or 8000)
+    # 2026-11-30 修正：5.x 强制思考，思考链先吃上万 token。原来 8000 让 24000
+    # 思考额度吃满后正文零字（JSON 解析失败）。5.x 给 48000（支持 128K 输出），
+    # 让思考+结构化正文都放得下；constitution 封印不动，仅在脚本侧按模型放大。
+    _base_mt = int((cons.get('budget') or {}).get('maxTokensPerCall') or 8000)
+    max_tokens = 48000 if args.model.startswith('glm-5') else _base_mt
+    print('[freelab] max_tokens=%d（模型=%s）' % (max_tokens, args.model), flush=True)
     obj, usage, err = call_model(args.model, key, [
         {'role': 'system', 'content': system_prompt()},
         {'role': 'user', 'content': build_user_prompt(facts)}], max_tokens)
