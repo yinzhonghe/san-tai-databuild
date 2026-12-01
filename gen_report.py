@@ -35,6 +35,13 @@ try:
 except ImportError:  # 云端若路径不同，尝试同目录绝对加载，绝不因缺模块中断三报
     EA = None
 
+# 事件日历（2026-12-01）：解禁市值/占比 + 未来会议数据节点。
+# 参考稿第四段「中期时间轴」之所以扎实，靠的就是这类带日期的硬信息。
+try:
+    import event_calendar as EC
+except ImportError:
+    EC = None
+
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0 Safari/537.36')
 REPO = os.environ.get('REPORT_REPO', 'yinzhonghe/san-tai-databuild')
@@ -743,6 +750,10 @@ DEEP_QUERY = (
     # A股盘面与结构
     'A股 上周五 收盘 成交额 低点', '沪指 3500 支撑 量能', '两融余额 杠杆资金 流出',
     '板块 涨跌 领涨 领跌', '个股 解禁 业绩预告', '北向资金 外资 A股',
+    # 事件日历（2026-12-01）：本地参考稿信息密度优势的来源，单独定向检索
+    'MSCI 指数 季度调整 A股 剔除 纳入 生效', '富时罗素 指数调整 A股 生效',
+    '限售股解禁 本周 市值 占比', '英伟达 GTC 大会 日期', 'OPEC 会议 产量 日期',
+    '非农 FOMC 议息 时间 财经日历', '重要公司 财报 发布 时间',
 )
 
 
@@ -920,9 +931,20 @@ def build_facts(slot, now_bj=None):
         diag['steps'].append({
             'name': '重大事件强预警扫描', 'ok': True, 'note': ev_note})
 
+    # 事件日历（2026-12-01）：解禁硬数据 + 从快讯/深料抽取的未来会议/数据节点。
+    # 这是本地参考稿「中期时间轴」信息优势的来源。失败只记 diag，不中断三报。
+    cal_events, cal_note = [], '事件日历模块未加载'
+    if EC:
+        try:
+            cal_events, cal_note = EC.collect(scan_items)
+        except Exception as e:
+            cal_note = '失败：%s' % str(e)[:90]
+    step('事件日历(解禁/未来节点)', bool(cal_events), cal_note)
+
     return {'quotes': q, 'futures': fut, 'usd': usd, 'turnover': spot,
             'breadth': breadth, 'sectors_top': top, 'sectors_bottom': bottom,
-            'news': raw_news, 'deep': deep, 'eventAlerts': alerts}, diag
+            'news': raw_news, 'deep': deep, 'eventAlerts': alerts,
+            'eventCalendar': cal_events}, diag
 
 
 def rank_deep(rows, cap=200):
@@ -1094,6 +1116,13 @@ def compact_facts(f, slot):
             '历史类比案例': a['cases'], '结构分化': a['sector'],
             '操作提示': a['action'], '为什么重要': a['why']
         } for a in (f.get('eventAlerts') or [])],
+        # 事件日历（2026-12-01）：解禁市值/占比与未来会议数据节点。
+        # 第四段「中期时间轴」与 watch 必须优先引用这里的真实日期，
+        # 这是参考稿比我们信息密度高的关键来源。
+        '事件日历': [{
+            '日期': e['日期'], '类型': e['类型'],
+            '事件': e['事件'], '来源': e['来源'],
+        } for e in (f.get('eventCalendar') or [])],
         '注意': '以上是本次能抓到的全部数据。正文禁止出现本包里没有的数字；'
                 '涨停/跌停只能照抄「涨跌家数」的 limit_up/limit_down，并按「涨停口径」表述：'
                 '口径是估算时必须写「涨幅超过9.8%的约N只」，绝不能写成真实涨停N只。'
@@ -1101,7 +1130,10 @@ def compact_facts(f, slot):
                 '不要照抄；事件日期与节点可以引用。'
                 '「重大事件预警」里若有条目，按 SYSTEM 里的强预警写作硬要求处理：'
                 'oneLine 点名事件方向、第一段写「⚠事件强预警」、第四段与 watch 给下一节点与证伪条件；'
-                '历史案例数字只作类比，标注「历史复盘」，不得冒充今日事实。',
+                '历史案例数字只作类比，标注「历史复盘」，不得冒充今日事实。'
+                '「事件日历」里的解禁市值/占比与未来会议日期是硬信息：'
+                '第四段中期时间轴至少引用 1 条、watch 至少 1 条带具体日期；'
+                '日历为空就写缺口，不要自己推算日期或照抄范文里的历史日程。',
     }
     return out
 
@@ -1169,10 +1201,12 @@ SYSTEM = """你是 A 股盘面分析师，给一个客户看的看盘网站写�
  "watch": "① …；② …；③ …；④ …（每条带日期/时间点与可验证的数字）"
 }
 
-【四段 points 的写法（学参考稿的「通俗解读」：每段 180–280 字、四段合计 900–1200 字，硬要求）】
+【四段 points 的写法（学参考稿的「通俗解读」：每段 180–400 字、四段合计 900–1800 字为佳）】
 参考稿的价值在「一段一个判断，说人话」：每段开头一句点题，中间用因果链展开，结尾给可执行结论。
+**硬要求是一段一个判断、有因果链，不是字数**——字数只是参考区间。为了把因果说透写到 400 字
+完全合格，不许为了凑短把有判断的段落压成空话；反过来，一段塞超过 14 个数字才是真堆料。
 数字只留最关键的 2–4 个，来源只在关键处带一次；不要把事实包里每个数字都塞进去，
-不要每段都套「第一…第二…第三…」，不要满篇括号里挂来源名。写长了就是堆料，不是深度。
+不要每段都套「第一…第二…第三…」，不要满篇括号里挂来源名。
 
 - 第一段「今天怎么开」：外围与今晨发生了什么（挑最关键的 2–3 个数字：指数/期指/商品），
   然后给出判断——重点不是涨不涨，而是哪个条件决定延续还是兑现；
@@ -1212,6 +1246,15 @@ SYSTEM = """你是 A 股盘面分析师，给一个客户看的看盘网站写�
 - 严禁把重大事件埋在 news 列表或笼统写成「关注政策」。历史上国常会午间定调曾让午后科创50盘中涨超11%，
   早报/午报若漏掉这类信号就是失职。命中的事件就算还没有盘面反应，也要按「即将发生」做强预警。
 - 事件库给出的历史案例数字只是类比，必须标注「历史复盘」，绝不写成今天已发生的事实。
+
+【事件日历：第四段与 watch 的硬信息（2026-12-01 新增）】
+- 事实包「事件日历」含两类真实节点：解禁（标的/解禁市值/占总股本比例，东财数据中心）
+  与未来会议数据日程（MSCI 调整、FOMC、非农、GTC、OPEC 等，从当天快讯深料抽取）。
+- 第四段「中期时间轴」至少点名 1 条日历里的具体日期事件，写清「这个日期会发生什么、
+  为什么值得盯、什么条件下判断失效」；watch 至少 1 条用日历日期做可验证节点。
+- 大额解禁写清标的、市值、占比，并说明对板块情绪的含义（供给压力还是一次性冲击）；
+  数字原样照抄，不要自行换算或推算日期。
+- 日历为空就写「事件日历暂无数据」，不要从范文或记忆里搬历史日程冒充当前已知节点。
 """
 
 # 2026-11-30 根本性修复：此前提示词只用抽象文字「描述」参考稿，模型从未见过真正的好稿，
@@ -1327,11 +1370,12 @@ def call_model(facts, slot, extra_note='', prefer_fast=False, force_models=None)
         # 例如把收盘档强制交给 glm-4.7，避免 flash 降级稿直接上线。
         models = [m.strip() for m in str(force_models).split(',') if m.strip()]
     elif prefer_fast:
-        # 重写轮用快速档：glm-5.x 单次就要 4 分钟，重写再来一次等于翻倍，
-        # 而且实测 4.7 的篇幅只比 5.3 少约 5%，不值得为这 5% 多等 4 分钟
-        fast = [m for m in models if not m.startswith('glm-5')]
-        if fast:
-            models = fast
+        # 2026-12-01 修复：旧逻辑无条件把 glm-5* 踢出重写轮，造成
+        # 「强模型写初稿、弱模型定稿」——5.3 写出 7150 字好稿却被字数门禁打回，
+        # 换 4.7 重写成 4850 字上线，质量倒退（日志实证）。现在重写轮保留全部候选，
+        # 由调用处 force_models=初稿模型，实现「同模型按反馈自我修订」。
+        # 该参数保留只为兼容旧调用，不再筛选模型。
+        pass
     msgs = [
         {'role': 'system', 'content': system_prompt(slot)},
         {'role': 'user', 'content':
@@ -1655,12 +1699,18 @@ def style_issues(c, slot='morning'):
     for i, p in enumerate(pts):
         if len(p) < 170:
             issues.append('第 %d 段只有 %d 字，太短' % (i + 1, len(p)))
-        elif len(p) > 340:
-            # 2026-11-30 事故：此前门禁只有下限，模型为凑 250–400 字把每段写成 500–900 字，
-            # 满篇精确数字和来源括号，可读性远低于参考稿。上限必须同样硬。
-            issues.append('第 %d 段 %d 字，太长（上限 340 字，参考稿 180–280 字）' % (i + 1, len(p)))
-    if pts and sum(len(p) for p in pts) > 1400:
-        issues.append('四段合计 %d 字，堆砌（上限 1400 字，参考稿约 1000 字）'
+        elif len(p) > 480:
+            # 2026-12-01 修正：11-30 曾因 340 字上限把 5.3 的 1484 字好稿判为「堆料」
+            # 并强制换 4.7 重写成 1047 字，质量倒退。字数不能当质量代理——
+            # 真正的问题是「一段塞太多精确数字」。上限放宽到 480，并改用数字密度判定。
+            issues.append('第 %d 段 %d 字，太长（上限 480 字，参考稿 180–280 字）' % (i + 1, len(p)))
+        # 判断密度：一段里塞超过 14 个百分号/金额数字才是真堆料，与篇幅无关。
+        n_num = len(re.findall(r'\d+(?:\.\d+)?\s*(?:%|亿|万亿|元|点|倍)', p))
+        if n_num > 14:
+            issues.append('第 %d 段塞了 %d 个数字，堆料（一段只留最关键的 2–4 个）'
+                          % (i + 1, n_num))
+    if pts and sum(len(p) for p in pts) > 2100:
+        issues.append('四段合计 %d 字，堆砌（上限 2100 字，参考稿约 1000 字）'
                       % sum(len(p) for p in pts))
     news = c.get('news') or []
     if len(news) < 8:
@@ -1925,12 +1975,12 @@ def main():
     issues = []
     if content:
         unverified = unmatched_numbers(content, facts)
-        # 篇幅门禁双向（2026-11-30）：太短是偷懒，太长是堆料。
-        # 11-30 早报实测四段合计 2700+ 字、每段 500–900 字，满篇数字和来源括号，
-        # 可读性远低于参考稿（约 1000 字），此前门禁只查下限所以一路放任。
+        # 篇幅门禁双向：太短是偷懒，真堆料靠数字密度判定（见 style_issues）。
+        # 2026-12-01 放宽：旧上限 1400/340 把 5.3 的 1484 字好稿误杀并强制降级到 4.7；
+        # 现在 2100/480 只拦 11-30 那种 2700+ 字的真堆料，字数不再当质量代理。
         total_len = sum(len(p) for p in (content.get('points') or []))
         thin = total_len < 800
-        fat = total_len > 1400 or any(len(p) > 340 for p in (content.get('points') or []))
+        fat = total_len > 2100 or any(len(p) > 480 for p in (content.get('points') or []))
         bad_len = thin or fat
         issues = (style_issues(content, args.slot) + comparison_issues(content, facts_raw)
                   + case_as_today_issues(content, facts_raw))
@@ -1942,30 +1992,36 @@ def main():
                 note.append('上一版有这些数字在事实包里找不到，必须删掉或换成包内的数字：%s'
                             % ', '.join(unverified[:20]))
             if thin:
-                note.append('上一版 points 四段合计不足 800 字，太短了。必须每段 180–280 字，'
-                            '一段一个判断、说人话，数字只留最关键的 2–4 个。')
+                note.append('上一版 points 四段合计不足 800 字，太短了。每段写到 180–400 字，'
+                            '一段一个判断、把因果说透，数字只留最关键的 2–4 个。')
             if fat:
-                note.append('上一版 points 堆料（合计 %d 字）。参考稿每段 180–280 字、四段约 1000 字。'
-                            '请删掉重复的精确数字与来源括号，一段只讲一个判断；'
-                            '不要每段套「第一…第二…第三…」，重写时严格压到每段不超过 340 字。'
+                note.append('上一版 points 过长（合计 %d 字）。参考稿每段 180–280 字、四段约 1000 字，'
+                            '但字数不是质量指标——关键是「一段一个判断、说人话」。'
+                            '请删掉重复的精确数字与来源括号，一段只留最关键的 2–4 个数字；'
+                            '不要每段套「第一…第二…第三…」。重写时压到每段不超过 480 字。'
                             % total_len)
             if issues:
                 note.append('上一版写作不合格：%s。请按提示词重写，'
-                            '尤其四段各 180–280 字、一段一个判断、第四段保留三情景与中期节点。'
+                            '尤其一段一个判断有因果链、第四段保留三情景与中期节点；'
+                            '字数 180–400 字/段只是参考，不要为凑短牺牲判断。'
                             % '；'.join(issues[:8]))
             print('[校验] 需要重写：无出处数字 %d 个；points 合计 %d 字（太长=%s）；风格问题 %d 项'
                   % (len(unverified), total_len, fat, len(issues)))
-            content2, model2, _ = call_model(facts, args.slot, '；'.join(note), prefer_fast=True)
+            # 2026-12-01：同模型自我修订。旧版传 prefer_fast=True 会把 5.x 全踢掉，
+            # 强模型写初稿、弱模型定稿，质量倒退。这里显式锁定初稿模型重写。
+            content2, model2, _ = call_model(facts, args.slot, '；'.join(note), force_models=model)
             if content2:
                 u2 = unmatched_numbers(content2, facts)
                 t2 = sum(len(p) for p in (content2.get('points') or []))
                 t1 = sum(len(p) for p in (content.get('points') or []))
                 i2 = (style_issues(content2, args.slot) + comparison_issues(content2, facts_raw)
                      + case_as_today_issues(content2, facts_raw))
-                # 重写轮用快速档。原稿超长时改写稿会短很多，不能再套「不少于原稿 70%」，
-                # 否则好稿反被拒；改为直接检查落在 800–1400 的合理区间即可。
-                len_ok2 = (800 <= t2 <= 1400) if t1 > 1400 else (t2 >= t1 * 0.7 and t2 <= 1400)
-                ok2 = (len(u2) <= len(unverified) and len_ok2 and len(i2) <= len(issues))
+                # 2026-12-01 同步放宽重写稿区间到 800–2100，与主门禁一致。
+                # 原稿超长时改写稿会短很多，不能再套「不少于原稿 70%」。
+                len_ok2 = (800 <= t2 <= 2100) if t1 > 2100 else (t2 >= t1 * 0.7 and t2 <= 2100)
+                # 2026-12-01：同模型重写允许风格问题 ±1 项浮动（门禁本身有主观性），
+                # 只要数字没变多、篇幅合理就采用；旧版「问题数不增加」会误杀更好的稿。
+                ok2 = (len(u2) <= len(unverified) and len_ok2 and len(i2) <= len(issues) + 1)
                 if ok2:
                     content, model, unverified, issues = content2, model2, u2, i2
                     print('[校验] 重写后：剩 %d 个无出处数字，points %d 字，风格问题 %d 项'
@@ -1975,7 +2031,10 @@ def main():
                           % (len(unverified), len(u2), t1, t2, len(issues), len(i2)))
             # 2026-11-24 收盘档事故：5.3 超时、4.7 首版 JSON 坏，落到 flash 后风格问题 4 项
             # 却被「问题数不增加」的规则放过。flash 只配当救急，不能在风格不过关时直接上线。
-            if model and model.endswith('flash') and issues:
+            # 2026-12-01：5.3-flash 虽带 flash 后缀，但它是高质量档，不能在风格
+            # 有小瑕疵时被 4.7 整篇替换（正是这次质量倒退的直接原因）。
+            # 只有快速档 flash（4.7-flash / 4-flash）才需要 4.7 补写救急。
+            if model and model.endswith('flash') and not model.startswith('glm-5') and issues:
                 note3 = '；'.join(note + ['上一版由 flash 生成且风格不过关，这次必须按时段写，收盘稿禁止盘前预测句式。'])
                 content3, model3, _ = call_model(facts, args.slot, note3, force_models='glm-4.7')
                 if content3:
@@ -1983,7 +2042,7 @@ def main():
                     t3 = sum(len(p) for p in (content3.get('points') or []))
                     i3 = (style_issues(content3, args.slot) + comparison_issues(content3, facts_raw)
                      + case_as_today_issues(content3, facts_raw))
-                    len_ok3 = (800 <= t3 <= 1400) if t1 > 1400 else (t3 >= t1 * 0.7 and t3 <= 1400)
+                    len_ok3 = (800 <= t3 <= 2100) if t1 > 2100 else (t3 >= t1 * 0.7 and t3 <= 2100)
                     if len(u3) <= len(unverified) + 3 and len_ok3 and len(i3) <= len(issues) + 1:
                         content, model, unverified, issues = content3, model3, u3, i3
                         print('[校验] flash 降级稿已由 glm-4.7 替换：剩 %d 个无出处数字，'
