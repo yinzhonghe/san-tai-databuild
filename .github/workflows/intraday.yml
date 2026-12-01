@@ -65,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODELS: ${{ github.event.inputs.model || 'glm-4.7' }}
+          LLM_MODELS: ${{ github.event.inputs.model || 'glm-5.3-flashx' }}
         run: |
           set -o pipefail
           FORCE=""
