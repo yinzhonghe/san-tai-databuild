@@ -40,7 +40,7 @@ MODELS = os.path.join(LAB, 'models.jsonl')
 CALL_LOG = os.path.join(LAB, 'llm_call_log.jsonl')
 TRIGGER = os.path.join(LAB, 'llm_trigger.json')
 
-DEFAULT_MODEL = 'glm-5.3-flash'
+DEFAULT_MODEL = 'glm-5.3-flashx'
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 CN_TZ = timezone(timedelta(hours=8))
 
