@@ -1,8 +1,8 @@
 runner: Linux / py3.11.18
-[ OK ] 东财 clist 全市场        1869ms  total=3488 diff=20
-[ OK ] 东财 kline(前复权)        844ms  klines=462 末根=2026-11-30,1465.50
-[ OK ] 腾讯实时                1162ms  字段数=175 现价=1465.50
-[ OK ] 同花顺热榜               1726ms  stock_list=100
-[ OK ] 新浪(带Referer)         637ms  var hq_str_sh000001="ָ֤,3600.5376,3606.4868,3674.4922,3674.4
+[ OK ] 东财 clist 全市场        1916ms  total=3488 diff=20
+[ OK ] 东财 kline(前复权)       3431ms  klines=463 末根=2026-12-01,1481.06
+[ OK ] 腾讯实时                 843ms  字段数=175 现价=1481.06
+[ OK ] 同花顺热榜               1250ms  stock_list=100
+[ OK ] 新浪(带Referer)         626ms  var hq_str_sh000001="ָ֤,3644.2012,3674.4922,3653.2225,3667.1
 
 通过 5 / 5
