@@ -39,7 +39,7 @@ OUT = os.path.join(EVO, 'llm_candidates_v3.json')
 CALL_LOG = os.path.join(EVO, 'llm_call_log.jsonl')
 TRIGGER = os.path.join(EVO, 'llm_trigger_v3.json')
 
-DEFAULT_MODEL = 'glm-5.3-flash'
+DEFAULT_MODEL = 'glm-5.3-flashx'
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 CN_TZ = timezone(timedelta(hours=8))
 
