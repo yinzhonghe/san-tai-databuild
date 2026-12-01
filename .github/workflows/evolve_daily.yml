@@ -86,7 +86,14 @@ jobs:
         run: |
           SRC=evolve_v3_llm.py
           [ -f "$SRC" ] || SRC=github_ci/evolve_v3_llm.py
-          python "$SRC" 2>&1 || echo "v3 推演跳过（无 key / 额度不足 / 门槛未达），不影响确定性演化"
+          if python "$SRC" 2>&1; then
+            echo "LLM_CALL_STATUS=success" >> $GITHUB_ENV
+          else
+            RC=$?
+            echo "LLM_CALL_STATUS=failed" >> $GITHUB_ENV
+            echo "[失败] v3 推演调用失败(exit=$RC)，本次未产出草图。" | tee -a llm_failure.log
+            echo "::warning::v3 推演调用失败，本次无 LLM 草图；确定性演化照常。检查 LLM_API_KEY/模型。" 
+          fi
 
       - name: 草图展开注入种群（sketch_variant，待下代 kernel 验证）
         run: |
