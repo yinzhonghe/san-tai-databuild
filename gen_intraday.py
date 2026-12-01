@@ -228,7 +228,7 @@ def event_reasons(facts, daily):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--slot', choices=['am_flash', 'pm_flash', 'event'], required=True)
-    ap.add_argument('--model', default=os.environ.get('LLM_MODELS') or 'glm-4.7')
+    ap.add_argument('--model', default=os.environ.get('LLM_MODELS') or 'glm-5.3-flashx')
     ap.add_argument('--force', action='store_true', help='事件档跳过触发阈值，人工补跑用')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
