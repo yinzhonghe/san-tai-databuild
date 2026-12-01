@@ -132,7 +132,13 @@ jobs:
           # python: can't open file ... 从未真正调过 LLM。两个路径都试，兼容布局。
           LLM_SCRIPT="github_ci/freelab_llm.py"
           if [ ! -f "$LLM_SCRIPT" ]; then LLM_SCRIPT="freelab_llm.py"; fi
-          python "$LLM_SCRIPT" $FORCE 2>&1 || echo "自由推演跳过（无 key 或额度不足），不影响画像/验证/报告"
+          if python "$LLM_SCRIPT" $FORCE 2>&1; then
+            echo "FREELAB_LLM_STATUS=success" >> $GITHUB_ENV
+          else
+            RC=$?
+            echo "[失败] freelab 自由推演调用失败(exit=$RC)，本次无新模型。" | tee -a llm_failure.log
+            echo "::warning::freelab 自由推演失败，本次无新模型；画像/验证照常。检查 LLM_API_KEY/模型。"
+          fi
           python "$LLM_SCRIPT" --dry-run 2>&1 || true
 
       - name: ③ 真实结算逐条验钱（T+3 全样本）
