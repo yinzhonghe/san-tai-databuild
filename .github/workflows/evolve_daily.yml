@@ -46,7 +46,7 @@ jobs:
           if [ -d /tmp/state_sync/learn/evolve ]; then
             mkdir -p learn/evolve
             for f in registry.json population.json live_pool.json constitution.json constitution.seal.json trial_counter.json heartbeat.json judge_log.jsonl data_sources.json panel_gaps.json llm_candidates_v3.json llm_trigger_v3.json llm_call_log.jsonl; do
-              [ -f "/tmp/state_sync/learn/evolve/$f" ] && cp "/tmp/state_sync/learn/evolve/$f" "learn/evolve/$f" && echo "已同步 $f"
+              if [ -f "/tmp/state_sync/learn/evolve/$f" ]; then cp "/tmp/state_sync/learn/evolve/$f" "learn/evolve/$f" && echo "已同步 $f"; fi
             done
           fi
 
