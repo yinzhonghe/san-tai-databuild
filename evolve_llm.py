@@ -39,7 +39,7 @@ STATS_LOG = os.path.join(ROOT, 'learn', 'limitup_stats.jsonl')
 OUT_JSON = os.path.join(ROOT, 'learn', 'limitup_evolution.json')
 
 MIN_SETTLED = 200          # 与 limitup_live.js 的 highN 一致：低于此数不调用模型
-DEFAULT_MODEL = 'glm-5.3-flash'  # 用户有 1797 万专属额度的最新旗舰档；glm-5.3 通用池无额度可用
+DEFAULT_MODEL = 'glm-5.3-flashx'  # 用户有 1797 万专属额度的最新旗舰档；glm-5.3 通用池无额度可用
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 
 CN_TZ = timezone(timedelta(hours=8))
@@ -223,7 +223,7 @@ def main():
     if not key:
         sys.exit('[evolve-llm] 缺 LLM_API_KEY，无法调用模型')
     if '4.7' in model:
-        sys.exit('[evolve-llm] 模型被拒绝：用户要求用有额度的 glm-5.3-flash，不用 glm-4.7')
+        sys.exit('[evolve-llm] 模型被拒绝：用户要求用有额度的 glm-5.3-flashx，不用 glm-4.7')
 
     messages = [
         {'role': 'system', 'content': system_prompt()},
