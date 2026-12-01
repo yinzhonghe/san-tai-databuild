@@ -64,7 +64,26 @@ jobs:
           echo "slot=$SLOT" >> $GITHUB_OUTPUT
           echo "北京 $(TZ=Asia/Shanghai date '+%F %H:%M') → 生成 $SLOT"
 
+      # 互备：本地 WorkBuddy 定时任务若已生成当天早报并写标记，云端跳过，避免重复与覆盖。
+      # 标记由本地脚本 run_local_report.sh 推送成功后写入 data 分支；手动 dry-run 不受影响。
+      - name: 检查本地任务标记
+        id: localcheck
+        if: ${{ github.event.inputs.dry_run != 'true' && steps.pick.outputs.slot == 'morning' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TODAY=$(TZ=Asia/Shanghai date +%Y-%m-%d)
+          MARKER=".local-report-done-${TODAY}"
+          if gh api "repos/${{ github.repository }}/contents/${MARKER}?ref=data" -q .content 2>/dev/null | base64 -d 2>/dev/null | grep -q .; then
+            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "[互备] 本地任务已完成 ${TODAY} 早报（标记 ${MARKER}），云端跳过本次生成。"
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "[互备] 无本地标记，云端继续生成。"
+          fi
+
       - name: 生成
+        if: ${{ steps.localcheck.outputs.skip != 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -81,7 +100,7 @@ jobs:
           python gen_report.py --slot ${{ steps.pick.outputs.slot }} $MODE 2>&1 | tee report-run.log
 
       - name: 提交运行记录（便于回溯，不涉及站点）
-        if: always()
+        if: ${{ always() && steps.localcheck.outputs.skip != 'true' }}
         # 日志提交不参与站点产物；并发补跑时 git rebase 可能冲突，不能让它把整次生成标成失败
         continue-on-error: true
         run: |
@@ -94,7 +113,7 @@ jobs:
           git push || true
 
       - name: 保留产物
-        if: always()
+        if: ${{ always() && steps.localcheck.outputs.skip != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: report-${{ steps.pick.outputs.slot }}
@@ -105,7 +124,7 @@ jobs:
           retention-days: 7
 
       - name: 结果摘要
-        if: always()
+        if: ${{ always() && steps.localcheck.outputs.skip != 'true' }}
         continue-on-error: true
         run: |
           echo "### 三报生成：${{ steps.pick.outputs.slot }}" >> $GITHUB_STEP_SUMMARY
