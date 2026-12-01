@@ -1,8 +1,8 @@
 runner: Linux / py3.11.18
-[ OK ] 东财 clist 全市场        2042ms  total=3488 diff=20
-[ OK ] 东财 kline(前复权)        939ms  klines=463 末根=2026-12-01,1481.06
-[ OK ] 腾讯实时                 863ms  字段数=175 现价=1481.06
-[ OK ] 同花顺热榜               1285ms  stock_list=100
-[ OK ] 新浪(带Referer)         783ms  var hq_str_sh000001="ָ֤,3644.2012,3674.4922,3653.2225,3667.1
+[FAIL] 东财 clist 全市场       20284ms  URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>
+[ OK ] 东财 kline(前复权)        813ms  klines=463 末根=2026-12-01,1481.06
+[ OK ] 腾讯实时                1092ms  字段数=175 现价=1481.06
+[ OK ] 同花顺热榜               1923ms  stock_list=100
+[ OK ] 新浪(带Referer)        1479ms  var hq_str_sh000001="ָ֤,3644.2012,3674.4922,3653.2225,3667.1
 
-通过 5 / 5
+通过 4 / 5
