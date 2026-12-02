@@ -339,61 +339,173 @@ function whyText(s) {
   return why;
 }
 
-/* 每日触发标的：按日期分组输出，每个标的说明触发原因+当前状态+收益。
-   默认最近15个信号日；pending（待结算=最新真前瞻）优先。
-   每天最多展示 MAX_PER_DAY 只（pending 全保留 + 已结算按净收益降序取头部），
-   避免单日数百只把页面撑爆；被截断的只数在 truncated 字段如实标注。 */
+/* ---- kNN 预期结算分：用已结算真前瞻信号做参考库，按特征相似度预测新信号结算收益 ----
+   严格无 look-ahead：参考信号日期必须早于候选信号日期。
+   特征剔除 rsSlope/rsSlope20（全空），其余 18 个字段 z-score 标准化 + 1%/99% 截尾；
+   收益也做 5%/95% 截尾防极端值带偏。距离加权 K 近邻（K=50），叠加模型前瞻战绩。
+   评分仅供排序参考，不是收益预测或承诺。 */
+var KNN_FEATURES = ['ret5', 'ret20', 'ret60', 'volSqueeze20', 'volSqueeze60', 'volRatio5',
+  'volRamp', 'pvrDiv', 'breakout20', 'pullback20', 'maGap20', 'maGap60', 'bodyRatio',
+  'closePos', 'gapPct', 'consecDown', 'streakLimit', 'amtTrend'];
+var KNN_K = 50;
+var TOP_N = 10;
+
+function quantile(sorted, p) {
+  if (!sorted.length) return 0;
+  var i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
+  return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+
+/* 按维度建标准化参考库：vec 已标准化，net 已截尾。 */
+function knnBuildRefs(pool) {
+  var refs = {};
+  pool.forEach(function (s) {
+    if (s.status !== 'settled' || !isNum(s.netRet) || !s.f) return;
+    if (!KNN_FEATURES.every(function (k) { return isNum(s.f[k]); })) return;
+    (refs[s.horizon] = refs[s.horizon] || []).push({
+      date: s.date, mid: s.mid, net: s.netRet,
+      vec: KNN_FEATURES.map(function (k) { return s.f[k]; })
+    });
+  });
+  Object.keys(refs).forEach(function (h) {
+    var arr = refs[h], d = KNN_FEATURES.length;
+    if (!arr.length) { delete refs[h]; return; }
+    var mu = [], sd = [];
+    for (var j = 0; j < d; j++) {
+      var vals = arr.map(function (r) { return r.vec[j]; }).sort(function (a, b) { return a - b; });
+      var lo = quantile(vals, 0.01), hi = quantile(vals, 0.99), sum = 0, n = 0;
+      arr.forEach(function (r) { r.vec[j] = Math.max(lo, Math.min(hi, r.vec[j])); sum += r.vec[j]; n++; });
+      mu[j] = sum / n;
+      var vr = 0;
+      arr.forEach(function (r) { var z = r.vec[j] - mu[j]; vr += z * z; });
+      sd[j] = Math.sqrt(vr / n) || 1;
+      arr.forEach(function (r) { r.vec[j] = (r.vec[j] - mu[j]) / sd[j]; });
+    }
+    var nets = arr.map(function (r) { return r.net; }).sort(function (a, b) { return a - b; });
+    var nlo = quantile(nets, 0.05), nhi = quantile(nets, 0.95);
+    arr.forEach(function (r) { r.net = Math.max(nlo, Math.min(nhi, r.net)); });
+    refs[h] = { arr: arr, mu: mu, sd: sd };
+  });
+  return refs;
+}
+
+/* 给一条候选信号打分：K 近邻加权净收益 + 模型前瞻战绩。 */
+function knnScore(refs, s, modelStat) {
+  var ref = refs[s.horizon];
+  if (!ref || !ref.arr.length || !s.f) return null;
+  if (!KNN_FEATURES.every(function (k) { return isNum(s.f[k]); })) return null;
+  var vec = KNN_FEATURES.map(function (k, j) {
+    var z = (s.f[k] - ref.mu[j]) / ref.sd[j];
+    return Math.max(-5, Math.min(5, z));            // 候选极端值也截尾
+  });
+  var cand = [];
+  ref.arr.forEach(function (r) {
+    if (r.date >= s.date) return;                    // 严格无 look-ahead
+    var d2 = 0;
+    for (var j = 0; j < vec.length; j++) { var z = vec[j] - r.vec[j]; d2 += z * z; }
+    cand.push({ d: Math.sqrt(d2), net: r.net });
+  });
+  if (!cand.length) return null;
+  cand.sort(function (a, b) { return a.d - b.d; });
+  var near = cand.slice(0, KNN_K), wsum = 0, nsum = 0, rawSum = 0;
+  near.forEach(function (r) { var w = 1 / (r.d + 0.5); wsum += w; nsum += w * r.net; rawSum += r.net; });
+  var knnNet = +(nsum / wsum).toFixed(3);
+  var knnMean = +(rawSum / near.length).toFixed(3);
+  var mAvg = modelStat && isNum(modelStat.avgNet) ? modelStat.avgNet : 0;
+  var mWin = modelStat && isNum(modelStat.winRate) ? modelStat.winRate : null;
+  var score = +(0.7 * knnNet + 0.3 * mAvg).toFixed(3);
+  return { score: score, knnNet: knnNet, knnMean: knnMean, knnCount: near.length,
+    modelAvgNet: mAvg, modelWinRate: mWin };
+}
+
+/* 每日触发标的：只展示"可介入"标的（信号日 ∈ 最近 2 个交易日且仍 pending），
+   按 kNN 预期结算分排序，月/周/日分三张榜各 TOP_N；老 pending 折叠为按模型统计摘要。
+   完整清单保留在 allSignals 供展开，不丢数据。 */
 var MAX_PER_DAY = 80;
 function daily(nDays) {
   nDays = nDays || 15;
   var pool = loadJSONL(POOL);
   if (!pool.length) { console.log('[live-pool] 活体池为空，先 --scan'); return null; }
   var models = pickPassedModels();
-  var ruleOf = {};
+  var ruleOf = {}, statOf = {};
   models.forEach(function (m) { ruleOf[m.id] = m.rule && m.rule.when; });
-  // 按日期聚合
-  var byDate = {};
-  pool.forEach(function (s) {
-    var g = byDate[s.date] = byDate[s.date] || { date: s.date, signals: [] };
-    g.signals.push({
+  // 模型前瞻战绩：从 live_pool_state.json 读（--status 已算好）
+  var state = loadJSON(STATE, {});
+  (state.models || []).forEach(function (m) { statOf[m.mid] = m; });
+  // 可介入窗口：最近 2 个真实信号日（不是自然日）
+  var allDates = {};
+  pool.forEach(function (s) { allDates[s.date] = 1; });
+  var recent = Object.keys(allDates).sort().reverse().slice(0, 2);
+  var winSet = {};
+  recent.forEach(function (d) { winSet[d] = 1; });
+  var asOf = BH.loadOHLCV2().asOf;
+  // 构建 kNN 参考库（只用已结算信号）
+  var refs = knnBuildRefs(pool);
+
+  // 可介入候选：信号日在窗口内 + pending
+  var cand = pool.filter(function (s) {
+    return s.status === 'pending' && winSet[s.date] && s.horizon !== 'intradayT0';
+  });
+  var byH = {};
+  cand.forEach(function (s) {
+    var sc = knnScore(refs, s, statOf[s.mid]);
+    var item = {
       code: s.code, name: s.name, mid: s.mid, model: s.mname,
-      horizon: HORIZON_CN[s.horizon] || s.horizon, elite: !!s.elite,
+      horizon: s.horizon, horizonCn: HORIZON_CN[s.horizon] || s.horizon, elite: !!s.elite,
       entryPrice: s.entry && (s.horizon === 'intradayT0' ? s.entry.o : s.entry.c),
-      entryDate: s.entry && s.entry.d,
+      entryDate: s.entry && s.entry.d, date: s.date,
       ruleWhen: ruleOf[s.mid] || [],
       f: { ret5: s.f && s.f.ret5, ret20: s.f && s.f.ret20, ret60: s.f && s.f.ret60,
         consecDown: s.f && s.f.consecDown, volSqueeze60: s.f && s.f.volSqueeze60,
         maGap60: s.f && s.f.maGap60 },
-      status: s.status, netRet: isNum(s.netRet) ? s.netRet : null,
-      benchmark: isNum(s.benchmark) ? s.benchmark : null,
-      excess: isNum(s.excess) ? s.excess : null,
-      exitDate: s.exit && s.exit.d
-    });
+      status: s.status, score: sc
+    };
+    item.why = whyText(item);
+    (byH[s.horizon] = byH[s.horizon] || []).push(item);
   });
-  var dates = Object.keys(byDate).sort().reverse().slice(0, nDays);
-  var days = dates.map(function (d) {
-    var g = byDate[d];
-    // pending 优先，再做净收益降序
-    g.signals.sort(function (a, b) {
-      if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
-      return (b.netRet == null ? -999 : b.netRet) - (a.netRet == null ? -999 : a.netRet);
+  // 各维度榜：按预期分降序，TOP_N 展示，全量保留在 allSignals
+  var boardOrder = ['month', 'week', 'day', 'intradayT0'];
+  var boards = boardOrder.map(function (h) {
+    var arr = byH[h] || [];
+    arr.sort(function (a, b) {
+      var sa = a.score && isNum(a.score.score) ? a.score.score : -999;
+      var sb = b.score && isNum(b.score.score) ? b.score.score : -999;
+      return sb - sa;
     });
-    g.signals.forEach(function (s) { s.why = whyText(s); });
-    var pend = g.signals.filter(function (s) { return s.status === 'pending'; });
-    var settled = g.signals.filter(function (s) { return s.status !== 'pending'; });
-    var shown = pend.concat(settled.slice(0, Math.max(0, MAX_PER_DAY - pend.length)));
-    return { date: d, count: g.signals.length,
-      pending: pend.length, truncated: Math.max(0, g.signals.length - shown.length),
-      signals: shown };
+    return { horizon: h, horizonCn: HORIZON_CN[h] || h, count: arr.length,
+      signals: arr.slice(0, TOP_N), allSignals: arr };
   });
-  var out = { at: todayCN(), dataAsOf: BH.loadOHLCV2().asOf,
-    totalSignals: pool.length, daysShown: days.length,
-    note: '每个标的只用信号日及之前数据命中（当时不知未来）；待结算=已入场等T+N真实收益，已结算=收益已回填。触发原因按模型命中条件解释，仅供研究，不构成投资建议。',
-    days: days };
+  // 老 pending（窗口外）折叠摘要：按模型统计
+  var oldPend = pool.filter(function (s) { return s.status === 'pending' && !winSet[s.date]; });
+  var histByMid = {};
+  oldPend.forEach(function (s) {
+    var g = histByMid[s.mid] = histByMid[s.mid] || { mid: s.mid, name: s.mname,
+      horizon: s.horizon, pending: 0, settled: 0, winRate: null, avgNet: null };
+    g.pending++;
+  });
+  var stMap = {};
+  (state.models || []).forEach(function (m) { stMap[m.mid] = m; });
+  Object.keys(histByMid).forEach(function (mid) {
+    var m = stMap[mid];
+    if (m) { histByMid[mid].settled = m.settled; histByMid[mid].winRate = m.winRate; histByMid[mid].avgNet = m.avgNet; }
+  });
+  var history = { totalPending: oldPend.length, byModel: Object.keys(histByMid).map(function (k) { return histByMid[k]; }) };
+  history.byModel.sort(function (a, b) { return b.pending - a.pending; });
+
+  var out = { at: todayCN(), dataAsOf: asOf,
+    totalSignals: pool.length, totalSettled: pool.filter(function (s) { return s.status === 'settled'; }).length,
+    window: recent, windowNote: '可介入 = 信号日在最近 2 个交易日（' + recent.join('、') + '）且仍待结算；'
+      + '更早信号按信号日价格已无法介入，折叠为历史跟踪摘要。',
+    scoring: { method: 'kNN(18特征 z-score + 5%~95%收益截尾, K=50) × 0.7 + 模型前瞻平均净收益 × 0.3',
+      features: KNN_FEATURES, k: KNN_K, refCount: refs,
+      note: '预期结算分仅供排序参考，基于历史相似信号，不是收益预测或承诺；严格不使用候选信号日及之后的数据。' },
+    boards: boards, history: history,
+    note: '每个标的只用信号日及之前数据命中；可介入清单按预期结算分降序，仅供研究，不构成投资建议。',
+    disclaimer: '真前瞻活体池：信号用 T 日及之前数据入场、T+N 真实收益回填，历史表现非未来承诺，不构成投资建议。' };
   saveJSON(path.join(LAB, 'live_pool_daily.json'), out);
-  console.log('[live-pool] daily: 输出 %d 个信号日 / 展示 %d 只（原始 %d 只，每日上限 %d）',
-    days.length, days.reduce(function (a, d) { return a + d.signals.length; }, 0),
-    days.reduce(function (a, d) { return a + d.count; }, 0), MAX_PER_DAY);
+  console.log('[live-pool] daily: 可介入窗口 %s · 三榜 %s · 历史折叠 %d 条 pending',
+    recent.join('/'), boards.map(function (b) { return b.horizonCn + ' ' + b.count + '只(展示' + b.signals.length + ')'; }).join(' | '),
+    oldPend.length);
   return out;
 }
 
