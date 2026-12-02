@@ -1,0 +1,139 @@
+name: 活体池每日前瞻（云端·腾讯云SCF触发）
+
+# 与本地 automation【二选一】，本 workflow 是云端权威版本。
+# 触发：腾讯云 SCF santai-cron 每天 16:20 dispatch（不用 GitHub schedule，避免漏触发）。
+# 数据：精简行情分片（每票最近120根bar，约9.6MB）存 data 分支 live_shards/，
+#       scan 只需 ma60/ret60 特征 + scanDays7 + T+20 结算，120根足够。
+# 流程：拉分片+状态 → 腾讯接口增量更新 → scan/settle/status/daily → report
+#       → 产物推 data 分支（GitHub Pages），页面远程拉取显示。
+# 小资金前提：只追踪信号表现，低覆盖率是优势，不构成投资建议。
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: '触发原因'
+        required: false
+        default: 'scf_daily'
+      skip_update:
+        description: '跳过行情增量更新（调试用）'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-pool-daily
+  cancel-in-progress: false
+
+jobs:
+  live-pool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 同步状态快照（data 分支：精简分片 + 活体池状态 + 元数据）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/lp_state
+          git clone --depth 1 --branch data "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/lp_state 2>/dev/null
+          echo "--- data 分支快照 ---"
+          ls -lh /tmp/lp_state/ | head -20
+          # 精简分片（9.6MB）：覆盖工作区根目录的全量分片位置（云端全新 checkout，无副作用）
+          if [ -d /tmp/lp_state/live_shards ]; then
+            cp /tmp/lp_state/live_shards/ohlc_v2_*.json.gz ./
+            echo "已同步精简行情分片：$(ls ohlc_v2_*.json.gz | wc -l) 个"
+          else
+            echo "::error::data 分支缺 live_shards/，无法运行"; exit 1
+          fi
+          # 活体池状态（jsonl/json）
+          mkdir -p learn/evolve/freelab
+          for f in live_pool.jsonl live_pool_state.json live_pool_daily.json; do
+            [ -f "/tmp/lp_state/learn/evolve/freelab/$f" ] && cp "/tmp/lp_state/learn/evolve/freelab/$f" learn/evolve/freelab/ && echo "已同步 $f"
+          done
+          # 宪法（云端权威在 data 分支；缺则用 main 自带）
+          cp /tmp/lp_state/constitution.json learn/evolve/ 2>/dev/null || cp /tmp/lp_state/learn/evolve/constitution.json learn/evolve/ 2>/dev/null || echo "宪法随 main（freelab 不依赖封印）"
+          # data.js 元数据（loadMeta 用，白名单）
+          [ -f /tmp/lp_state/data.js ] && cp /tmp/lp_state/data.js ./ && echo "已同步 data.js"
+
+      - name: 1/4 行情增量更新（腾讯批量接口，境外 runner 可达）
+        if: ${{ github.event.inputs.skip_update != 'true' }}
+        run: node tools/update_live_bars.js 2>&1 | tail -20 || echo "行情更新失败，用现有分片继续"
+
+      - name: 2/4 活体池 scan+settle+status+daily
+        run: |
+          node tools/evolve/freelab/live_pool.js --scan --scan-days 7 --settle --status --daily
+          echo "--- 状态摘要 ---"
+          cat learn/evolve/freelab/live_pool_state.json | head -40
+
+      - name: 3/4 生成报告（v2.4.0 全量验证产物，不污染生产）
+        env:
+          FREELAB_VERIFIED_H: learn/evolve/freelab/verified_v24_all.json
+        run: |
+          VH=learn/evolve/freelab/verified_v24_all.json
+          [ -f "$VH" ] || VH=learn/evolve/freelab/verified_horizons.json
+          FREELAB_VERIFIED_H="$VH" node tools/evolve/freelab/report.js
+
+      - name: 4/4 产物推回 data 分支（GitHub Pages 提供页面远程拉取）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/lp_state
+          git config user.name  "livepool-bot"
+          git config user.email "livepool-bot@users.noreply.github.com"
+          W="$GITHUB_WORKSPACE"
+          # 报告（页面远程拉这个）
+          cp "$W/freelab_report.js" ./ && echo "已更新 freelab_report.js"
+          # 活体池状态 + 今日标的
+          mkdir -p learn/evolve/freelab
+          for f in live_pool.jsonl live_pool_state.json live_pool_daily.json; do
+            [ -f "$W/learn/evolve/freelab/$f" ] && cp "$W/learn/evolve/freelab/$f" learn/evolve/freelab/
+          done
+          # 更新后的精简分片（增量 bar 已追加）
+          mkdir -p live_shards
+          for f in "$W"/ohlc_v2_*.json.gz; do
+            [ -f "$f" ] && cp "$f" live_shards/
+          done
+          # 当日摘要
+          python3 - <<'PY'
+          import json, os
+          p='learn/evolve/freelab/live_pool_state.json'
+          try:
+            s=json.load(open(p))
+            day=json.load(open('learn/evolve/freelab/live_pool_daily.json'))
+            days=day.get('days') or []
+            latest=days[0] if days else {}
+            out={'asOf': s.get('asOf'), 'at': s.get('at'),
+                 'signals': s.get('total'), 'settled': s.get('settled'), 'pending': s.get('pending'),
+                 'latestDate': latest.get('date'), 'latestCount': latest.get('count')}
+            open('live_pool_status.json','w').write(json.dumps(out, ensure_ascii=False, indent=2))
+            print('摘要:', out)
+          except Exception as e:
+            print('摘要生成跳过:', e)
+          PY
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无变更，跳过提交"
+          else
+            git commit -m "livepool daily $(date -u +%F) (${{ github.event.inputs.reason }})"
+            git push
+            echo "已推送到 data 分支"
+          fi
+
+      - name: 运行留痕
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: livepool-log
+          path: learn/evolve/freelab/live_pool_state.json
+          if-no-files-found: ignore
+          retention-days: 7
