@@ -222,13 +222,40 @@ function settleInDimension(model, dim, cons, sealOk, baselineWinRate, segFilter)
       var fails = [];
       if (!isNum(m.netRet) || m.netRet <= (gate.minNetRet3Pct || 0)) fails.push('净收益');
       if (!isNum(m.tStat) || m.tStat < minT) fails.push('t≥' + minT);
-      if (!isNum(m.coverage) || m.coverage < hg.minCoveragePct) fails.push('覆盖率<' + hg.minCoveragePct + '%');
+      var covFailIdx = -1;
+      if (!isNum(m.coverage) || m.coverage < hg.minCoveragePct) { covFailIdx = fails.length; fails.push('覆盖率<' + hg.minCoveragePct + '%'); }
       if (!isNum(m.wilsonLower) || m.wilsonLower < hg.minWilson) fails.push('Wilson下界<' + hg.minWilson);
       m.gateApplied = hg;
       if (!isNum(m.excessOverHold) || m.excessOverHold <= 0) fails.push('跑赢基准');
-      resolve({ metrics: m, verdict: fails.length ? 'NOT_PROVEN' : 'PASSED',
-        reason: fails.length ? ('未过门槛: ' + fails.join('、')) : '五关全过（历史回测，非前瞻）',
-        fails: fails });
+
+      /* v2.4.0 极低频特批轨(eliteTrack)：小资金可长期空仓、一年只做几十次高确定性交易，
+         低覆盖率是优势非缺陷。但必须防过拟合：仅当唯一不过的是覆盖率、且 t/净收益/
+         Wilson/超额四项远超常规门槛时放行。常规五关判定完全不变，不改任何已通过模型。 */
+      var elite = (cons.target && cons.target.eliteTrack) || {};
+      var elitePass = false;
+      if (elite.enabled && fails.length === 1 && covFailIdx === 0) {
+        var eliteWilson = isNum(hg.baselineWinRate)
+          ? +(hg.baselineWinRate + (elite.excessPp || 3) / 100).toFixed(4)
+          : (elite.minWilsonLowerWinRate || 0.6);
+        elitePass = isNum(m.coverage) && m.coverage >= (elite.minCoveragePct || 0.1) &&
+          isNum(m.tStat) && m.tStat >= (elite.minTStat || 8) &&
+          isNum(m.netRet) && m.netRet >= (elite.minNetRetPct || 1) &&
+          isNum(m.wilsonLower) && m.wilsonLower >= eliteWilson &&
+          isNum(m.excessOverHold) && m.excessOverHold >= (elite.minExcessOverHoldPct || 0.5);
+        if (elitePass) {
+          m.eliteTrack = true;
+          m.eliteApplied = { minCoveragePct: elite.minCoveragePct, minTStat: elite.minTStat,
+            minNetRetPct: elite.minNetRetPct, minWilson: eliteWilson,
+            minExcessOverHoldPct: elite.minExcessOverHoldPct, label: elite.label || '极低频特批' };
+        }
+      }
+      var verdict = (fails.length === 0 || elitePass) ? 'PASSED' : 'NOT_PROVEN';
+      var reason = verdict === 'PASSED'
+        ? (elitePass ? '极低频特批轨通过（仅覆盖率' + m.coverage + '%<' + hg.minCoveragePct + '%，但t=' + m.tStat +
+            ' 净=' + m.netRet + '% Wilson=' + m.wilsonLower + ' 超额=' + m.excessOverHold + '%远超常规门）'
+          : '五关全过（历史回测，非前瞻）')
+        : ('未过门槛: ' + fails.join('、'));
+      resolve({ metrics: m, verdict: verdict, reason: reason, fails: fails, elitePass: elitePass });
     });
     rl.on('error', function () { resolve({ metrics: null, verdict: 'ERROR', reason: '读取样本失败', fails: ['样本'] }); });
   });
@@ -242,6 +269,9 @@ function baselineOf(dim, cons, segFilter) {
 
 function verifyAll(modelsPath, segment, opts) {
   opts = opts || {};
+  /* 2026-12-02：小资金降门槛后，老模型可能因新门槛直接通过，需能验全部候选。
+     --all-models 时不做 slice(-40)；默认仍只验最近40条，生产链路行为不变。 */
+  var ALL_MODELS = !!opts.allModels;
   var cons = loadJSON(CONST, {});
   var seal = K.verifySeal();
   var hb = holdoutBudget(cons, false);
@@ -257,7 +287,8 @@ function verifyAll(modelsPath, segment, opts) {
       return { filter: f, range: range };
     });
   }
-  var models = loadJSONL(modelsPath || MODELS).slice(-40);
+  var models = loadJSONL(modelsPath || MODELS);
+  if (!ALL_MODELS) models = models.slice(-40);
   return segReady.then(function (seg) {
   var segFilter = seg ? seg.filter : null;
   var dims = DIMENSIONS.map(function (d) {
@@ -317,7 +348,8 @@ function main() {
   var oi = process.argv.indexOf('--out');
   var outPath = oi >= 0 ? process.argv[oi + 1] : null;
   var noBudget = process.argv.indexOf('--no-budget') >= 0;
-  verifyAll(mp, seg, { out: outPath, noBudget: noBudget }).then(function (r) {
+  var allModels = process.argv.indexOf('--all-models') >= 0;
+  verifyAll(mp, seg, { out: outPath, noBudget: noBudget, allModels: allModels }).then(function (r) {
     console.log('[verify-horizons] 模型 %d | 封印 %s%s', r.modelCount, r.sealOk ? '有效' : '失效',
       r.segment ? (' | 切段=' + r.segment.segment + ' 截止' + r.segment.range.max) : '');
     r.dimensions.forEach(function (d) {
