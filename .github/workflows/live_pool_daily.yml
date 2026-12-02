@@ -55,9 +55,12 @@ jobs:
           else
             echo "::error::data 分支缺 live_shards/，无法运行"; exit 1
           fi
-          # 活体池状态（jsonl/json）
+          # 活体池状态 + 报告依赖（报告必须读到 facts/models/verified，否则生成空报告）
           mkdir -p learn/evolve/freelab
-          for f in live_pool.jsonl live_pool_state.json live_pool_daily.json; do
+          for f in live_pool.jsonl live_pool_state.json live_pool_daily.json \
+                   facts.json models.jsonl verified.json verified_horizons.json \
+                   verified_v24_all.json rolling_verify_v23_4models.json \
+                   fundflow_portrait.json llm_call_log.jsonl; do
             [ -f "/tmp/lp_state/learn/evolve/freelab/$f" ] && cp "/tmp/lp_state/learn/evolve/freelab/$f" learn/evolve/freelab/ && echo "已同步 $f"
           done
           # 宪法（云端权威在 data 分支；缺则用 main 自带）
