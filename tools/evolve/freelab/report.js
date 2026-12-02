@@ -23,9 +23,14 @@ var LAB = path.join(EVO, 'freelab');
 var OUT = path.join(ROOT, 'freelab_report.js');
 var FACTS = path.join(LAB, 'facts.json');
 var VERIFIED = path.join(LAB, 'verified.json');
-var VERIFIED_H = path.join(LAB, 'verified_horizons.json');
+/* 2026-12-02 v2.4.0：默认读生产 verified_horizons.json；可用 FREELAB_VERIFIED_H 环境变量
+   指向新产物（如 v2.4.0 全量重验结果），避免直接覆盖生产文件污染样本外额度基准。 */
+var VERIFIED_H = process.env.FREELAB_VERIFIED_H
+  ? (path.isAbsolute(process.env.FREELAB_VERIFIED_H) ? process.env.FREELAB_VERIFIED_H : path.join(ROOT, process.env.FREELAB_VERIFIED_H))
+  : path.join(LAB, 'verified_horizons.json');
 var MODELS = path.join(LAB, 'models.jsonl');
 var CONST = path.join(EVO, 'constitution.json');
+var DAILY = path.join(LAB, 'live_pool_daily.json');
 
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -106,7 +111,12 @@ function build() {
     state: hasFacts
       ? '自由推演实验室已就位：市场画像来自 ' + facts.baseline.tradable.toLocaleString() +
         ' 条真实信号（扣' + fnum(facts.baseline.costPct, 2) + '%成本、一字板剔除）；' +
-        '大模型已提 ' + nModels + ' 个模型；按月主口径分层验证跑出 ' + hPassed.length + ' 个 / T+3次级口径 ' + passed.length + ' 个 / 未证明 ' + notProven.length + ' 个。'
+        '大模型已提 ' + nModels + ' 个模型；四维度分层验证共跑出 ' + hPassed.length + ' 个（月' +
+        hPassed.filter(function (x) { return x.dim === 'month'; }).length + '/周' +
+        hPassed.filter(function (x) { return x.dim === 'week'; }).length + '/日' +
+        hPassed.filter(function (x) { return x.dim === 'day'; }).length + '/日内' +
+        hPassed.filter(function (x) { return x.dim === 'intradayT0'; }).length +
+        '）/ T+3次级口径 ' + passed.length + ' 个 / 未证明 ' + notProven.length + ' 个。'
       : '市场画像未生成：请先运行 node tools/evolve/freelab/facts.js 生成真实数据原料。',
     did: '把 ' + (facts ? facts.baseline.samples.toLocaleString() : '真实') +
       ' 条样本整理成「市场画像」——每个特征按真实取值分 5 档，逐档算信号级净收益/胜率/超额，' +
@@ -186,8 +196,53 @@ function build() {
         return { dim: x.dim, dimName: x.name, id: x.model.id, name: x.model.name,
           thesis: x.model.thesis, metrics: x.model.metrics, at: x.model.at };
       }),
+      eliteCount: hPassed.filter(function (x) { return x.model.metrics && x.model.metrics.eliteTrack; }).length,
+      rolling: (function () {
+        var r = loadJSON(path.join(LAB, 'rolling_verify_v23_4models.json'), null);
+        if (!r || !r.summary) return null;
+        // 去重（滚动输出里个别 ID 重复），按 id 合并取最强
+        var byId = {};
+        r.summary.forEach(function (s) {
+          if (!byId[s.id] || (s.passedYears || 0) > (byId[s.id].passedYears || 0)) byId[s.id] = s;
+        });
+        return { years: r.years && r.years.length, models: Object.keys(byId).map(function (id) {
+          var s = byId[id];
+          return { id: id, passedYears: s.passedYears, positiveExcessYears: s.positiveExcessYears,
+            yearsSeen: s.yearsSeen, avgNet: s.avgNet };
+        }) };
+      })(),
       caution: '历史回测含幸存者偏差与过拟合风险，最差月份回撤大，须经活体前瞻考核，不构成投资建议。'
     },
+    // 真前瞻活体池：6个PASSED模型接真实未来数据，逐日入场→T+N结算→战绩/退役复核
+    livePool: (function () {
+      var st = loadJSON(path.join(LAB, 'live_pool_state.json'), null);
+      if (!st || !st.models) return null;
+      return { at: st.at, dataAsOf: st.dataAsOf, totalSignals: st.totalSignals,
+        totalSettled: st.totalSettled, totalPending: st.totalPending,
+        retireAfter: st.retireAfter, windowNote: st.windowNote, disclaimer: st.disclaimer,
+        models: st.models.map(function (m) {
+          return { mid: m.mid, name: m.name, horizon: m.horizon, elite: m.elite,
+            total: m.total, settled: m.settled, pending: m.pending,
+            winRate: m.winRate, avgNet: m.avgNet, excessRate: m.excessRate,
+            loseStreak: m.loseStreak, retireCandidate: m.retireCandidate, byMonth: m.byMonth };
+        }) };
+    })(),
+    // 每日触发标的清单：按信号日倒序，每个标的说明触发原因/入场价/当前状态/收益
+    dailySignals: (function () {
+      var d = loadJSON(DAILY, null);
+      if (!d || !d.days) return null;
+      return { at: d.at, dataAsOf: d.dataAsOf, totalSignals: d.totalSignals,
+        daysShown: d.daysShown, note: d.note,
+        days: d.days.map(function (day) {
+          return { date: day.date, count: day.count, pending: day.pending,
+            truncated: day.truncated || 0,
+            signals: day.signals.map(function (s) {
+              return { code: s.code, name: s.name, model: s.model, horizon: s.horizon,
+                elite: s.elite, entryPrice: s.entryPrice, status: s.status,
+                netRet: s.netRet, excess: s.excess, exitDate: s.exitDate, why: s.why };
+            }) };
+        }) };
+    })(),
     // 四时间维度推演分类：月 / 周 / 日 / T0ETF·日内，各自真实基准 + 各自验证结论
     dimensions: (verifiedH && verifiedH.dimensions || []).map(function (d) {
       var b = d.baseline || {};
