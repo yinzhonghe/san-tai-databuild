@@ -26,6 +26,7 @@ var CONST = path.join(EVO, 'constitution.json');
 var SAMPLE = path.join(LAB, 'horizon_sample.jsonl');
 var MODELS = path.join(LAB, 'models.jsonl');
 var OUT = path.join(LAB, 'verified_horizons.json');
+var HOLDOUT_BUDGET = path.join(EVO, 'holdout_budget.json');
 
 var R = require('../rules.js');
 var K = require('../kernel.js');
@@ -35,6 +36,43 @@ var VF = require('./verify.js');
 
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
+function saveJSON(p, o) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(o, null, 2) + '\n'); }
+
+/* 2026-12-02：持有期分层门槛。从 constitution.target.horizonGates[dim] 读，
+   缺配置时回退到全局 hardGate（向后兼容，不改老链路行为）。
+   Wilson 两种模式：absolute=绝对阈值；baselineRelative=基线胜率+excessPp 个百分点。 */
+function gateForDim(cons, dimKey, baselineWinRate) {
+  var base = (cons.target && cons.target.hardGate) || {};
+  var hg = ((cons.target && cons.target.horizonGates) || {})[dimKey] || {};
+  var minCov = isNum(hg.minCoveragePct) ? hg.minCoveragePct : (base.minCoveragePct || 2);
+  var minWilson;
+  if (hg.wilsonMode === 'baselineRelative' && isNum(baselineWinRate)) {
+    minWilson = +(baselineWinRate + (hg.excessPp || 2) / 100).toFixed(4);
+  } else if (isNum(hg.minWilsonLowerWinRate)) {
+    minWilson = hg.minWilsonLowerWinRate;
+  } else {
+    minWilson = base.minWilsonLowerWinRate || 0.5;
+  }
+  return { minCoveragePct: minCov, minWilson: minWilson,
+    wilsonMode: hg.wilsonMode || 'absolute', baselineWinRate: baselineWinRate || null };
+}
+
+/* 2026-12-02：样本外验证额度闸（宪法 validation.holdoutQuota 从纸面落地）。
+   每次 verifyAll 消耗 1 次；额度用尽返回 frozen=true，调用方须拒绝继续优化。 */
+function holdoutBudget(cons, consume) {
+  var hv = (cons.validation && cons.validation.holdoutQuota) || {};
+  if (hv.enforced !== true) return { enforced: false, used: 0, limit: hv.initialChecks || 12, frozen: false };
+  var b = loadJSON(HOLDOUT_BUDGET, { used: 0, limit: hv.initialChecks || 12, history: [] });
+  b.limit = hv.initialChecks || 12;
+  if (consume) {
+    b.used = (b.used || 0) + 1;
+    b.history = (b.history || []).concat([{ at: new Date().toISOString(), used: b.used }]);
+    if (b.history.length > 200) b.history = b.history.slice(-200);
+    saveJSON(HOLDOUT_BUDGET, b);
+  }
+  return { enforced: true, used: b.used || 0, limit: b.limit,
+    frozen: (b.used || 0) >= b.limit, freezeMessage: hv.freezeMessage || '验证额度耗尽，等待新数据再优化' };
+}
 function loadJSONL(p) {
   try {
     return fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map(function (l) {
@@ -89,9 +127,10 @@ function compileNew(model) {
 }
 
 /* 在指定维度上结算一个模型：一次流式扫描，同时算该维度全样本基准（中位收益） */
-function settleInDimension(model, dim, cons, sealOk) {
+function settleInDimension(model, dim, cons, sealOk, baselineWinRate) {
   var cost = ((cons.costModel && cons.costModel.totalRoundTripPct) || 0.31);
   var gate = (cons.target && cons.target.hardGate) || {};
+  var hg = gateForDim(cons, dim.key, baselineWinRate);
   var minT = (cons.multipleTesting && cons.multipleTesting.minTStat) || 3;
   var rule = model.rule && model.rule.when && model.rule.when.length ? model.rule : null;
 
@@ -174,8 +213,9 @@ function settleInDimension(model, dim, cons, sealOk) {
       var fails = [];
       if (!isNum(m.netRet) || m.netRet <= (gate.minNetRet3Pct || 0)) fails.push('净收益');
       if (!isNum(m.tStat) || m.tStat < minT) fails.push('t≥' + minT);
-      if (!isNum(m.coverage) || m.coverage < (gate.minCoveragePct || 2)) fails.push('覆盖率');
-      if (!isNum(m.wilsonLower) || m.wilsonLower < (gate.minWilsonLowerWinRate || 0.5)) fails.push('Wilson下界');
+      if (!isNum(m.coverage) || m.coverage < hg.minCoveragePct) fails.push('覆盖率<' + hg.minCoveragePct + '%');
+      if (!isNum(m.wilsonLower) || m.wilsonLower < hg.minWilson) fails.push('Wilson下界<' + hg.minWilson);
+      m.gateApplied = hg;
       if (!isNum(m.excessOverHold) || m.excessOverHold <= 0) fails.push('跑赢基准');
       resolve({ metrics: m, verdict: fails.length ? 'NOT_PROVEN' : 'PASSED',
         reason: fails.length ? ('未过门槛: ' + fails.join('、')) : '五关全过（历史回测，非前瞻）',
@@ -194,6 +234,10 @@ function baselineOf(dim, cons) {
 function verifyAll(modelsPath) {
   var cons = loadJSON(CONST, {});
   var seal = K.verifySeal();
+  var hb = holdoutBudget(cons, false);
+  if (hb.frozen) {
+    return Promise.reject(new Error('[样本外额度闸] ' + hb.freezeMessage + '（' + hb.used + '/' + hb.limit + '）'));
+  }
   var models = loadJSONL(modelsPath || MODELS).slice(-40);
   var dims = DIMENSIONS.map(function (d) {
     return baselineOf(d, cons).then(function (baseline) {
@@ -208,7 +252,7 @@ function verifyAll(modelsPath) {
       var hz = m.horizon || 'day';
       if (!byKey[hz]) hz = 'day';   // 未声明维度默认按日，不丢模型
       tasks.push(settleInDimension(m, DIMENSIONS.filter(function (d) { return d.key === hz; })[0],
-        cons, seal.ok).then(function (r) {
+        cons, seal.ok, byKey[hz].baseline && byKey[hz].baseline.winRate).then(function (r) {
           byKey[hz].models.push({
             id: m.id || ('free_' + String(m.thesis || '').slice(0, 10)),
             name: m.name || '', thesis: m.thesis || '', horizon: hz,
@@ -222,9 +266,11 @@ function verifyAll(modelsPath) {
         d.passedCount = d.models.filter(function (x) { return x.verdict === 'PASSED'; }).length;
         d.notProvenCount = d.models.filter(function (x) { return x.verdict === 'NOT_PROVEN'; }).length;
       });
+      var usedBudget = holdoutBudget(cons, true);   // 本次优化消耗 1 次样本外验证额度
       var result = {
         generatedAt: new Date().toISOString(),
         sealOk: seal.ok, modelCount: models.length,
+        holdoutBudget: usedBudget,
         dimensions: dimResults,
         disclaimer: '四维度全部为历史回测：信号级净收益已扣成本、含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。日内T0只对名称命中跨境/黄金/债券/货币等T+0品种的ETF放行，其余标缺口不编造。'
       };
