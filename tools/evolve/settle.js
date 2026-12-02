@@ -67,6 +67,41 @@ function findBenchmarkRet(rows) {
   return { ret: rets[Math.floor(rets.length / 2)], source: 'market_median_proxy' };
 }
 
+/* 2026-12-02：训练/holdout 时间切分（宪法 validation 从纸面落地）。
+   口径：按 panel 样本日期，取最后 holdoutDays 个自然日为 holdout，之前为 train。
+   规则须在 train 段生成/评分，holdout 段只做一次性验证；默认不切分（传 null）保持老链路行为。
+   maxDate 由调用方从样本扫描获得后传入，避免重复全表扫描。 */
+function splitFilter(segment, maxDate, opts) {
+  var v = cons().validation || {};
+  if (!v.enforced || !maxDate) return null;
+  var days = v.holdoutDays || 20;
+  var end = new Date(maxDate + 'T00:00:00+08:00').getTime();
+  var cut = end - days * 86400000;
+  return function (s) {
+    var t = Date.parse(s.date + 'T00:00:00+08:00');
+    if (!isFinite(t)) return false;
+    return segment === 'holdout' ? (t >= cut) : (t < cut);
+  };
+}
+
+/* 扫描样本日期范围（一次线性扫），返回 {min, max, n}。供 splitFilter 使用。 */
+function scanDateRange(panelFile) {
+  return new Promise(function (resolve) {
+    var p = panelFile || panelPath();
+    var min = null, max = null, n = 0;
+    var rl = require('readline').createInterface({ input: fs.createReadStream(p, { encoding: 'utf8' }), crlfDelay: Infinity });
+    rl.on('line', function (line) {
+      if (!line.trim()) return;
+      var d; try { d = JSON.parse(line).date; } catch (e) { return; }
+      if (!d) return;
+      n++;
+      if (!min || d < min) min = d;
+      if (!max || d > max) max = d;
+    });
+    rl.on('close', function () { resolve({ min: min, max: max, n: n }); });
+  });
+}
+
 /* 核心：对过滤后的样本做信号级结算。
    rule 可为 null（全样本 baseline）。filterFn 可选（时间段/子空间）。
    enrichFn 可选：在 evalRule 之前给 s.f 注入【已编译且可复现】的新特征
@@ -226,4 +261,5 @@ function main() {
 }
 if (require.main === module) main();
 module.exports = { settleStream: settleStream, ablate: ablate, withOpportunityCost: withOpportunityCost,
-  roundTripCostPct: roundTripCostPct, findBenchmarkRet: findBenchmarkRet };
+  roundTripCostPct: roundTripCostPct, findBenchmarkRet: findBenchmarkRet,
+  splitFilter: splitFilter, scanDateRange: scanDateRange };
