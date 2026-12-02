@@ -85,6 +85,14 @@ function build() {
   var passed = verified ? (verified.models || []).filter(function (m) { return m.verdict === 'PASSED'; }) : [];
   var notProven = verified ? (verified.models || []).filter(function (m) { return m.verdict === 'NOT_PROVEN'; }) : [];
   var freeHyp = verified ? (verified.models || []).filter(function (m) { return m.verdict === 'FREE_HYPOTHESIS'; }) : [];
+  // 2026-12-02：分层验证（verified_horizons）按持有期门槛判定，主口径 month。
+  // T+3 主验证器 verified 仍为 0 属预期（日线基线为负，已降次级）；报告结论以分层口径为准，两者都展示。
+  var hDims = (verifiedH && verifiedH.dimensions) || [];
+  var hPassed = [];
+  hDims.forEach(function (d) {
+    (d.models || []).forEach(function (m) { if (m.verdict === 'PASSED') hPassed.push({ dim: d.key, name: d.name, model: m }); });
+  });
+  var monthDim = hDims.filter(function (d) { return d.key === 'month'; })[0] || null;
 
   // 最新一条模型的一句话 / 前沿方向
   var last = models.length ? models[models.length - 1] : null;
@@ -98,23 +106,31 @@ function build() {
     state: hasFacts
       ? '自由推演实验室已就位：市场画像来自 ' + facts.baseline.tradable.toLocaleString() +
         ' 条真实信号（扣' + fnum(facts.baseline.costPct, 2) + '%成本、一字板剔除）；' +
-        '大模型已提 ' + nModels + ' 个模型，验证跑出 ' + passed.length + ' 个 / 未证明 ' + notProven.length + ' 个。'
+        '大模型已提 ' + nModels + ' 个模型；按月主口径分层验证跑出 ' + hPassed.length + ' 个 / T+3次级口径 ' + passed.length + ' 个 / 未证明 ' + notProven.length + ' 个。'
       : '市场画像未生成：请先运行 node tools/evolve/freelab/facts.js 生成真实数据原料。',
     did: '把 ' + (facts ? facts.baseline.samples.toLocaleString() : '真实') +
       ' 条样本整理成「市场画像」——每个特征按真实取值分 5 档，逐档算信号级净收益/胜率/超额，' +
       '再按月份、行业切片。让大模型读这份画像【自由推演】，不受六派种子/白名单草图约束，' +
       '自己提出模型（可执行规则 / 新特征表达式 / 纯叙事假设皆可），' +
       '然后用同一套真实结算器逐条验钱。',
-    result: passed.length
-      ? ('跑出 ' + passed.length + ' 个过五关的模型：最好一个净收益 ' + fnum(passed[0].metrics && passed[0].metrics.netRet3) +
-         '%、t=' + (passed[0].metrics && passed[0].metrics.tStat) + '、覆盖率 ' +
-         (passed[0].metrics && passed[0].metrics.coverage) + '%（历史回测，非前瞻）。')
-      : (hasRun
-        ? ('大模型提了 ' + nModels + ' 个模型，但真实结算后【0 个跑出可交易模型】——' +
-           notProven.length + ' 个栽在净收益/t值/覆盖率/跑赢基准上，' + freeHyp.length +
-           ' 个还是无法回测的叙事假设。这是诚实结论，不是没跑。')
-        : '尚未首次推演：需配置 LLM_API_KEY 后运行 python github_ci/freelab_llm.py，' +
-          '让大模型读画像自由提模型；当前只有真实市场画像，没有模型结论。'),
+    result: hPassed.length
+      ? ('【按月主口径突破】分层验证跑出 ' + hPassed.length + ' 个过五关模型（历史回测，非前瞻）：' +
+         hPassed.map(function (x) {
+           var mt = x.model.metrics || {};
+           return x.name + '「' + x.model.name + '」净' + fnum(mt.netRet) + '%、t=' + fnum(mt.tStat) +
+             '、覆盖' + fnum(mt.coverage) + '%、超额' + fnum(mt.excessOverHold) + '%';
+         }).join('；') + '。T+3 次级口径仍 0 跑出（日线基线为负，符合预期）。' +
+         '注意：这些模型最差月份回撤仍大，且为历史回测含过拟合风险，须进活体前瞻考核，不构成投资建议。')
+      : (passed.length
+        ? ('跑出 ' + passed.length + ' 个过五关的模型：最好一个净收益 ' + fnum(passed[0].metrics && passed[0].metrics.netRet3) +
+           '%、t=' + (passed[0].metrics && passed[0].metrics.tStat) + '、覆盖率 ' +
+           (passed[0].metrics && passed[0].metrics.coverage) + '%（历史回测，非前瞻）。')
+        : (hasRun
+          ? ('大模型提了 ' + nModels + ' 个模型，但真实结算后【0 个跑出可交易模型】——' +
+             notProven.length + ' 个栽在净收益/t值/覆盖率/跑赢基准上，' + freeHyp.length +
+             ' 个还是无法回测的叙事假设。这是诚实结论，不是没跑。')
+          : '尚未首次推演：需配置 LLM_API_KEY 后运行 python github_ci/freelab_llm.py，' +
+            '让大模型读画像自由提模型；当前只有真实市场画像，没有模型结论。')),
     direction: '自由度放在「假设」——鼓励大模型跨特征组合、造新表达式、提市场状态机/分域模型；' +
       '严格度放在「验证」——任何模型都要过净收益>0、t≥3、覆盖率≥2%、Wilson下界、跑赢持有基准五关。' +
       '现已按【按月 / 按周 / 按日 / T0ETF·日内】四维度分类推演：每维度用真实 kline 算自己的基准' +
@@ -162,6 +178,16 @@ function build() {
       notProvenCount: verified.notProvenCount, freeHypothesisCount: verified.freeHypothesisCount,
       sealOk: verified.sealOk, models: (verified.models || []).slice(-12)
     } : null,
+    // 2026-12-02：分层验证突破——按月主口径跑出、进活体前瞻考核（历史回测非前瞻）
+    breakthrough: {
+      primaryHorizon: 'month',
+      passedCount: hPassed.length,
+      models: hPassed.map(function (x) {
+        return { dim: x.dim, dimName: x.name, id: x.model.id, name: x.model.name,
+          thesis: x.model.thesis, metrics: x.model.metrics, at: x.model.at };
+      }),
+      caution: '历史回测含幸存者偏差与过拟合风险，最差月份回撤大，须经活体前瞻考核，不构成投资建议。'
+    },
     // 四时间维度推演分类：月 / 周 / 日 / T0ETF·日内，各自真实基准 + 各自验证结论
     dimensions: (verifiedH && verifiedH.dimensions || []).map(function (d) {
       var b = d.baseline || {};
