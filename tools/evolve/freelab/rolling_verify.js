@@ -26,6 +26,11 @@ var LAB = path.join(EVO, 'freelab');
 var CONST = path.join(EVO, 'constitution.json');
 var MODELS = path.join(LAB, 'models.jsonl');
 var OUT = path.join(LAB, 'rolling_verify.json');
+var oi = process.argv.indexOf('--out');
+if (oi >= 0 && process.argv[oi + 1]) {
+  var oc = process.argv[oi + 1];
+  OUT = path.isAbsolute(oc) ? oc : path.join(ROOT, oc);
+}
 var SAMPLE = process.env.EVOLVE_SAMPLE;
 if (!SAMPLE) { console.error('[rolling] 需设置 EVOLVE_SAMPLE=<样本路径>'); process.exit(1); }
 
@@ -39,21 +44,34 @@ function loadJSONL(p) {
 }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
-/* 目标模型：默认取全样本已 PASSED 的 + 所有 month 候选（便于对比）。
-   可通过 --ids 指定（逗号分隔）。 */
-function pickModels(idsArg) {
+/* 目标模型：默认取四维度全样本已 PASSED 的 + 每维度候选（各取最近若干，便于对比）。
+   2026-12-02：从"只取 month"扩展为四维度全覆盖（用户要求补跑周/日/日内滚动）。
+   可通过 --ids 指定（逗号分隔）、--all 取全部候选。 */
+function pickModels(idsArg, allMode) {
   var all = loadJSONL(MODELS);
   if (idsArg) {
     var want = idsArg.split(',');
     return all.filter(function (m) { return want.indexOf(m.id) >= 0; });
   }
-  var passed = loadJSON(path.join(LAB, 'verified_horizons.json'), {});
+  if (allMode) return all;
+  var passed = loadJSON(path.join(LAB, 'verified_hunt_long.json'), {});
+  if (!passed.dimensions) passed = loadJSON(path.join(LAB, 'verified_horizons.json'), {});
   var passedIds = {};
   (passed.dimensions || []).forEach(function (d) {
     (d.models || []).forEach(function (m) { if (m.verdict === 'PASSED') passedIds[m.id] = 1; });
   });
-  // 取所有月线候选 + 全样本 PASSED 的
-  return all.filter(function (m) { return m.horizon === 'month' || passedIds[m.id]; }).slice(-20);
+  // 每个维度取最近 8 个候选 + 全样本 PASSED 的（四维度都纳入滚动）
+  var byDim = {};
+  all.forEach(function (m) {
+    var h = m.horizon || 'day';
+    (byDim[h] = byDim[h] || []).push(m);
+  });
+  var picked = {};
+  Object.keys(byDim).forEach(function (h) {
+    byDim[h].slice(-8).forEach(function (m) { picked[m.id] = m; });
+  });
+  all.forEach(function (m) { if (passedIds[m.id]) picked[m.id] = m; });
+  return Object.keys(picked).map(function (id) { return picked[id]; }).slice(-60);
 }
 
 function yearFilter(year) {
@@ -68,11 +86,19 @@ function run() {
   var years = (ai >= 0 ? process.argv[ai + 1] : '2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026')
     .split(',').map(function (x) { return parseInt(x, 10); }).filter(Boolean);
   var ii = process.argv.indexOf('--ids');
-  var models = pickModels(ii >= 0 ? process.argv[ii + 1] : null);
-  var monthDim = VH.DIMENSIONS.filter(function (d) { return d.key === 'month'; })[0];
+  var allMode = process.argv.indexOf('--all') >= 0;
+  var models = pickModels(ii >= 0 ? process.argv[ii + 1] : null, allMode);
+  var dimsByKey = {};
+  VH.DIMENSIONS.forEach(function (d) { dimsByKey[d.key] = d; });
+  // 每个模型按其 horizon 选维度；每个维度在该年只需算一次基线
+  var modelDims = {};
+  models.forEach(function (m) { modelDims[m.id] = dimsByKey[m.horizon || 'day'] || dimsByKey.day; });
+  var usedDims = {};
+  models.forEach(function (m) { usedDims[(m.horizon || 'day')] = 1; });
 
-  console.log('[rolling] 样本=%s 模型=%d 年份=%s 封印=%s',
-    path.basename(SAMPLE), models.length, years.join(','), seal.ok ? '有效' : '失效');
+  console.log('[rolling] 样本=%s 模型=%d 年份=%s 封印=%s 维度=%s',
+    path.basename(SAMPLE), models.length, years.join(','), seal.ok ? '有效' : '失效',
+    Object.keys(usedDims).join(','));
 
   var results = [];
   // 串行逐年，避免并发读大文件打爆内存
@@ -80,12 +106,20 @@ function run() {
   years.forEach(function (y) {
     chain = chain.then(function () {
       var f = yearFilter(y);
-      return VH.baselineOf(monthDim, cons, f).then(function (base) {
+      // 该年涉及的每个维度各算一次基线
+      var baseJobs = Object.keys(usedDims).map(function (k) {
+        return VH.baselineOf(dimsByKey[k], cons, f).then(function (b) { return { k: k, b: b }; });
+      });
+      return Promise.all(baseJobs).then(function (baseList) {
+        var bases = {};
+        baseList.forEach(function (x) { bases[x.k] = x.b; });
         var jobs = models.map(function (m) {
-          return VH.settleInDimension(m, monthDim, cons, seal.ok, base && base.winRate, f)
+          var dim = modelDims[m.id];
+          var base = bases[dim.key];
+          return VH.settleInDimension(m, dim, cons, seal.ok, base && base.winRate, f)
             .then(function (r) {
               return {
-                id: m.id, name: m.name || '', verdict: r.verdict, reason: r.reason,
+                id: m.id, name: m.name || '', horizon: dim.key, verdict: r.verdict, reason: r.reason,
                 metrics: r.metrics ? {
                   n: r.metrics.n, netRet: r.metrics.netRet, tStat: r.metrics.tStat,
                   winRate: r.metrics.winRate, wilsonLower: r.metrics.wilsonLower,
@@ -96,12 +130,17 @@ function run() {
             });
         });
         return Promise.all(jobs).then(function (rows) {
-          results.push({ year: y, baseline: base ? {
-            n: base.n, netRet: base.netRet, tStat: base.tStat, winRate: base.winRate
-          } : null, models: rows });
+          var baseSummary = {};
+          Object.keys(bases).forEach(function (k) {
+            baseSummary[k] = bases[k] ? { n: bases[k].n, netRet: bases[k].netRet,
+              tStat: bases[k].tStat, winRate: bases[k].winRate } : null;
+          });
+          results.push({ year: y, baseline: baseSummary, models: rows });
           var pass = rows.filter(function (x) { return x.verdict === 'PASSED'; }).length;
-          console.log('[rolling] %d: 基准净=%s%% t=%s | 模型%d 跑出%d',
-            y, base && base.netRet, base && base.tStat, rows.length, pass);
+          console.log('[rolling] %d: 基准=%s | 模型%d 跑出%d',
+            y, Object.keys(baseSummary).map(function (k) {
+              return k + '净=' + (baseSummary[k] && baseSummary[k].netRet) + '%';
+            }).join(' '), rows.length, pass);
         });
       });
     });
