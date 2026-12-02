@@ -227,21 +227,30 @@ function build() {
             loseStreak: m.loseStreak, retireCandidate: m.retireCandidate, byMonth: m.byMonth };
         }) };
     })(),
-    // 每日触发标的清单：按信号日倒序，每个标的说明触发原因/入场价/当前状态/收益
+    // 每日触发标的：可介入三榜（月/周/日 TOP10，带 kNN 预期结算分）+ 历史折叠摘要
     dailySignals: (function () {
       var d = loadJSON(DAILY, null);
-      if (!d || !d.days) return null;
+      if (!d) return null;
+      // 新版：boards 三榜结构
+      if (d.boards) {
+        return { at: d.at, dataAsOf: d.dataAsOf, totalSignals: d.totalSignals,
+          totalSettled: d.totalSettled, window: d.window, windowNote: d.windowNote,
+          scoring: d.scoring, note: d.note, disclaimer: d.disclaimer,
+          history: d.history,
+          boards: d.boards.map(function (b) {
+            return { horizon: b.horizon, horizonCn: b.horizonCn, count: b.count,
+              signals: b.signals.map(function (s) {
+                return { code: s.code, name: s.name, model: s.model, horizon: s.horizon,
+                  horizonCn: s.horizonCn, elite: s.elite, entryPrice: s.entryPrice,
+                  entryDate: s.entryDate, date: s.date, status: s.status,
+                  score: s.score, why: s.why };
+              }) };
+          }) };
+      }
+      // 兼容旧版 days 结构（历史报告，避免白屏）
+      if (!d.days) return null;
       return { at: d.at, dataAsOf: d.dataAsOf, totalSignals: d.totalSignals,
-        daysShown: d.daysShown, note: d.note,
-        days: d.days.map(function (day) {
-          return { date: day.date, count: day.count, pending: day.pending,
-            truncated: day.truncated || 0,
-            signals: day.signals.map(function (s) {
-              return { code: s.code, name: s.name, model: s.model, horizon: s.horizon,
-                elite: s.elite, entryPrice: s.entryPrice, status: s.status,
-                netRet: s.netRet, excess: s.excess, exitDate: s.exitDate, why: s.why };
-            }) };
-        }) };
+        daysShown: d.daysShown, note: d.note, days: d.days };
     })(),
     // 四时间维度推演分类：月 / 周 / 日 / T0ETF·日内，各自真实基准 + 各自验证结论
     dimensions: (verifiedH && verifiedH.dimensions || []).map(function (d) {
