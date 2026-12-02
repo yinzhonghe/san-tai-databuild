@@ -189,7 +189,13 @@ function build() {
                   needTestTime: !!hb.needTestTime },
     validation: { split: validation.split, holdoutDays: validation.holdoutDays,
                   minSegments: validation.minNonOverlapSegments,
-                  holdoutQuota: (validation.holdoutQuota || {}).initialChecks },
+                  enforced: !!validation.enforced,
+                  holdoutQuota: (validation.holdoutQuota || {}).initialChecks,
+                  holdoutQuotaEnforced: !!(validation.holdoutQuota || {}).enforced,
+                  holdoutUsed: (function () {
+                    try { var b = JSON.parse(fs.readFileSync(path.join(EVO, 'holdout_budget.json'), 'utf8')); return b.used || 0; }
+                    catch (e) { return 0; }
+                  })() },
     heartbeat: { status: hb.status || 'none', date: hb.date || '', gen: hb.gen },
     dailyHistory: daily.slice(-8).map(function (d) {
       return { at: d.at, gen: d.generation, active: d.active, evaluated: d.evaluated };
