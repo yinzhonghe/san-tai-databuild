@@ -27,6 +27,11 @@ function setStage(status, extra) {
   hb.date = today();
   hb.status = status;
   hb.updatedAt = new Date(Date.now() + 8 * 3600000).toISOString();
+  // 2026-12-02：成功推进时清除历史遗留的 error 字段（如 11-27 的 "today is not defined"），
+  // 避免僵尸错误滞留在心跳里误导判活。新报错由调用方显式写入 extra.error。
+  if (status !== 'pending' || (extra && extra.error)) {
+    delete hb.error;
+  }
   Object.keys(extra || {}).forEach(function (k) { hb[k] = extra[k]; });
   if (status === 'published') hb.publishedAt = hb.updatedAt;
   save(hb);
