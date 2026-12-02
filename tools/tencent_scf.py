@@ -75,6 +75,10 @@ JOBS = [
      'inputs': {'slot': 'close', 'dry_run': 'false', 'tier': 'high', 'model': ''}},
     {'key': 'watch_pm',   'h': 15, 'm': 40, 'wf': 'watchdog.yml', 'ref': 'main',
      'inputs': {'slot': 'auto'}},
+    # 16:20 活体池每日前瞻（云端权威版，替代本地 automation 16:10）。
+    # 用 workflow_dispatch 触发，不走 GitHub schedule（后者常漏触发）。
+    {'key': 'livepool',   'h': 16, 'm': 20, 'wf': 'live_pool_daily.yml', 'ref': 'main',
+     'inputs': {'reason': 'scf_daily', 'skip_update': 'false'}},
     # 16:30 双任务：舆情收盘档 + 超跌池（两者互不依赖）
     {'key': 'news_close', 'h': 16, 'm': 30, 'wf': 'news.yml',     'ref': 'main',
      'inputs': {}},
