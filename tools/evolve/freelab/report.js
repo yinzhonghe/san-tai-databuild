@@ -46,7 +46,22 @@ function build() {
   var verifiedH = loadJSON(VERIFIED_H, null);
   var models = loadJSONL(MODELS);
   var cons = loadJSON(CONST, {});
-  var model = (cons.budget && cons.budget.model) || 'glm-5.3-flash';
+  /* 模型名优先取真实调用日志里「最后一次成功调用」的模型：封印 constitution 只读不写，
+     其中的 budget.model 只是预算标签，可能落后于实际使用的模型。缺日志时才回退到它。 */
+  function lastUsedModel() {
+    try {
+      var lines = fs.readFileSync(path.join(LAB, 'llm_call_log.jsonl'), 'utf8').split('\n').filter(Boolean);
+      for (var i = lines.length - 1; i >= 0; i--) {
+        var o = JSON.parse(lines[i]);
+        if (o.error) continue;
+        var m = o.model || (o.models && o.models[0]);
+        if (m) return m;
+      }
+    } catch (e) { /* 缺日志：回退封印预算标签 */ }
+    return null;
+  }
+  var usedModel = lastUsedModel();
+  var model = usedModel || ((cons.budget && cons.budget.model) || 'glm-5.3-flash');
 
   // 市场画像亮点：挑每个特征里「最强档净收益 - 最弱档净收益」最大的几个，展示数据里的真实结构
   var portraitHighlights = [];
@@ -119,6 +134,7 @@ function build() {
     at: todayCN(), generatedAt: new Date().toISOString(),
     version: 'freelab-v2-horizons',
     model: model,
+    modelSource: usedModel ? 'llm_call_log（真实调用）' : 'constitution.budget（封印预算标签）',
     dataAsOf: facts ? facts.dataAsOf : '',
     hasFacts: hasFacts,
     hasRun: hasRun,
