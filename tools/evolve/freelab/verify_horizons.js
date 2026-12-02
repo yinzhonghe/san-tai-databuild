@@ -23,7 +23,9 @@ var ROOT = path.dirname(path.dirname(path.dirname(__dirname)));
 var EVO = path.join(ROOT, 'learn', 'evolve');
 var LAB = path.join(EVO, 'freelab');
 var CONST = path.join(EVO, 'constitution.json');
-var SAMPLE = path.join(LAB, 'horizon_sample.jsonl');
+/* 2026-12-02：长历史滚动验证允许通过 EVOLVE_SAMPLE 环境变量覆盖样本源；
+   默认仍读 horizon_sample.jsonl，生产链路行为完全不变。 */
+var SAMPLE = process.env.EVOLVE_SAMPLE || path.join(LAB, 'horizon_sample.jsonl');
 var MODELS = path.join(LAB, 'models.jsonl');
 var OUT = path.join(LAB, 'verified_horizons.json');
 var HOLDOUT_BUDGET = path.join(EVO, 'holdout_budget.json');
@@ -33,6 +35,12 @@ var K = require('../kernel.js');
 var EXPR = require('../expr.js');
 var FEAT = require('../features.js');
 var VF = require('./verify.js');
+var SETTLE = require('../settle.js');
+
+/* 2026-12-02：样本外验证模式。--segment holdout|train 时用 settle.splitFilter 切段，
+   结果写独立文件，绝不覆盖全样本 verified_horizons.json（保留原 PASSED 作对照）。
+   默认（无 --segment）行为完全不变。 */
+var SEG_OUT = path.join(LAB, 'verified_horizons_holdout.json');
 
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
@@ -127,7 +135,7 @@ function compileNew(model) {
 }
 
 /* 在指定维度上结算一个模型：一次流式扫描，同时算该维度全样本基准（中位收益） */
-function settleInDimension(model, dim, cons, sealOk, baselineWinRate) {
+function settleInDimension(model, dim, cons, sealOk, baselineWinRate, segFilter) {
   var cost = ((cons.costModel && cons.costModel.totalRoundTripPct) || 0.31);
   var gate = (cons.target && cons.target.hardGate) || {};
   var hg = gateForDim(cons, dim.key, baselineWinRate);
@@ -160,6 +168,7 @@ function settleInDimension(model, dim, cons, sealOk, baselineWinRate) {
     rl.on('line', function (line) {
       if (!line.trim()) return;
       var s; try { s = JSON.parse(line); } catch (e) { return; }
+      if (segFilter && !segFilter(s)) return;      // 样本外切段：train/holdout
       if (!dim.filter(s)) return;
       if (s.oneWord) return;                       // 一字板买不进
       var gross = s.y[dim.retKey];
@@ -226,21 +235,33 @@ function settleInDimension(model, dim, cons, sealOk, baselineWinRate) {
 }
 
 /* 一维 baseline（无规则）：只给画像，不判通过 */
-function baselineOf(dim, cons) {
-  return settleInDimension({ rule: null, newFeatures: [] }, dim, cons, true)
+function baselineOf(dim, cons, segFilter) {
+  return settleInDimension({ rule: null, newFeatures: [] }, dim, cons, true, null, segFilter)
     .then(function (r) { return r.metrics; });
 }
 
-function verifyAll(modelsPath) {
+function verifyAll(modelsPath, segment, opts) {
+  opts = opts || {};
   var cons = loadJSON(CONST, {});
   var seal = K.verifySeal();
   var hb = holdoutBudget(cons, false);
   if (hb.frozen) {
     return Promise.reject(new Error('[样本外额度闸] ' + hb.freezeMessage + '（' + hb.used + '/' + hb.limit + '）'));
   }
+  // 样本外切段：先扫日期范围拿 maxDate，再用 settle.splitFilter 生成过滤器（宪法 validation 驱动）
+  var segReady = Promise.resolve(null);
+  if (segment === 'holdout' || segment === 'train') {
+    segReady = SETTLE.scanDateRange(SAMPLE).then(function (range) {
+      var f = SETTLE.splitFilter(segment, range.max, {});
+      if (!f) throw new Error('[样本外] 宪法 validation.enforced 未开启或样本无日期，拒绝切段');
+      return { filter: f, range: range };
+    });
+  }
   var models = loadJSONL(modelsPath || MODELS).slice(-40);
+  return segReady.then(function (seg) {
+  var segFilter = seg ? seg.filter : null;
   var dims = DIMENSIONS.map(function (d) {
-    return baselineOf(d, cons).then(function (baseline) {
+    return baselineOf(d, cons, segFilter).then(function (baseline) {
       return { key: d.key, name: d.name, desc: d.desc, retKey: d.retKey, baseline: baseline, models: [] };
     });
   });
@@ -252,7 +273,7 @@ function verifyAll(modelsPath) {
       var hz = m.horizon || 'day';
       if (!byKey[hz]) hz = 'day';   // 未声明维度默认按日，不丢模型
       tasks.push(settleInDimension(m, DIMENSIONS.filter(function (d) { return d.key === hz; })[0],
-        cons, seal.ok, byKey[hz].baseline && byKey[hz].baseline.winRate).then(function (r) {
+        cons, seal.ok, byKey[hz].baseline && byKey[hz].baseline.winRate, segFilter).then(function (r) {
           byKey[hz].models.push({
             id: m.id || ('free_' + String(m.thesis || '').slice(0, 10)),
             name: m.name || '', thesis: m.thesis || '', horizon: hz,
@@ -266,32 +287,45 @@ function verifyAll(modelsPath) {
         d.passedCount = d.models.filter(function (x) { return x.verdict === 'PASSED'; }).length;
         d.notProvenCount = d.models.filter(function (x) { return x.verdict === 'NOT_PROVEN'; }).length;
       });
-      var usedBudget = holdoutBudget(cons, true);   // 本次优化消耗 1 次样本外验证额度
+      // 诊断性滚动/长历史验证（--no-budget）不消耗样本外额度；正式优化照常消耗
+      var usedBudget = holdoutBudget(cons, !opts.noBudget);
+      var segMeta = seg ? { segment: segment, range: seg.range, cutDays: ((cons.validation || {}).holdoutDays || 20) } : null;
       var result = {
         generatedAt: new Date().toISOString(),
         sealOk: seal.ok, modelCount: models.length,
         holdoutBudget: usedBudget,
+        segment: segMeta,
         dimensions: dimResults,
-        disclaimer: '四维度全部为历史回测：信号级净收益已扣成本、含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。日内T0只对名称命中跨境/黄金/债券/货币等T+0品种的ETF放行，其余标缺口不编造。'
+        disclaimer: seg
+          ? '样本外切段验证：规则在全样本已先生成，此处仅在最后N天独立结算一次；若掉出PASSED说明全样本结论可能过拟合。非前瞻实盘收益，不构成投资建议。'
+          : '四维度全部为历史回测：信号级净收益已扣成本、含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。日内T0只对名称命中跨境/黄金/债券/货币等T+0品种的ETF放行，其余标缺口不编造。'
       };
       fs.mkdirSync(LAB, { recursive: true });
-      fs.writeFileSync(OUT, JSON.stringify(result, null, 2), 'utf8');
+      var outFile = opts.out || (seg ? SEG_OUT : OUT);
+      fs.writeFileSync(outFile, JSON.stringify(result, null, 2), 'utf8');
       return result;
     });
+  });
   });
 }
 
 function main() {
   var mi = process.argv.indexOf('--models');
   var mp = mi >= 0 ? process.argv[mi + 1] : null;
-  verifyAll(mp).then(function (r) {
-    console.log('[verify-horizons] 模型 %d | 封印 %s', r.modelCount, r.sealOk ? '有效' : '失效');
+  var si = process.argv.indexOf('--segment');
+  var seg = si >= 0 ? process.argv[si + 1] : null;
+  var oi = process.argv.indexOf('--out');
+  var outPath = oi >= 0 ? process.argv[oi + 1] : null;
+  var noBudget = process.argv.indexOf('--no-budget') >= 0;
+  verifyAll(mp, seg, { out: outPath, noBudget: noBudget }).then(function (r) {
+    console.log('[verify-horizons] 模型 %d | 封印 %s%s', r.modelCount, r.sealOk ? '有效' : '失效',
+      r.segment ? (' | 切段=' + r.segment.segment + ' 截止' + r.segment.range.max) : '');
     r.dimensions.forEach(function (d) {
       console.log('  %s(%s): baseline净=%s%% t=%s 覆盖=%s%% | 模型%d 跑出%d 未证明%d',
         d.name, d.key, d.baseline && d.baseline.netRet, d.baseline && d.baseline.tStat,
         d.baseline && d.baseline.coverage, d.models.length, d.passedCount, d.notProvenCount);
     });
-    console.log('[verify-horizons] 已写入 %s', OUT);
+    console.log('[verify-horizons] 已写入 %s', outPath || (r.segment ? SEG_OUT : OUT));
   }).catch(function (e) {
     console.error('[verify-horizons] 失败:', e && e.stack || e);
     process.exit(1);
