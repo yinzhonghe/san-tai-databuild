@@ -1,18 +1,18 @@
 {
- "updatedAt": "2026-12-01T12:19:52",
- "asOf": "2026-12-01",
+ "updatedAt": "2026-12-02T12:08:20",
+ "asOf": "2026-12-02",
  "today": {
-  "nStock": 237,
-  "nEtf": 38,
+  "nStock": 224,
+  "nEtf": 40,
   "params": {
    "stop": 8,
    "hold": 20,
    "areaMin": 0.2,
    "minScore": 6.37,
-   "cutScore": 6.74,
+   "cutScore": 6.73,
    "keepPct": 70,
-   "model": "c2026-12-01-0.2-0.3-151-719de4",
-   "trainedAt": "2026-12-01T12:19:26",
+   "model": "c2026-12-02-0.2-0.3-151-4ab79a",
+   "trainedAt": "2026-12-02T12:07:51",
    "oos": {
     "n": 151,
     "win": 71.5,
@@ -190,15 +190,15 @@
   }
  },
  "chan": {
-  "ver": "c2026-12-01-0.2-0.3-151-719de4",
+  "ver": "c2026-12-02-0.2-0.3-151-4ab79a",
   "adopt": true,
   "hold": 20,
   "areaMin": 0.2,
   "minScore": 6.37,
   "keepPct": 70,
-  "cutScore": 6.74,
+  "cutScore": 6.73,
   "nSignals": 488,
-  "trainedAt": "2026-12-01T12:19:26",
+  "trainedAt": "2026-12-02T12:07:51",
   "oos": {
    "n": 151,
    "win": 71.5,
@@ -447,127 +447,127 @@
  },
  "live": {
   "total": 0,
-  "ledger": 1956,
+  "ledger": 2220,
   "byVer": {}
  },
  "verdict": {
-  "updatedAt": "2026-12-01T12:19:52",
-  "total": 20,
-  "scored": 19,
+  "updatedAt": "2026-12-02T12:08:20",
+  "total": 23,
+  "scored": 22,
   "pending": 1,
   "from": "2026-11-19",
-  "to": "2026-12-01",
+  "to": "2026-12-02",
   "byVerdict": {
    "偏消极": {
-    "n": 7,
-    "hit": 85.7,
+    "n": 8,
+    "hit": 75,
     "cover": 0
    },
    "偏积极": {
-    "n": 7,
-    "hit": 85.7,
+    "n": 8,
+    "hit": 87.5,
     "cover": 0
    },
    "中性": {
-    "n": 5,
-    "hit": 40,
+    "n": 6,
+    "hit": 50,
     "cover": 0
    }
   },
   "bySlot": {
    "morning": {
-    "n": 7,
-    "hit": 85.7,
+    "n": 8,
+    "hit": 87.5,
     "cover": 0
    },
    "noon": {
-    "n": 7,
+    "n": 8,
     "hit": 100,
     "cover": null
    },
    "close": {
-    "n": 5,
-    "hit": 20,
+    "n": 6,
+    "hit": 16.7,
     "cover": null
    }
   },
   "recent": [
    {
-    "date": "2026-12-01",
-    "slot": "noon",
-    "verdict": "偏消极",
-    "ret": -0.58,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-12-01",
-    "slot": "morning",
-    "verdict": "偏消极",
-    "ret": -0.58,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-11-30",
-    "slot": "close",
-    "verdict": "偏积极",
-    "ret": -0.58,
-    "hit": false,
-    "covered": null
-   },
-   {
-    "date": "2026-11-30",
+    "date": "2026-12-02",
     "slot": "noon",
     "verdict": "偏积极",
-    "ret": 1.89,
+    "ret": 0.4,
     "hit": true,
     "covered": null
    },
    {
-    "date": "2026-11-30",
-    "slot": "morning",
-    "verdict": "偏积极",
-    "ret": 1.89,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-11-27",
-    "slot": "close",
-    "verdict": "偏积极",
-    "ret": 1.89,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-11-27",
-    "slot": "noon",
-    "verdict": "偏积极",
-    "ret": 3.73,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-11-27",
+    "date": "2026-12-02",
     "slot": "morning",
     "verdict": "中性",
-    "ret": 3.73,
+    "ret": 0.4,
+    "hit": true,
+    "covered": null
+   },
+   {
+    "date": "2026-12-01",
+    "slot": "close",
+    "verdict": "偏消极",
+    "ret": 0.4,
     "hit": false,
+    "covered": null
+   },
+   {
+    "date": "2026-12-01",
+    "slot": "noon",
+    "verdict": "偏消极",
+    "ret": -0.58,
+    "hit": true,
+    "covered": null
+   },
+   {
+    "date": "2026-12-01",
+    "slot": "morning",
+    "verdict": "偏消极",
+    "ret": -0.58,
+    "hit": true,
+    "covered": null
+   },
+   {
+    "date": "2026-11-30",
+    "slot": "close",
+    "verdict": "偏积极",
+    "ret": -0.58,
+    "hit": false,
+    "covered": null
+   },
+   {
+    "date": "2026-11-30",
+    "slot": "noon",
+    "verdict": "偏积极",
+    "ret": 1.89,
+    "hit": true,
+    "covered": null
+   },
+   {
+    "date": "2026-11-30",
+    "slot": "morning",
+    "verdict": "偏积极",
+    "ret": 1.89,
+    "hit": true,
     "covered": null
    }
   ]
  },
  "state": {
   "ready": false,
-  "updatedAt": "2026-12-01T12:19:52",
+  "updatedAt": "2026-12-02T12:08:20",
   "days": 1,
   "need": 20,
   "note": "样本累计中"
  },
  "headline": [
   "缠论一买模型 已启用：样本外 T+20 胜率 71.5%（基线 68.4%，n=151）",
-  "点评已对账 19 次，偏消极 命中 85.7%",
+  "点评已对账 22 次，偏消极 命中 75%",
   "三态校准：样本累计中（每日归档真实快照，20 个交易日后出胜率）"
  ]
 }
