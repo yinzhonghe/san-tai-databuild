@@ -44,7 +44,7 @@ CN_TZ_OFFSET = 8 * 3600
 # 关键：build.yml 原 schedule 触发会走全量构建；改 dispatch 后必须显式传 mode=full，
 #       否则 github.event_name != 'schedule' 会退化成 100 只小样本。
 JOBS = [
-    {'key': 'morning',    'h': 7,  'm': 30, 'wf': 'report.yml',   'ref': 'main',
+    {'key': 'morning',    'h': 7,  'm': 33, 'wf': 'report.yml',   'ref': 'main',
      'inputs': {'slot': 'morning', 'dry_run': 'false', 'tier': 'high', 'model': ''}},
     {'key': 'build',      'h': 7,  'm': 35, 'wf': 'build.yml',    'ref': 'main',
      'inputs': {'mode': 'full'}},
