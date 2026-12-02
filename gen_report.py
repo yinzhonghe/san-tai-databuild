@@ -1323,11 +1323,11 @@ TIER = (os.environ.get('LLM_TIER') or 'high').strip().lower()
 # 各档位的候选模型：5.x 是「高质量档」，始终思考（思考链要吃掉上万 token 才动笔）；
 # 4.x 是标准档，可关闭思考、速度快。降级链一律保留，避免 429 时直接失败。
 TIER_MODELS = {
-    # 5.3-flash 排第一位：它的 1797 万专属额度 2026-12-20 就过期，而 5.3 走通用池（仅 195 万）。
-    # 实测两者质量只差 6%（points 1591 vs 1689）、耗时几乎一样（209s vs 221s），
-    # 所以 5.3 已从候选里去掉——同样的等待时间，没必要去消耗那点宝贵的通用额度。
-    'high': 'glm-5.3-flash,glm-4.7,glm-4.7-flash',
-    'std': 'glm-4.7,glm-4.7-flash,glm-4-flash',
+    # 2026-12-02 更新：glm-4.7 已欠费(1113)、4.7-flash 会 1305 限流，不再作为候选。
+    # glm-5.3-flash 实测超时；glm-5.3-flashx 稳定可用（295万 token 专享包）。
+    # 用户明确要求：线上一律用 5.x 最新模型，不用 4.x 凑合。
+    'high': 'glm-5.3-flashx,glm-5.3-flash',
+    'std': 'glm-5.3-flashx,glm-5.3-flash',
 }
 
 
@@ -2036,7 +2036,8 @@ def main():
             # 只有快速档 flash（4.7-flash / 4-flash）才需要 4.7 补写救急。
             if model and model.endswith('flash') and not model.startswith('glm-5') and issues:
                 note3 = '；'.join(note + ['上一版由 flash 生成且风格不过关，这次必须按时段写，收盘稿禁止盘前预测句式。'])
-                content3, model3, _ = call_model(facts, args.slot, note3, force_models='glm-4.7')
+                # 2026-12-02：4.7 已欠费，改为同模型(flashx)自我修订，不再降级到 4.x
+                content3, model3, _ = call_model(facts, args.slot, note3, force_models=model)
                 if content3:
                     u3 = unmatched_numbers(content3, facts)
                     t3 = sum(len(p) for p in (content3.get('points') or []))
@@ -2045,10 +2046,10 @@ def main():
                     len_ok3 = (800 <= t3 <= 2100) if t1 > 2100 else (t3 >= t1 * 0.7 and t3 <= 2100)
                     if len(u3) <= len(unverified) + 3 and len_ok3 and len(i3) <= len(issues) + 1:
                         content, model, unverified, issues = content3, model3, u3, i3
-                        print('[校验] flash 降级稿已由 glm-4.7 替换：剩 %d 个无出处数字，'
+                        print('[校验] flash 稿已由同模型修订：剩 %d 个无出处数字，'
                               'points %d 字，风格问题 %d 项' % (len(u3), t3, len(i3)))
                     else:
-                        print('[校验] glm-4.7 补写未采用：数字 %d→%d 字数 %d→%d 风格 %d→%d'
+                        print('[校验] 同模型修订未采用：数字 %d→%d 字数 %d→%d 风格 %d→%d'
                               % (len(unverified), len(u3), t1, t3, len(issues), len(i3)))
     # 血泪教训（2026-11-23 试跑）：模型稿 points 1722 字、风格门禁全过，
     # 只因 4 个数未在事实包里命中就被整篇换成模板稿——模板稿全是 None，
