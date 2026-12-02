@@ -1,0 +1,100 @@
+{
+  "_doc": "三态自进化 v2 · 冻结锚点（L2/T2 定稿）。此文件是优化器够不到的宪法：所有 kernel、目标函数、baseline、验证段切分都在这里。hash 由 tools/evolve/kernel.js 校验，不一致则拒绝运行。模型只能提修改建议（写入 proposals），无权直接改本文件；改本文件必须人工确认并重新生成 hash。",
+  "version": "2.1.0",
+  "frozenAt": "2026-12-02",
+  "goal": "挣钱：在盘整→启动前1~3天发出可交易信号，使信号级净期望收益>0且统计稳健",
+  "revision20261202": "口径调整：主攻按月T+20(primaryHorizon=month)，T+3降为次级观察；门槛按持有期分层；LLM额度1→3；时间切分与样本外额度从纸面改为执行。人工确认后重新封印。worstSegment稳健约束保留不动。",
+  "target": {
+    "metric": "signalNetRet3",
+    "primaryHorizon": "month",
+    "secondaryHorizon": "day",
+    "definition": "主口径：T收盘买→T+20收盘卖(按月,month)；次级：T收盘买→T+3收盘卖(按日,day)。一字板/涨跌停剔除；扣佣金+印花税+滑点",
+    "hardGate": {
+      "minNetRet3Pct": 0,
+      "minWilsonLowerWinRate": 0.5,
+      "minCoveragePct": 2.0,
+      "minSharpeLike": 0,
+      "maxConsecutiveLossDays": 3
+    },
+    "horizonGates": {
+      "_doc": "门槛按持有期分层。2026-12-02 新增；月线低频信号天然覆盖率低，2% 门槛结构性错配。baseWilsonMode=baselineRelative 指 Wilson 下界须高于同期基线胜率+excessPp 个百分点，而非绝对0.5（月线基线胜率仅47.24%）。",
+      "day": { "minCoveragePct": 2.0, "wilsonMode": "absolute", "minWilsonLowerWinRate": 0.5 },
+      "week": { "minCoveragePct": 2.0, "wilsonMode": "absolute", "minWilsonLowerWinRate": 0.5 },
+      "month": { "minCoveragePct": 1.0, "wilsonMode": "baselineRelative", "excessPp": 2.0 },
+      "intradayT0": { "minCoveragePct": 2.0, "wilsonMode": "absolute", "minWilsonLowerWinRate": 0.5 }
+    },
+    "opportunityCost": {
+      "benchmark": "CSI300",
+      "requireExcessOverHold": true,
+      "note": "净收益必须跑赢同期持有沪深300；否则不如躺平"
+    }
+  },
+  "costModel": {
+    "commissionPctPerSide": 0.03,
+    "stampTaxPctSell": 0.05,
+    "slippagePctPerSide": 0.1,
+    "totalRoundTripPct": 0.31,
+    "note": "A股短线双边佣金0.03%×2(0.06)+卖出印花税0.05+滑点0.1%×2(0.2) = 0.31%/次；保守估计。2026-11-26 修正：原写0.21漏算了一半滑点"
+  },
+  "baseline": {
+    "frozen": true,
+    "hitRate": 5.41,
+    "signalRet3": -0.5671,
+    "note": "来自 v2 panel.jsonl 全样本信号级口径：每个信号扣成本0.31%后平均净收益-0.567%，胜率41.8%；固定标尺不漂移，仅作参照",
+    "frozenAt": "2026-11-26",
+    "winRate": 41.81
+  },
+  "validation": {
+    "split": "chronological",
+    "trainEndDaysAgo": 80,
+    "holdoutDays": 20,
+    "minNonOverlapSegments": 3,
+    "enforced": true,
+    "enforcedAt": "2026-12-02",
+    "note": "2026-12-02 从纸面改为执行：settleStream 支持 train/holdout 切分，规则在训练段生成、holdout段验证。",
+    "holdoutQuota": {
+      "initialChecks": 12,
+      "enforced": true,
+      "counterFile": "learn/evolve/holdout_budget.json",
+      "note": "样本外验证段是有限资源；每次优化消耗一次额度，额度耗尽强制冻结等待新数据。2026-12-02 落地计数器。",
+      "freezeMessage": "验证额度耗尽，等待新数据再优化"
+    }
+  },
+  "multipleTesting": {
+    "method": "bonferroni+deflated",
+    "globalTrialCounter": true,
+    "minTStat": 3.0,
+    "note": " Harvey/Liu/Zhu：金融因子新发现 t 值应≥3.0；试验次数越多门槛越高，按全局累计试验数校正"
+  },
+  "elo": {
+    "use": "breeding_weight_only",
+    "neverAsAdoptionGate": true,
+    "k": 32,
+    "initialRating": 1500,
+    "note": "Elo 只决定谁当变异父母；能否进 active 永远只看绝对净收益门槛"
+  },
+  "budget": {
+    "llmCallsPerDayMax": 3,
+    "testTimeRoundsMax": 3,
+    "maxTokensPerCall": 8000,
+    "model": "glm-5.3-flashx",
+    "note": "2026-12-02：LLM额度1→3(宽度搜索+深度迭代各1次+余量)，模型改flashx。注意此字段仅为报告显示名，实际调用模型以 llm_call_log.jsonl 最后一次成功记录为准（2026-12-02 修复）。"
+  },
+  "evidence": {
+    "requiredForActive": [
+      "ruleDsl",
+      "ablation",
+      "netRet3",
+      "coverage",
+      "opportunityCost",
+      "lineage",
+      "reproducibility"
+    ],
+    "note": "证据包准入：缺任一项不准进 active、不准写汇报；模型自然语言解释不算证据"
+  },
+  "rollback": {
+    "consecutiveLosingDays": 3,
+    "maxChangesPerDay": 2,
+    "note": "连续3天跑输自动退役；每天最多写回2条"
+  }
+}
