@@ -38,22 +38,29 @@ function isNum(v) { return typeof v === 'number' && isFinite(v); }
 function r3(v) { return isNum(v) ? +v.toFixed(3) : null; }
 function retPct(a, b) { return (isNum(a) && isNum(b) && a > 0) ? +((b / a - 1) * 100).toFixed(3) : null; }
 
-/* 读 ohlc_v2 8 分片 → {bars:{code:[{d,o,h,l,c,v}]}, asOf, beg} */
+/* 读 ohlc_v2 8 分片 + T0 ETF 分片 → {bars:{code:[{d,o,h,l,c,v}]}, asOf, beg}
+   2026-12-02：合并 ohlc_v2_etf.json.gz（54 只 T0 ETF 的腾讯后复权长历史），
+   否则 intradayT0 维度在长历史上 n=0 物理无解。两个分片格式一致，ETF 分片单独存在不覆盖股票分片。 */
 function loadOHLCV2() {
   var bars = {}, asOf = '', beg = '', parts = 0;
-  for (var p = 0; p < 8; p++) {
-    var f = path.join(ROOT, 'ohlc_v2_p' + p + '.json.gz');
-    if (!fs.existsSync(f)) continue;
-    var d = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
-    asOf = d.asOf || asOf; beg = d.beg || beg; parts++;
-    Object.keys(d.codes || {}).forEach(function (code) {
-      var raw = d.codes[code].bars || [];
-      // v2 顺序 [date,o,c,h,l,v] → {d,o,h,l,c,v}
-      bars[code] = raw.map(function (b) {
-        return { d: b[0], o: b[1], h: b[3], l: b[4], c: b[2], v: b[5] };
+  var files = [];
+  for (var p = 0; p < 8; p++) files.push(path.join(ROOT, 'ohlc_v2_p' + p + '.json.gz'));
+  var etfFile = path.join(ROOT, 'ohlc_v2_etf.json.gz');
+  if (fs.existsSync(etfFile)) files.push(etfFile);   // 追加 ETF 分片
+  files.forEach(function (f) {
+    if (!fs.existsSync(f)) return;
+    try {
+      var d = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
+      asOf = d.asOf || asOf; beg = d.beg || beg; parts++;
+      Object.keys(d.codes || {}).forEach(function (code) {
+        var raw = d.codes[code].bars || [];
+        // v2 顺序 [date,o,c,h,l,v] → {d,o,h,l,c,v}
+        bars[code] = raw.map(function (b) {
+          return { d: b[0], o: b[1], h: b[3], l: b[4], c: b[2], v: b[5] };
+        });
       });
-    });
-  }
+    } catch (e) { console.log('[long-horizon] 分片读取失败 ' + path.basename(f) + ': ' + e.message); }
+  });
   return { bars: bars, asOf: asOf, beg: beg, parts: parts };
 }
 
@@ -75,12 +82,13 @@ function build(opts) {
   opts = opts || {};
   var STEP = Math.max(1, opts.step || 25);
   var WARM = 60, TAIL = 20;   // TAIL=20 因为 d20 需要 T+20
+  var outFile = opts.out || OUT;
   var uni = loadOHLCV2(), meta = loadMeta();
   var st = { parts: uni.parts, beg: uni.beg, asOf: uni.asOf, step: STEP,
     totalCodes: 0, usedCodes: 0, shortHist: 0, stSkipped: 0, noIndustry: 0,
     rows: 0, oneWord: 0, t0Eligible: 0, d1: 0, d5: 0, d20: 0, intra: 0,
     firstDate: '', lastDate: '', byYear: {} };
-  var stream = opts.check ? null : fs.createWriteStream(OUT, { encoding: 'utf8' });
+  var stream = opts.check ? null : fs.createWriteStream(outFile, { encoding: 'utf8' });
 
   Object.keys(uni.bars).forEach(function (code) {
     st.totalCodes++;
@@ -127,7 +135,7 @@ function build(opts) {
     stream.end();
     st.generatedOn = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
     fs.mkdirSync(LAB, { recursive: true });
-    fs.writeFileSync(STATUS, JSON.stringify(st, null, 2) + '\n');
+    fs.writeFileSync(opts.status || STATUS, JSON.stringify(st, null, 2) + '\n');
   }
   return st;
 }
@@ -136,15 +144,19 @@ function main() {
   var si = process.argv.indexOf('--step');
   var step = si >= 0 ? parseInt(process.argv[si + 1], 10) : 25;
   var check = process.argv.indexOf('--check') >= 0;
+  var oi = process.argv.indexOf('--out');
+  var outFile = oi >= 0 ? process.argv[oi + 1] : null;
   var t0 = Date.now();
-  var s = build({ step: step, check: check });
+  var s = build({ step: step, check: check, out: outFile,
+    status: outFile ? outFile.replace(/\.jsonl$/, '_status.json') : null });
   console.log('[long-horizon] %s | 分片 %d · 代码 %d/%d · 采样步长 %d · 样本 %d · 一字板 %d · %ds',
     check ? '检查' : '生成', s.parts, s.usedCodes, s.totalCodes, s.step, s.rows, s.oneWord,
     Math.round((Date.now() - t0) / 1000));
   console.log('[long-horizon] 有效收益 d1=%d d5=%d d20=%d intra=%d | %s~%s | 年份分布 %s',
     s.d1, s.d5, s.d20, s.intra, s.firstDate, s.lastDate,
     Object.keys(s.byYear).sort().map(function (y) { return y + ':' + s.byYear[y]; }).join(' '));
-  if (!check) console.log('[long-horizon] 已写入 %s 与 %s', OUT, STATUS);
+  if (!check) console.log('[long-horizon] 已写入 %s 与 %s', outFile || OUT,
+    outFile ? outFile.replace(/\.jsonl$/, '_status.json') : STATUS);
 }
 if (require.main === module) main();
 module.exports = { build: build, loadOHLCV2: loadOHLCV2 };
