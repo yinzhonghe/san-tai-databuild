@@ -68,7 +68,9 @@ def build():
     sc = load_js(fetch("dashboard/scan_data.js"))
 
     out = {
-        "builtAt": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        # 固定写北京时间：云端 runner 是 UTC，页面比较新旧不能因时区判反
+        "builtAt": datetime.datetime.now(
+            datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "source": "https://github.com/yinzhonghe/a-share-regime-radar (MIT)",
         "dashDate": d.get("date"),
         "dashTs": d.get("ts"),
