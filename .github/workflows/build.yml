@@ -106,7 +106,7 @@ jobs:
                 || echo "data 分支暂无 $f，跳过"
             done
             # 活体池子目录产物（live_pool_daily.yml 每天 16:20 推）：整目录带回，否则被强推清掉
-            for f in learn/evolve/freelab/live_pool.jsonl learn/evolve/freelab/live_pool_state.json learn/evolve/freelab/live_pool_daily.json; do
+            for f in learn/evolve/freelab/live_pool.jsonl learn/evolve/freelab/live_pool_state.json learn/evolve/freelab/live_pool_daily.json learn/evolve/freelab/strength_factors.json learn/evolve/freelab/strength_mine_log.jsonl; do
               curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/$f?ref=data" \
                 | python -c "import sys,json,base64,os;d=json.load(sys.stdin);os.makedirs(os.path.dirname('/tmp/pub/$f'),exist_ok=True);open('/tmp/pub/$f','wb').write(base64.b64decode(d['content']))" \
