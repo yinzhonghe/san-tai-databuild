@@ -116,10 +116,35 @@ def hunt_system_prompt():
     )
 
 
-def build_hunt_prompt(facts, fb_text):
+def strength_clue_text():
+    """读 strength_factors.json 的强势规律线索，注入下一轮 LLM 提示。
+       强势票是事后标签，但线索里的 when 条件只用信号日已知特征，无未来信息。
+       线索是搜索方向建议，不是已验证规则，仍需 verify_horizons 验证通过才升级。"""
+    p = os.path.join(ROOT, 'learn', 'evolve', 'freelab', 'strength_factors.json')
+    d = FL.load_json(p, None)
+    if not d or not d.get('clues'):
+        return '（暂无强势规律线索：可先跑 node tools/evolve/freelab/strength_mine.js）'
+    lines = []
+    by_h = {}
+    for c in d['clues']:
+        by_h.setdefault(c.get('horizon', '?'), []).append(c)
+    for h, cs in by_h.items():
+        lines.append('[%s]' % h)
+        for c in cs[:8]:
+            w = c.get('when') or {}
+            lines.append('  - %s（when: %s %s %s~%s，富集%s×，仅作方向参考，须独立验证）' % (
+                c.get('text', ''), w.get('f'), w.get('op'), w.get('lo'), w.get('hi'), c.get('lift')))
+    return '\n'.join(lines)
+
+
+def build_hunt_prompt(facts, fb_text, strength_text=''):
     pack = json.loads(FL.build_user_prompt(facts).split('：\n', 1)[-1])
     pack['searchLedger'] = fb_text
-    return ('以下是【真实市场画像】+【持续搜索台账】。请针对各维度当前最优的差距做结构性改进，'
+    pack['strengthMineClues'] = strength_text or ''
+    return ('以下是【真实市场画像】+【持续搜索台账】+【强势票挖出的规律线索】。'
+            '强势线索是从"事后最强势的票"反推其【信号日已知特征】的富集档位——这是已被真金白银验证过的强势共性，'
+            '优先围绕这些档位设计新规则（可用线索的 when 阈值起步再做结构性改进），但不得直接照搬：'
+            '每条仍需经 verify_horizons 全样本验证五关。请针对各维度当前最优的差距做结构性改进，'
             '提出能跑赢对应维度基线+2pp 的新模型（月线基线为正，周/日/日内基线为负，超额>0 即可）：\n'
             + json.dumps(pack, ensure_ascii=False)[:64000])
 
@@ -214,6 +239,8 @@ def main():
         sys.exit('[hunt] 缺 facts.json，请先跑 facts.js')
     fb = feedback_text()
     print('[hunt] 搜索台账反馈:\n%s' % fb, flush=True)
+    strength_text = strength_clue_text()
+    print('[hunt] 强势规律线索:\n%s' % strength_text, flush=True)
     if args.dry_run:
         print('[hunt] dry-run：不调 API。待试方向 = 台账反馈里的各维度差距。')
         return 0
@@ -229,7 +256,7 @@ def main():
     print('[hunt] 模型=%s max_tokens=%d，开始生成…' % (args.model, max_tokens), flush=True)
     obj, usage, err = FL.call_model(args.model, key, [
         {'role': 'system', 'content': hunt_system_prompt()},
-        {'role': 'user', 'content': build_hunt_prompt(facts, fb)}], max_tokens)
+        {'role': 'user', 'content': build_hunt_prompt(facts, fb, strength_text)}], max_tokens)
     FL.audit('hunt_round', args.model, usage, err)
     if err:
         sys.exit('[hunt] 模型调用失败: %s' % err)
