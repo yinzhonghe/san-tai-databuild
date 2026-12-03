@@ -31,6 +31,8 @@ var VERIFIED_H = process.env.FREELAB_VERIFIED_H
 var MODELS = path.join(LAB, 'models.jsonl');
 var CONST = path.join(EVO, 'constitution.json');
 var DAILY = path.join(LAB, 'live_pool_daily.json');
+/* 强势规律因子（strength_mine.js 产物）：强势票反推的信号日已知特征富集档位，供页面优先展示 */
+var STRENGTH_FACTORS = path.join(LAB, 'strength_factors.json');
 
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -257,7 +259,24 @@ function build() {
                   midWinRate: s.midWinRate, status: s.status };
               }) };
           }),
-          strengthNote: d.strengthNote || '' };
+          strengthNote: d.strengthNote || '',
+          // 强势规律因子：从最强势票反推的信号日已知特征富集档位（页面优先展示）
+          strengthFactors: (function () {
+            var sf = loadJSON(STRENGTH_FACTORS, null);
+            if (!sf || !sf.byHorizon) return null;
+            return {
+              generatedOn: sf.generatedOn, note: sf.note,
+              byHorizon: Object.keys(sf.byHorizon).map(function (k) {
+                var b = sf.byHorizon[k];
+                return { key: k, name: b.name, poolCount: b.poolCount, strongCount: b.strongCount,
+                  factors: (b.factors || []).map(function (f) {
+                    return { feature: f.feature, label: f.label, bucket: f.bucket,
+                      lo: f.lo, hi: f.hi, lift: f.lift, strongPct: f.strongPct,
+                      basePct: f.basePct, strongN: f.strongN, avgNet: f.avgNet, winRate: f.winRate };
+                  }) };
+              })
+            };
+          })() };
       }
       // 兼容旧版 days 结构（历史报告，避免白屏）
       if (!d.days) return null;
