@@ -1,0 +1,60 @@
+name: 规律雷达数据每日更新
+
+on:
+  schedule:
+    # 每个交易日 19:10 北京时间 = 11:10 UTC；上游约 18:00 落盘，留出缓冲
+    - cron: '10 11 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regime-daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 取出数据发布分支
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: pub
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 拉取上游最新数据并生成 regime_data.js
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/yinzhonghe/san-tai-databuild/main/tools/build_regime_data.py -o build_regime_data.py
+          python build_regime_data.py --out pub/regime_data.js
+
+      - name: 校验产物
+        run: |
+          python - <<'PY'
+          import json
+          p = 'pub/regime_data.js'
+          s = open(p, encoding='utf-8').read()
+          d = json.loads(s[s.find('{'):s.rfind('}')+1])
+          assert d.get('themes') and d.get('stocks') and d.get('boards'), '数据不完整'
+          print('数据日期', d.get('dashDate'), '赛道', len(d['themes']),
+                '核心池', len(d['stocks']), '板块', len(d['boards']))
+          PY
+
+      - name: 推送到 data 分支（前端从这里自动拉取）
+        working-directory: pub
+        run: |
+          git config user.name "san-tai-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout -B data origin/data
+          git add regime_data.js
+          if git diff --cached --quiet; then
+            echo "regime_data.js 无变化，跳过提交"
+          else
+            git commit -m "regime: auto refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push origin data
+          fi
