@@ -418,6 +418,106 @@ function knnScore(refs, s, modelStat) {
     modelAvgNet: mAvg, modelWinRate: mWin };
 }
 
+/* ===== 强势票挖掘：对全池标的按【信号后真实走势】重新打分 =====
+   口径（与 kNN 预期分完全独立，切勿混为一谈）：
+     · kNN 预期分 = 信号日特征 × 历史相似信号，严格无 look-ahead，用于"入场前"排序；
+     · 强势分     = 信号日【之后】已发生的真实走势（净收益 + 相对全市场同期基准的超额），
+                   是【事后走势验证分】，用于从已跑出的池子里挑走得最强的票，绝不可当收益预测。
+   合成：池内(同维度)分位：0.5×净收益分位 + 0.5×超额分位 → 0~100。
+   已结算用 netRet/excess；未满期用信号后已到位 bar 收益与同期基准，标注 fullWindow=false。 */
+function strengthBoards(pool) {
+  var uni = BH.loadOHLCV2(), cost = costPct();
+  var benchCache = {};
+  function bench(date, horizon, n, tillIdx) {
+    var ck = date + '|' + horizon + '|' + tillIdx;
+    if (ck in benchCache) return benchCache[ck];
+    // 未满期：以截止 index 为窗口终点；已结算：用完整 T+N
+    var rets = [], meta = loadMeta();
+    Object.keys(uni.bars).forEach(function (code) {
+      var m = meta[code];
+      if (!m || /ST|退|\*/.test(m.name)) return;
+      var bars = uni.bars[code];
+      if (!bars || bars.length < 62) return;
+      var t = -1;
+      for (var i = 0; i < bars.length; i++) { if (bars[i].d === date) { t = i; break; } }
+      if (t < 0) return;
+      var te = tillIdx != null ? Math.min(t + tillIdx, bars.length - 1) : t + n;
+      if (te <= t || te >= bars.length) return;
+      var bT = bars[t], bE = bars[te];
+      if (!bT || !bE) return;
+      if (isOneWord(bT, bars[t - 1] && bars[t - 1].c, PANEL.limitOf(code))) return;
+      var g = horizon === 'intradayT0' ? retPct(bT.o, bT.c) : retPct(bT.c, bE.c);
+      if (isNum(g)) rets.push(g - cost);
+    });
+    benchCache[ck] = rets.length ? +(rets.reduce(function (a, b) { return a + b; }, 0) / rets.length).toFixed(3) : null;
+    return benchCache[ck];
+  }
+  // 每条信号：净收益 + 超额（已结算直接用结算值；未满期按已到位 bar 算）
+  var rows = [];
+  pool.forEach(function (s) {
+    var n = HORIZON_N[s.horizon];
+    var net = null, exc = null, full = false, exitD = null, barsN = null;
+    if (s.status === 'settled' && isNum(s.netRet)) {
+      net = s.netRet; exc = isNum(s.excess) ? s.excess : null;
+      full = true; exitD = s.exit && s.exit.d; barsN = n;
+    } else {
+      var bars = uni.bars[s.code];
+      if (!bars || bars.length < 2) return;
+      var t = -1;
+      for (var i = 0; i < bars.length; i++) { if (bars[i].d === s.date) { t = i; break; } }
+      if (t < 0) return;
+      var last = bars.length - 1;
+      var te = Math.min(t + n, last);
+      if (te <= t) return;
+      var gross = s.horizon === 'intradayT0' ? retPct(s.entry.o, s.entry.c) : retPct(bars[t].c, bars[te].c);
+      if (!isNum(gross)) return;
+      net = +(gross - cost).toFixed(3);
+      var bk = bench(s.date, s.horizon, n, te - t);
+      exc = isNum(bk) ? +(net - bk).toFixed(3) : null;
+      full = (te - t) >= n;
+      exitD = bars[te].d; barsN = te - t;
+    }
+    rows.push({ code: s.code, name: s.name, mid: s.mid, model: s.mname,
+      horizon: s.horizon, horizonCn: HORIZON_CN[s.horizon] || s.horizon,
+      date: s.date, entryPrice: s.entry && (s.horizon === 'intradayT0' ? s.entry.o : s.entry.c),
+      status: s.status, netRet: net, excess: exc, fullWindow: full,
+      holdDays: barsN, exitDate: exitD, midWinRate: null });
+  });
+  // 模型战绩回填（信息展示，不参与打分）
+  var st = loadJSON(STATE, {}), statOf = {};
+  (st.models || []).forEach(function (m) { statOf[m.mid] = m; });
+  rows.forEach(function (r) { var m = statOf[r.mid]; if (m && isNum(m.winRate)) r.midWinRate = m.winRate; });
+
+  // 池内分位合成 0~100（各维度独立算，避免跨维度收益不可比）
+  var out = [], byH = {};
+  rows.forEach(function (r) { (byH[r.horizon] = byH[r.horizon] || []).push(r); });
+  ['month', 'week', 'day'].forEach(function (h) {
+    var arr = byH[h] || [];
+    if (!arr.length) return;
+    var nets = arr.map(function (r) { return r.netRet; }).sort(function (a, b) { return a - b; });
+    var exs = arr.map(function (r) { return isNum(r.excess) ? r.excess : 0; }).sort(function (a, b) { return a - b; });
+    function pctRank(sorted, v) {
+      if (!sorted.length) return 0.5;
+      var lo = 0, hi = sorted.length;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (sorted[mid] < v) lo = mid + 1; else hi = mid; }
+      return lo / Math.max(1, sorted.length - 1);
+    }
+    arr.forEach(function (r) {
+      var pn = pctRank(nets, r.netRet);
+      var pe = pctRank(exs, isNum(r.excess) ? r.excess : 0);
+      // 未满期按窗口完整度折扣（如月线只走5日→×0.25），避免短期偶然涨幅霸榜
+      var completeness = r.fullWindow ? 1 : Math.max(0.3, (r.holdDays || 1) / Math.max(1, HORIZON_N[r.horizon]));
+      r.strength = Math.round(100 * (0.5 * pn + 0.5 * pe) * completeness);
+      r.rankNet = +pn.toFixed(4); r.rankExcess = +pe.toFixed(4);
+      r.completeness = +completeness.toFixed(3);
+    });
+    arr.sort(function (a, b) { return (b.strength - a.strength) || (b.netRet - a.netRet); });
+    out.push({ horizon: h, horizonCn: HORIZON_CN[h] || h, count: arr.length,
+      signals: arr.slice(0, TOP_N), allSignals: arr });
+  });
+  return out;
+}
+
 /* 每日触发标的：只展示"可介入"标的（信号日 ∈ 最近 2 个交易日且仍 pending），
    按 kNN 预期结算分排序，月/周/日分三张榜各 TOP_N；老 pending 折叠为按模型统计摘要。
    完整清单保留在 allSignals 供展开，不丢数据。 */
@@ -492,6 +592,10 @@ function daily(nDays) {
   var history = { totalPending: oldPend.length, byModel: Object.keys(histByMid).map(function (k) { return histByMid[k]; }) };
   history.byModel.sort(function (a, b) { return b.pending - a.pending; });
 
+  // 强势票榜：全池按信号后真实走势重新打分（与可介入榜独立）
+  var strength = strengthBoards(pool);
+  console.log('[live-pool] 强势榜:', strength.map(function (b) { return b.horizonCn + ' ' + b.count + '只'; }).join(' | '));
+
   var out = { at: todayCN(), dataAsOf: asOf,
     totalSignals: pool.length, totalSettled: pool.filter(function (s) { return s.status === 'settled'; }).length,
     window: recent, windowNote: '可介入 = 信号日在最近 2 个交易日（' + recent.join('、') + '）且仍待结算；'
@@ -500,6 +604,8 @@ function daily(nDays) {
       features: KNN_FEATURES, k: KNN_K, refCount: refs,
       note: '预期结算分仅供排序参考，基于历史相似信号，不是收益预测或承诺；严格不使用候选信号日及之后的数据。' },
     boards: boards, history: history,
+    strengthBoards: strength,
+    strengthNote: '强势分是【事后走势验证分】：用信号日之后已发生的真实净收益 + 相对全市场同期基准超额，池内分位合成 0~100（各 0.5 权重）；用于从已跑出的池子里挑走得最强的票，不是收益预测、不与 kNN 前瞻预期分混用。未满期的信号按已到位窗口计算并标注 fullWindow=false。',
     note: '每个标的只用信号日及之前数据命中；可介入清单按预期结算分降序，仅供研究，不构成投资建议。',
     disclaimer: '真前瞻活体池：信号用 T 日及之前数据入场、T+N 真实收益回填，历史表现非未来承诺，不构成投资建议。' };
   saveJSON(path.join(LAB, 'live_pool_daily.json'), out);
