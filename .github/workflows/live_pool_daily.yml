@@ -68,17 +68,23 @@ jobs:
           # data.js 元数据（loadMeta 用，白名单）
           [ -f /tmp/lp_state/data.js ] && cp /tmp/lp_state/data.js ./ && echo "已同步 data.js"
 
-      - name: 1/4 行情增量更新（腾讯批量接口，境外 runner 可达）
+      - name: 1/5 行情增量更新（腾讯批量接口，境外 runner 可达）
         if: ${{ github.event.inputs.skip_update != 'true' }}
         run: node tools/update_live_bars.js 2>&1 | tail -20 || echo "行情更新失败，用现有分片继续"
 
-      - name: 2/4 活体池 scan+settle+status+daily
+      - name: 2/5 活体池 scan+settle+status+daily
         run: |
           node tools/evolve/freelab/live_pool.js --scan --scan-days 7 --settle --status --daily
           echo "--- 状态摘要 ---"
           cat learn/evolve/freelab/live_pool_state.json | head -40
 
-      - name: 3/4 生成报告（v2.4.0 全量验证产物，不污染生产）
+      - name: 3/5 强势规律因子挖掘（强势票反推信号日已知特征，页面优先展示+LLM线索）
+        run: |
+          node tools/evolve/freelab/strength_mine.js
+          echo "--- 强势规律摘要 ---"
+          node -e "var d=require('./learn/evolve/freelab/strength_factors.json');Object.keys(d.byHorizon).forEach(function(k){var b=d.byHorizon[k],f=b.factors[0];console.log(b.name+': '+(f?f.label+'['+f.lo+','+f.hi+'] '+f.lift+'×':'无显著规律'))})"
+
+      - name: 4/5 生成报告（v2.4.0 全量验证产物，不污染生产）
         env:
           FREELAB_VERIFIED_H: learn/evolve/freelab/verified_v24_all.json
         run: |
@@ -86,7 +92,7 @@ jobs:
           [ -f "$VH" ] || VH=learn/evolve/freelab/verified_horizons.json
           FREELAB_VERIFIED_H="$VH" node tools/evolve/freelab/report.js
 
-      - name: 4/4 产物推回 data 分支（GitHub Pages 提供页面远程拉取）
+      - name: 5/5 产物推回 data 分支（GitHub Pages 提供页面远程拉取）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -98,7 +104,8 @@ jobs:
           cp "$W/freelab_report.js" ./ && echo "已更新 freelab_report.js"
           # 活体池状态 + 今日标的
           mkdir -p learn/evolve/freelab
-          for f in live_pool.jsonl live_pool_state.json live_pool_daily.json; do
+          for f in live_pool.jsonl live_pool_state.json live_pool_daily.json \
+                   strength_factors.json strength_mine_log.jsonl; do
             [ -f "$W/learn/evolve/freelab/$f" ] && cp "$W/learn/evolve/freelab/$f" learn/evolve/freelab/
           done
           # 更新后的精简分片（增量 bar 已追加）
