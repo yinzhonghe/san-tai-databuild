@@ -61,11 +61,18 @@ STOCK_KEYS = ["code", "name", "type", "type_name", "note", "price", "pos", "lo52
 SCAN_KEYS = ["code", "name", "kind", "cap", "pct", "amt", "n", "date", "rel60", "rel20", "acc",
              "pos", "amt_ratio", "phase", "why", "lo52", "hi52", "px", "id", "in_radar",
              "radar_key", "radar_name", "score", "new", "watch", "stocks"]
+CHAIN_KEYS = ["id", "n", "theme", "theme_label", "tier", "score", "tradable", "who", "a",
+              "note", "est", "cr3", "cycle", "gap", "up", "par"]
 
 
 def build():
     d = load_js(fetch("dashboard/dashboard_data.js"))
     sc = load_js(fetch("dashboard/scan_data.js"))
+    try:
+        chain = json.loads(fetch("data/chain.json"))
+    except Exception as e:
+        sys.stderr.write("链条数据拉取失败，跳过：%s\n" % e)
+        chain = None
 
     out = {
         # 固定写北京时间：云端 runner 是 UTC，页面比较新旧不能因时区判反
@@ -89,6 +96,11 @@ def build():
         "changes": d.get("changes", []),
         "news": d.get("news", {}),
         "chainTop": (d.get("chain", {}) or {}).get("top", []),
+        # 完整产业链：80 个环节节点 + 公司→环节映射（全局搜索 / 链条搜索用）
+        "chainNodes": [{k: x[k] for k in CHAIN_KEYS if k in x}
+                       for x in chain.get("nodes", [])]
+                       if chain else [],
+        "chainByName": chain.get("name2nodes", {}) if chain else {},
         "boards": [{k: x[k] for k in SCAN_KEYS if k in x} for x in sc.get("items", [])],
         "topNew": sc.get("top_new", []),
         "topWatch": sc.get("top_watch", []),
