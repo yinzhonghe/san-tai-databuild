@@ -99,13 +99,31 @@ jobs:
             # 强推会把整棵树换掉：必须把其他任务写在 data 分支的产物逐个带回，
             # 否则每天 16:30 oversold.yml 推的一买文件、三报的 daily.js、舆情都会被清掉，
             # 前端读不到就静默回退旧快照（实测一买停在 11-18 就是这个原因）。
-            for f in daily.js news_data.js chan_pick_data.js oversold_data.js learn_report.js limitup_data.js report-meta.json report_state.json; do
+            for f in daily.js news_data.js chan_pick_data.js oversold_data.js learn_report.js limitup_data.js report-meta.json report_state.json freelab_report.js live_pool_status.json; do
               curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/$f?ref=data" \
-                | python -c "import sys,json,base64;d=json.load(sys.stdin);open('/tmp/pub/$f','wb').write(base64.b64decode(d['content']))" \
+                | python -c "import sys,json,base64;d=json.load(sys.stdin);import os;os.makedirs(os.path.dirname('/tmp/pub/$f') or '/tmp/pub',exist_ok=True);open('/tmp/pub/$f','wb').write(base64.b64decode(d['content']))" \
                 || echo "data 分支暂无 $f，跳过"
             done
-            ls -lh /tmp/pub/
+            # 活体池子目录产物（live_pool_daily.yml 每天 16:20 推）：整目录带回，否则被强推清掉
+            for f in learn/evolve/freelab/live_pool.jsonl learn/evolve/freelab/live_pool_state.json learn/evolve/freelab/live_pool_daily.json; do
+              curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/$f?ref=data" \
+                | python -c "import sys,json,base64,os;d=json.load(sys.stdin);os.makedirs(os.path.dirname('/tmp/pub/$f'),exist_ok=True);open('/tmp/pub/$f','wb').write(base64.b64decode(d['content']))" \
+                || echo "data 分支暂无 $f，跳过"
+            done
+            # 精简行情分片（livepool 增量更新后推回），保持页面与本地更新数据源一致
+            mkdir -p /tmp/pub/live_shards
+            SHARDS=$(curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              "https://api.github.com/repos/${{ github.repository }}/contents/live_shards?ref=data" \
+              | python -c "import sys,json;d=json.load(sys.stdin);print(' '.join(x['name'] for x in d if x['name'].endswith('.json.gz')))" 2>/dev/null || echo "")
+            for s in $SHARDS; do
+              curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/live_shards/$s?ref=data" \
+                | python -c "import sys,json,base64;d=json.load(sys.stdin);open('/tmp/pub/live_shards/$s','wb').write(base64.b64decode(d['content']))" \
+                || echo "data 分支暂无分片 $s，跳过"
+            done
+            ls -lh /tmp/pub/ | head -30
             cd /tmp/pub
             git init -q
             git config user.name  "san-tai-bot"
