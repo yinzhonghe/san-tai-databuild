@@ -240,13 +240,16 @@ function build() {
           scoring: d.scoring, note: d.note, disclaimer: d.disclaimer,
           history: d.history,
           boards: d.boards.map(function (b) {
+            // 精简字段映射：TOP10 与全量共用，页面「展开全部」需要全量 allSignals
+            function pick(s) {
+              return { code: s.code, name: s.name, model: s.model, horizon: s.horizon,
+                horizonCn: s.horizonCn, elite: s.elite, entryPrice: s.entryPrice,
+                entryDate: s.entryDate, date: s.date, status: s.status,
+                score: s.score, why: s.why };
+            }
             return { horizon: b.horizon, horizonCn: b.horizonCn, count: b.count,
-              signals: b.signals.map(function (s) {
-                return { code: s.code, name: s.name, model: s.model, horizon: s.horizon,
-                  horizonCn: s.horizonCn, elite: s.elite, entryPrice: s.entryPrice,
-                  entryDate: s.entryDate, date: s.date, status: s.status,
-                  score: s.score, why: s.why };
-              }) };
+              signals: (b.signals || []).map(pick),
+              allSignals: (b.allSignals || []).map(pick) };
           }),
           strengthBoards: (d.strengthBoards || []).map(function (b) {
             return { horizon: b.horizon, horizonCn: b.horizonCn, count: b.count,
