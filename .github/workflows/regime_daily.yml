@@ -17,12 +17,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # 脚本里的 builtAt 用北京时间，和站点内联快照同一时区，页面才能可靠比较新旧
+      TZ: Asia/Shanghai
     steps:
       - name: 取出数据发布分支
         uses: actions/checkout@v4
         with:
           ref: data
           path: pub
+
+      - name: 取出主分支（同步一份到 GitHub Pages）
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
 
       - uses: actions/setup-python@v5
         with:
@@ -32,6 +41,7 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/yinzhonghe/san-tai-databuild/main/tools/build_regime_data.py -o build_regime_data.py
           python build_regime_data.py --out pub/regime_data.js
+          cp pub/regime_data.js site/regime_data.js
 
       - name: 校验产物
         run: |
@@ -57,4 +67,18 @@ jobs:
           else
             git commit -m "regime: auto refresh $(date -u +%Y-%m-%dT%H:%MZ)"
             git push origin data
+          fi
+
+      - name: 同步到 main（GitHub Pages 供页面跨域拉取）
+        working-directory: site
+        run: |
+          git config user.name "san-tai-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout -B main origin/main
+          git add regime_data.js
+          if git diff --cached --quiet; then
+            echo "Pages 上的 regime_data.js 已是最新"
+          else
+            git commit -m "regime: sync Pages snapshot"
+            git push origin main
           fi
