@@ -245,7 +245,19 @@ function build() {
                   entryDate: s.entryDate, date: s.date, status: s.status,
                   score: s.score, why: s.why };
               }) };
-          }) };
+          }),
+          strengthBoards: (d.strengthBoards || []).map(function (b) {
+            return { horizon: b.horizon, horizonCn: b.horizonCn, count: b.count,
+              signals: b.signals.map(function (s) {
+                return { code: s.code, name: s.name, model: s.model, horizon: s.horizon,
+                  horizonCn: s.horizonCn, date: s.date, entryPrice: s.entryPrice,
+                  strength: s.strength, netRet: s.netRet, excess: s.excess,
+                  fullWindow: s.fullWindow, holdDays: s.holdDays,
+                  exitDate: s.exitDate, completeness: s.completeness,
+                  midWinRate: s.midWinRate, status: s.status };
+              }) };
+          }),
+          strengthNote: d.strengthNote || '' };
       }
       // 兼容旧版 days 结构（历史报告，避免白屏）
       if (!d.days) return null;
