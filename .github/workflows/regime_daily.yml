@@ -39,7 +39,7 @@ jobs:
 
       - name: 拉取上游最新数据并生成 regime_data.js
         run: |
-          curl -fsSL https://raw.githubusercontent.com/yinzhonghe/san-tai-databuild/main/tools/build_regime_data.py -o build_regime_data.py
+          curl -fsSL "https://raw.githubusercontent.com/yinzhonghe/san-tai-databuild/main/tools/build_regime_data.py?run=${{ github.run_id }}" -o build_regime_data.py
           python build_regime_data.py --out pub/regime_data.js
           cp pub/regime_data.js site/regime_data.js
 
