@@ -101,7 +101,9 @@ jobs:
       # 这里补上两段：① 有 key 且触发门槛满足时调智谱生成草图；② 展开成 sketch_variant 注入种群。
       # 两步都失败不阻塞：无 key / 额度不足 / 样本不够时照常走确定性演化，诚实不编造。
       - name: 智谱自由推演（v3 草图，额度闸+触发门槛保护）
-        if: steps.gate.outputs.skip != 'true'
+        # 注意：gate 在 hb=true 时不会执行，若只判 gate 会把「已跑过」当成「可跑」，
+        # 造成重复调用烧额度；必须两个条件都写。
+        if: steps.hb.outputs.done != 'true' && steps.gate.outputs.skip != 'true'
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODELS: ${{ secrets.LLM_MODELS }}
@@ -118,7 +120,7 @@ jobs:
           fi
 
       - name: 草图展开注入种群（sketch_variant，待下代 kernel 验证）
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.hb.outputs.done != 'true' && steps.gate.outputs.skip != 'true'
         run: |
           node tools/evolve/inject_sketches.js 2>&1 || echo "草图注入跳过，不影响演化"
 
@@ -126,7 +128,7 @@ jobs:
         # 2026-12-04：以前云端只跑演化不产报告，页面只能靠本地发布时的旧快照。
         # 报告只读状态文件，失败不阻塞演化；有效性在下一步推送前再验一次。
         # 无真样本时整条跳过：缺数据的假报告会覆盖本地快跑推上去的真报告。
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.hb.outputs.done != 'true' && steps.gate.outputs.skip != 'true'
         run: |
           node tools/evolve/report.js 2>&1 || echo "::warning::报告生成失败，保留上一版"
           if [ -s evolve_report.js ] && node -e "global.window={};require('./evolve_report.js');if(!window.AB_EVOLVE_REPORT||!window.AB_EVOLVE_REPORT.population)process.exit(1)"; then
@@ -141,7 +143,7 @@ jobs:
         # 2026-11-27：去掉 hb 条件——本地已跑完时 v3 草图/额度计数仍需回写，
         # 否则 llm_trigger_v3.json 不落盘会导致下次重复调用烧额度。内部 git diff 判空，无变更不空提交。
         # 2026-12-04：无真样本时跳过，避免把云端空状态推上去覆盖本地快跑成果。
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.hb.outputs.done != 'true' && steps.gate.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -149,7 +151,7 @@ jobs:
           git config user.name "evolve-bot"
           git config user.email "evolve-bot@users.noreply.github.com"
           mkdir -p learn/evolve
-          cp "$GITHUB_WORKSPACE"/learn/evolve/{registry.json,population.json,live_pool.json,heartbeat.json,trial_counter.json,daily_log.jsonl,llm_candidates_v3.json,llm_trigger_v3.json,llm_call_log.jsonl} learn/evolve/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/learn/evolve/{registry.json,population.json,live_pool.json,heartbeat.json,trial_counter.json,daily_log.jsonl,fastlane_log.jsonl,llm_candidates_v3.json,llm_trigger_v3.json,llm_call_log.jsonl} learn/evolve/ 2>/dev/null || true
           # 汇报推 data 分支（GitHub Pages 提供页面远程拉取），先验内容，空文件不许覆盖
           if [ -s "$GITHUB_WORKSPACE/evolve_report.js" ] && node -e "global.window={};require('$GITHUB_WORKSPACE/evolve_report.js');if(!window.AB_EVOLVE_REPORT||!window.AB_EVOLVE_REPORT.population)process.exit(1)"; then
             cp "$GITHUB_WORKSPACE/evolve_report.js" ./ && echo "已更新 evolve_report.js"
