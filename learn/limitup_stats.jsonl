@@ -23,3 +23,6 @@
 {"type":"watch","date":"2026-12-03","asOf":"2026-12-02","ruleVersion":2,"total":25,"settled":0,"tradable":23,"untradable":2,"winRate":null,"avgRet5":null}
 {"type":"observe","date":"2026-12-03","asOf":"2026-12-02","ruleVersion":2,"n":10,"boardN":4,"weakN":6,"boardWin":0,"weakWin":0}
 {"at":"2026-12-03 20:21","asOf":"2026-12-02","settled":52,"baseN":49,"baseRate":2,"criteria":{"a":2,"b":2,"c":67.3,"d":0},"comparison":{"A":2,"B":0,"C":10},"primary":"sumAll","fallback":false,"top":null}
+{"type":"watch","date":"2026-12-04","asOf":"2026-12-04","ruleVersion":2,"total":37,"settled":0,"tradable":35,"untradable":2,"winRate":null,"avgRet5":null}
+{"type":"observe","date":"2026-12-04","asOf":"2026-12-04","ruleVersion":2,"n":10,"boardN":3,"weakN":7,"boardWin":0,"weakWin":0}
+{"at":"2026-12-04 20:04","asOf":"2026-12-04","settled":49,"baseN":46,"baseRate":0,"criteria":{"a":0,"b":6.5,"c":73.9,"d":0},"comparison":{"A":0,"B":0,"C":0},"primary":"sumAll","fallback":false,"top":{"label":"六派 =3","t5":0,"n":27}}
