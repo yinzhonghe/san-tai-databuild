@@ -20,9 +20,17 @@
   - 本模块只读，不改 constitution/population/heartbeat，不写任何生产状态。
   - 被 gen_report.py import；单独运行 python event_alert.py --self-test 做守护自测。
 """
+import datetime
 import json
 import re
 import sys
+
+# 事件时效：强预警是「今天要用的交易信号」，不是历史事件博物馆。
+# 2026-12-04 复盘：11-27 国常会复盘稿被深料检索每天抓到，关键词命中后
+# 天天被打成「已发生·强」，早报连续一周把它当重点事件——加时间闸根治。
+HAPPENED_MAX_AGE_DAYS = 1   # 已发生：当天 + 前 1 天（隔夜新闻跨日仍算数）
+UPCOMING_MAX_AGE_DAYS = 3   # 即将发生：预告发得早一些，但也只认 3 天内的
+NO_DATE_IS_TODAY = True     # 没写日期的条目按「当天快讯」处理（快讯多半只有 HH:MM）
 
 # ---------------------------------------------------------------- 事件库
 # level: 强 / 中 / 观察；dir: up / down / mixed
@@ -197,12 +205,46 @@ def _snippet(text, kw, width=46):
     return text[max(0, i - 12):i + width]
 
 
-def detect_alerts(items, no_forecast=False):
+def _parse_day(value):
+    """从 '2026-11-27 10:30' / '2026/11/27' / '11月27日' 里取日期；失败返回 None。"""
+    s = str(value or '')
+    m = re.search(r'(20\d{2})[-/年.](\d{1,2})[-/月.](\d{1,2})', s)
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def _item_day(x, today):
+    """条目事件日：优先 date，其次 time；都没有则按今天（快讯只有 HH:MM）。"""
+    day = _parse_day(x.get('date') or '')
+    if day:
+        return day
+    day = _parse_day(x.get('time') or '')
+    if day:
+        return day
+    return today if NO_DATE_IS_TODAY else None
+
+
+def _fresh(x, today, max_age):
+    day = _item_day(x, today)
+    if day is None:
+        return False
+    return 0 <= (today - day).days <= max_age
+
+
+def detect_alerts(items, no_forecast=False, today=None):
     """扫描新闻/深料条目，返回命中的重大事件预警列表。
 
     items: [{'t':标题,'sum':摘要,'time'|'date':时间,'src'|'query':来源}, ...]
     no_forecast: True 时只报「已发生」，不报预告类（收盘档可用）。
+    today: 基准日（datetime.date），默认北京时间今天。历史复盘稿超过时效窗口
+           一律不计入，避免同一条旧新闻天天被报成「已发生·强预警」。
     """
+    if today is None:
+        today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
     alerts = []
     for ev in EVENT_LIBRARY:
         happened, upcoming = [], []
@@ -218,14 +260,18 @@ def detect_alerts(items, no_forecast=False):
                 'src': str(x.get('src') or x.get('query') or x.get('m') or ''),
                 'hit': _snippet(text, next((k for k in ev['trigger'] if k in text), title[:8]))
             }
-            # 即将发生优先：主题词 + 严格未来时标记（如「国常会将于下周召开」）
-            # 只认 FUTURE_MARKERS——逐事件 forecast_hint 含「研究/部署」等已发生常态词，会误判。
+            # 时效闸：旧新闻（尤其是带历史日期的复盘稿）不能当今天的交易信号。
+            # 两条通道分开判：预告可提前 3 天发，已发生只认 1 天内。
             is_future = _has_any(text, FUTURE_MARKERS)
             if not no_forecast and _has_any(text, ev['forecast']) and is_future:
-                upcoming.append(meta)
+                if _fresh(x, today, UPCOMING_MAX_AGE_DAYS):
+                    meta['eventDay'] = str(_item_day(x, today) or '')
+                    upcoming.append(meta)
             # 已发生：命中主题词 + 至少一个限定词（避免泛泛提到国常会就算暴涨预警）
             elif _has_any(text, ev['trigger']) and _has_any(text, ev['must']):
-                happened.append(meta)
+                if _fresh(x, today, HAPPENED_MAX_AGE_DAYS):
+                    meta['eventDay'] = str(_item_day(x, today) or '')
+                    happened.append(meta)
         if not happened and not upcoming:
             continue
         stage = 'happened' if happened else 'upcoming'
@@ -304,6 +350,14 @@ def self_test():
     f = detect_alerts([{'t': '国务院常务会议将于下周召开，研究资本市场改革'}])
     gf = [x for x in f if x['id'] == 'gov_council_capital_market']
     assert gf and gf[0]['stage'] == 'upcoming', '预告类识别失败'
+    # 时效闸：11-27 的历史复盘稿，12-04 再抓到也不能算「今日已发生」
+    base = datetime.date(2026, 12, 4)
+    old = detect_alerts([{'t': '【历史复盘·2026-11-27】国常会研究投融资综合改革、优化汇金类平准基金',
+                          'date': '2026-11-27 12:00', 'sum': '午后成长指数放量拉升'}], today=base)
+    assert not [x for x in old if x['id'] == 'gov_council_capital_market'], '过期复盘稿误报为已发生'
+    fresh = detect_alerts([{'t': '国常会研究投融资综合改革、优化汇金类平准基金',
+                            'date': '2026-12-04 11:30', 'sum': '午后成长指数放量拉升'}], today=base)
+    assert [x for x in fresh if x['id'] == 'gov_council_capital_market'], '当日事件漏报'
     # 印花税上调应判为 down 混合，且区分方向由 must/action 给出
     s = detect_alerts([{'t': '证券交易印花税上调至3‰', 'sum': '两市跌停859家'}])
     assert any(x['id'] == 'stamp_duty' for x in s), '印花税命中失败'
