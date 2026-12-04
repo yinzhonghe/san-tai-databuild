@@ -36,6 +36,10 @@ function hash(s) { var h = 0, i; for (i = 0; i < s.length; i++) { h = ((h << 5) 
 
 var MAX_PER_RUN = 50;
 var MAX_STOCK = 200;
+// 2026-12-04 快跑修复：旧版 50 个变体全被第一条草图吃光，后面 4 条方向根本没进验证。
+// 快跑时按每条草图限量（默认 8），让智谱本轮提的多条方向都能各拿一批变体去过 kernel。
+var argPer = process.argv.indexOf('--per-sketch');
+var PER_SKETCH = argPer >= 0 ? (parseInt(process.argv[argPer + 1], 10) || 8) : 0;
 
 function main() {
   var dry = process.argv.indexOf('--dry-run') >= 0;
@@ -93,6 +97,7 @@ function main() {
       deps: conds.map(function (c) { return c && c.f; }).filter(Boolean)
     };
     var variants = P.expandSketch(base);
+    if (PER_SKETCH > 0) variants = variants.slice(0, PER_SKETCH);
     variants.forEach(function (v) {
       if (injected.length >= MAX_PER_RUN || room <= 0) return;
       if (seen[v.id]) { skipped.push({ idx: i + 1, desc: v.id, reason: '重复 id' }); return; }
