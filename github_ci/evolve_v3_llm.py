@@ -62,7 +62,9 @@ FEATURE_DEFS = {
     'ret5': '5日涨幅%', 'ret20': '20日涨幅%', 'ret60': '60日涨幅%',
     'amtTrend': '|ret5|*volRamp'
 }
-WHITELIST_FUNCS = ['abs', 'min', 'max', 'sqrt', 'sign', 'log1p', 'clamp', 'rank']
+# 2026-12-04：移除 rank —— expr.js 已把它移出白名单（结算/复现链路不传 ctx，
+# 含 rank 的候选恒 coverage=0 被拒），继续写进提示词只会让模型空转。
+WHITELIST_FUNCS = ['abs', 'min', 'max', 'sqrt', 'sign', 'log1p', 'clamp']
 OPS = ['>', '>=', '<', '<=', 'between']
 
 
