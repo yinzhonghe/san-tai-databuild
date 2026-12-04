@@ -412,7 +412,7 @@ def grab_wscn_flash(limit=60):
         if len(txt) < 12:
             continue
         try:
-            tm = time.strftime('%H:%M', time.localtime(float(x.get('display_time') or 0)))
+            tm = time.strftime('%H:%M', time.gmtime(float(x.get('display_time') or 0) + 8 * 3600))
         except Exception:
             tm = ''
         out.append({'t': (x.get('title') or txt)[:60], 'time': tm,
@@ -630,7 +630,7 @@ def grab_cls_flash(limit=50):
         if len(txt) < 10:
             continue
         try:
-            tm = time.strftime('%H:%M', time.localtime(float(x.get('ctime') or 0)))
+            tm = time.strftime('%H:%M', time.gmtime(float(x.get('ctime') or 0) + 8 * 3600))
         except Exception:
             tm = ''
         out.append({'t': (x.get('title') or txt)[:60], 'time': tm,
@@ -653,7 +653,7 @@ def grab_gelonghui_flash(limit=40):
         if len(txt) < 10:
             continue
         try:
-            tm = time.strftime('%H:%M', time.localtime(float(x.get('createTimestamp') or 0)))
+            tm = time.strftime('%H:%M', time.gmtime(float(x.get('createTimestamp') or 0) + 8 * 3600))
         except Exception:
             tm = ''
         out.append({'t': clean_flash(x.get('title') or txt)[:60], 'time': tm,
