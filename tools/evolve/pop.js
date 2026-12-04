@@ -92,7 +92,17 @@ function mutate(parents, n) {
       var nf = allFeats[Math.floor(Math.random() * allFeats.length)];
       conds.push({ f: nf, op: '>', v: 0 }); mutated = true;
     }
-    if (!mutated && conds.length) { conds[0].v = +(conds[0].v + (Math.random() - 0.5)).toFixed(3); }
+    // [CHANGED] between 条件没有 v 字段，直接扰动 v 会产生 NaN 阈值并持续产出无效候选；按 op 分别扰动。
+    if (!mutated && conds.length) {
+      var c0 = conds[0];
+      if (c0.op === 'between') {
+        c0.lo = +((c0.lo || 0) + (Math.random() - 0.5)).toFixed(3);
+        c0.hi = +((c0.hi || 0) + (Math.random() - 0.5)).toFixed(3);
+      } else {
+        c0.v = +((c0.v || 0) + (Math.random() - 0.5)).toFixed(3);
+      }
+      mutated = true;
+    }
     if (!conds.length) conds = [{ f: 'ret5', op: '>', v: 0 }];
     out.push({ id: 'mut_g' + today().replace(/-/g, '') + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
       desc: '[变异] ' + (p.desc || p.id), when: conds, expect: 'up',
@@ -162,18 +172,27 @@ function generation(opts) {
   function evalOne(rule) {
     return S.settleStream(rule).then(function (s) {
       total++;
+      // 修复：先用当代结算结果更新 t 值，再做硬验证，避免读到上一代旧 t 值
+      rule.tStat = s.tStat;
+      rule.lastMetrics = s;
       var hard = K.hardGate(rule, {});
       var soft = K.softJudge(s, c);
-      rule.lastMetrics = s;
       rule.hardGate = hard.verdict;
       rule.softJudge = soft.verdict;
-      rule.tStat = s.tStat;
       rule.status = (hard.pass && soft.verdict === 'NOT_REFUTED') ? 'active' : 'shadow';
       evaluated.push(rule);
       return rule;
     });
   }
-  return Promise.all(all.map(evalOne)).then(function () {
+  // 2026-12-04 修复：种群膨胀到 500+ 条时，Promise.all 一次性开 500 个
+  // createReadStream 读同一个 56MB 面板，文件描述符耗尽 → "UNKNOWN: unknown error, read"。
+  // 改为分批并发（每批 24 条），总数不变、结果不变，只是不再挤爆句柄。
+  function evalBatch(items, i) {
+    if (i >= items.length) return Promise.resolve();
+    var slice = items.slice(i, i + 24);
+    return Promise.all(slice.map(evalOne)).then(function () { return evalBatch(items, i + 24); });
+  }
+  return evalBatch(all, 0).then(function () {
     // Elo 锦标赛：按校正净收益两两比较，只更新繁殖权重
     var active = evaluated.filter(function (r) { return r.status === 'active'; });
     for (var i = 0; i < active.length; i++) {
