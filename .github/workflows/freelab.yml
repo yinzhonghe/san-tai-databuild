@@ -150,6 +150,11 @@ jobs:
       - name: ④ 生成报告（含四维度）
         run: node tools/evolve/freelab/report.js
 
+      - name: ④b 生成白话日志小文件（板块⑦）
+        run: |
+          node tools/evolve/daily_log.js 2>&1 || echo "::warning::白话日志生成失败，保留上一版"
+          [ -s evolve_daily_log.js ] && node -e "global.window={};require('./evolve_daily_log.js');if(!window.AB_EVOLVE_DAILY||!window.AB_EVOLVE_DAILY.days)process.exit(1)" || echo "::warning::白话日志无效，本轮不推送"
+
       - name: 产物推 main 分支（供 build/Pages 发布）+ 状态推 data 分支
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -171,6 +176,12 @@ jobs:
           git config user.name  "freelab-bot"
           git config user.email "freelab-bot@users.noreply.github.com"
           mkdir -p learn/evolve/freelab
+          # 白话日志（页面板块⑦走 jsDelivr 拉 data 分支，约5KB）
+          if [ -s "$GITHUB_WORKSPACE/evolve_daily_log.js" ] && node -e "global.window={};require('$GITHUB_WORKSPACE/evolve_daily_log.js');if(!window.AB_EVOLVE_DAILY||!window.AB_EVOLVE_DAILY.days)process.exit(1)"; then
+            cp "$GITHUB_WORKSPACE/evolve_daily_log.js" ./ && echo "已更新 evolve_daily_log.js"
+          else
+            echo "::warning::白话日志无效，保留 data 分支上一版"
+          fi
           cp "$GITHUB_WORKSPACE"/learn/evolve/freelab/{models.jsonl,verified.json,verified_horizons.json,facts.json,horizon_sample_status.json,llm_call_log.jsonl,llm_trigger.json,fundflow_portrait.json} learn/evolve/freelab/ 2>/dev/null || true
           # 资金流历史 + 状态推 data（续传基础，不进 main 避免体积膨胀）
           cp "$GITHUB_WORKSPACE"/learn/evolve/fundflow_hist.jsonl "$GITHUB_WORKSPACE"/learn/evolve/fundflow_status.json learn/evolve/ 2>/dev/null || true
