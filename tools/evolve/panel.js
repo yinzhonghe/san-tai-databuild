@@ -180,7 +180,10 @@ function build(opts) {
   Object.keys(uni.bars).forEach(function (code) { if (!meta[code]) delete uni.bars[code]; });
   var codes = Object.keys(uni.bars);
   var indRS = buildIndustryRS(uni, meta);
-  var gaps = { asOf: uni.asOf, totalCodes: codes.length, shortHistory: 0, noVolume: 0, noIndustry: 0, stSkipped: 0, samples: 0, hits: 0, oneWordSkipped: 0 };
+  // 2026-12-04：ETF 本来就没有行业归属，不能算「行业分类缺失」。
+  // 个股行业标签由 _ind_map.json 提供，实测 5571 只个股全覆盖；只有 ETF 为空属正常。
+  var gaps = { asOf: uni.asOf, totalCodes: codes.length, shortHistory: 0, noVolume: 0,
+    noIndustry: 0, etfNoIndustry: 0, stSkipped: 0, samples: 0, hits: 0, oneWordSkipped: 0 };
   var WARM = 60, TAIL = 3;
   // 108 万行一次性 join 会超 V8 字符串上限（~512MB），改流式写入
   if (!opts.check) fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -193,7 +196,8 @@ function build(opts) {
     var m = meta[code] || {};
     if (/ST|退|\*/.test(String(m.name || ''))) { gaps.stSkipped++; return; }
     if (!bars.some(function (b) { return isNum(b.v); })) gaps.noVolume++;
-    if (!m.ind) gaps.noIndustry++;
+    if (!m.ind && !m.isEtf) gaps.noIndustry++;
+    else if (m.isEtf && !m.ind) gaps.etfNoIndustry++;
     var lim = limitOf(code);
     // 行业相对强度：同 ind 的 ret20 中位数（用当日全市场快照按行业分组近似；历史逐日行业中位数成本过高，
     // 这里用 meta 里 ind 分组 + 每只票自身 ret20 的截面中位数，panel 生成时一次性算好）
