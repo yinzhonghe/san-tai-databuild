@@ -1923,6 +1923,13 @@ def stale_event_issues(content, facts_raw):
                     issues.append('历史事件写成今日新增：%s（本轮预警未命中，'
                                   '只能按历史背景引用并注明日期）' % sent[:42])
                     break
+    # 一句话结论只讲本轮命中的事件。带历史标注的背景塞进 oneLine，
+    # 读者仍会读成「这个老利好今天还在托底」——正文里不收，案例只放结构化字段。
+    one = str((content or {}).get('oneLine') or '') if isinstance(content, dict) else ''
+    for tok in _HIST_EVENT_TOKENS:
+        if tok in one and tok not in live and not any(tok in x for x in issues):
+            issues.append('一句话结论里出现历史事件名（本轮未命中）：%s' % tok)
+            break
     return issues[:4]
 
 
