@@ -1,17 +1,48 @@
 {
-  "asOf": "2026-12-02",
-  "generatedAt": "2026-12-03 20:21",
+  "asOf": "2026-12-04",
+  "generatedAt": "2026-12-04 20:04",
   "rules": {
-    "updatedAt": "2026-12-03 20:21",
-    "sampleN": 52,
+    "updatedAt": "2026-12-04 20:04",
+    "sampleN": 49,
     "minN": 15,
     "highN": 200,
-    "baseRate": 2,
-    "baseN": 49,
+    "baseRate": 0,
+    "baseN": 46,
     "ready": false,
-    "confidence": "none",
-    "note": "规律积累中：已结算 52/15 条，尚不足以确认任何条件优势",
-    "items": [],
+    "confidence": "low",
+    "note": "单条件已有个初步规律（2 条，低置信）；总体需 200 条才升为可用",
+    "items": [
+      {
+        "key": "v3",
+        "label": "六派 =3",
+        "grp": "vote",
+        "n": 27,
+        "hit": 0,
+        "t5": 0,
+        "low": 0,
+        "up": 100,
+        "lift": null,
+        "edge": 0,
+        "kind": "positive",
+        "confidence": "low",
+        "action": "命中后加权加分；T+1 看延续，T+3 未兑现降级，T+5 仍无涨停退出"
+      },
+      {
+        "key": "w5hi",
+        "label": "5 日涨幅 >8%",
+        "grp": "w5",
+        "n": 27,
+        "hit": 0,
+        "t5": 0,
+        "low": 0,
+        "up": 100,
+        "lift": null,
+        "edge": 0,
+        "kind": "positive",
+        "confidence": "low",
+        "action": "命中后加权加分；T+1 看延续，T+3 未兑现降级，T+5 仍无涨停退出"
+      }
+    ],
     "playbook": [
       {
         "when": "信号当日（收盘后）",
@@ -30,11 +61,11 @@
       }
     ],
     "criteria": {
-      "n": 49,
+      "n": 46,
       "rates": {
-        "a": 2,
-        "b": 2,
-        "c": 67.3,
+        "a": 0,
+        "b": 6.5,
+        "c": 73.9,
         "d": 0
       },
       "untradable": {
@@ -51,8 +82,8 @@
     },
     "byBucket": {
       "新发": {
-        "n": 31,
-        "rate": 3.2
+        "n": 28,
+        "rate": 0
       },
       "观察": {
         "n": 10,
@@ -65,11 +96,11 @@
     },
     "byDay": {
       "1": {
-        "n": 34,
-        "rate": 2.9
+        "n": 31,
+        "rate": 0
       },
       "2": {
-        "n": 3,
+        "n": 4,
         "rate": 0
       },
       "4": {
@@ -81,7 +112,7 @@
         "rate": 0
       },
       "6": {
-        "n": 4,
+        "n": 3,
         "rate": 0
       },
       "7": {
@@ -94,13 +125,13 @@
       }
     },
     "continuity": {
-      "n": 369,
-      "kept": 130,
-      "rate": 35.2
+      "n": 401,
+      "kept": 202,
+      "rate": 50.4
     },
     "nextDay": {
-      "n": 13,
-      "rate": 7.7,
+      "n": 8,
+      "rate": 0,
       "note": "次日追入独立样本，不混入主统计"
     },
     "scoring": {
@@ -140,28 +171,28 @@
     },
     "comparison": {
       "A_random": {
-        "n": 49,
-        "rate": 2,
+        "n": 46,
+        "rate": 0,
         "label": "随机基线（全池均值）"
       },
       "B_vote4": {
-        "n": 15,
+        "n": 19,
         "rate": 0,
         "label": "现行规则 六派≥4"
       },
       "C_evo": {
         "n": 10,
-        "rate": 10,
+        "rate": 0,
         "label": "自进化前20%"
       },
-      "betterThanB": true,
+      "betterThanB": false,
       "note": "仅在 C 持续高于 B 时才认为自进化有效"
     },
     "tree": {
       "enabled": false,
       "need": 1000,
       "rules": [],
-      "note": "规则树需 1000 条真实样本，当前 52 条，未启用"
+      "note": "规则树需 1000 条真实样本，当前 49 条，未启用"
     }
   }
 }
