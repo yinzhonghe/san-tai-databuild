@@ -50,6 +50,26 @@ function panelPath() {
   return fs.existsSync(PANEL_FAST) ? PANEL_FAST : PANEL;
 }
 
+/* 2026-12-04：进程内面板缓存。
+   一代演化里几百条规则反复读同一个 56MB 面板，逐条 readline+JSON.parse 是主要耗时，
+   500+ 并发时还会耗尽文件句柄。样本在单代内只读；enrichFn 走浅拷贝，绝不污染缓存。 */
+var PANEL_ROWS = null;
+var PANEL_ROWS_PATH = '';
+function loadPanelRows(p) {
+  if (PANEL_ROWS && PANEL_ROWS_PATH === p) return PANEL_ROWS;
+  var rows = [];
+  var text = fs.readFileSync(p, 'utf8');
+  var lines = text.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (!line.trim()) continue;
+    try { rows.push(JSON.parse(line)); } catch (e) { /* 与流式版一致：坏行跳过 */ }
+  }
+  PANEL_ROWS = rows;
+  PANEL_ROWS_PATH = p;
+  return rows;
+}
+
 /* 成本模型：从 constitution 读，净收益 = 毛收益 - 往返成本 */
 function roundTripCostPct() {
   var c = cons().costModel || {};
@@ -108,64 +128,55 @@ function scanDateRange(panelFile) {
    （自由推演实验室造新特征用；不传则生产链路行为完全不变）。 */
 function settleStream(rule, filterFn, enrichFn) {
   var cost = roundTripCostPct();
+  var rows = loadPanelRows(panelPath());
   return new Promise(function (resolve, reject) {
-    var rl = require('readline').createInterface({ input: fs.createReadStream(panelPath(), { encoding: 'utf8' }), crlfDelay: Infinity });
-    var st = { n: 0, tradable: 0, eligible: 0, skippedOneWord: 0, skippedNoData: 0,
-      sumNet: 0, netN: 0, wins: 0, rets: [], bySegment: {}, byDate: {},
-      benchRet: null, universeRets: [] };
-    rl.on('line', function (line) {
-      if (!line.trim()) return;
-      var s; try { s = JSON.parse(line); } catch (e) { return; }
-      if (filterFn && !filterFn(s)) return;
-      if (enrichFn) { s.f = s.f || {}; enrichFn(s.f); }
-      // 一字板信号不可成交：剔除
-      if (s.y && s.y.sigOneWord) { st.skippedOneWord++; return; }
-      // 信号级收益：每个信号都必须有 sigRet3（无论命中与否）
-      if (!s.y || !isNum(s.y.sigRet3)) { st.skippedNoData++; return; }
-      // 覆盖率分母：同一过滤口径下的全部可交易信号（一字板/无数据已剔除）
-      st.eligible++;
-      st.universeRets.push(s.y.sigRet3);
-      if (/510300|510310/.test(s.code) && st.benchRet == null) st.benchRet = s.y.sigRet3;
-      if (rule) {
-        var v = R.evalRule(rule, s);
-        if (v !== 'match') return;
+    try {
+      var st = { n: 0, tradable: 0, eligible: 0, skippedOneWord: 0, skippedNoData: 0,
+        sumNet: 0, netN: 0, wins: 0, rets: [], bySegment: {}, byDate: {},
+        benchRet: null, universeRets: [] };
+      for (var i = 0; i < rows.length; i++) {
+        var s = rows[i];
+        if (filterFn && !filterFn(s)) continue;
+        // enrichFn 是自由推演的新特征注入；缓存对象绝不能被它改脏
+        if (enrichFn) { s = Object.assign({}, s, { f: Object.assign({}, s.f || {}) }); enrichFn(s.f); }
+        if (s.y && s.y.sigOneWord) { st.skippedOneWord++; continue; }
+        if (!s.y || !isNum(s.y.sigRet3)) { st.skippedNoData++; continue; }
+        st.eligible++;
+        st.universeRets.push(s.y.sigRet3);
+        if (/510300|510310/.test(s.code) && st.benchRet == null) st.benchRet = s.y.sigRet3;
+        if (rule) {
+          var v = R.evalRule(rule, s);
+          if (v !== 'match') continue;
+        }
+        st.n++;
+        st.tradable++;
+        var net = s.y.sigRet3 - cost;
+        st.sumNet += net; st.netN++;
+        if (net > 0) st.wins++;
+        st.rets.push(net);
+        var seg = s.date.slice(0, 7);
+        var g = st.bySegment[seg] = st.bySegment[seg] || { n: 0, sum: 0, wins: 0 };
+        g.n++; g.sum += net; if (net > 0) g.wins++;
+        var dg = st.byDate[s.date] = st.byDate[s.date] || { n: 0, sum: 0, wins: 0 };
+        dg.n++; dg.sum += net; if (net > 0) dg.wins++;
       }
-      st.n++;
-      st.tradable++;
-      var net = s.y.sigRet3 - cost;
-      st.sumNet += net; st.netN++;
-      if (net > 0) st.wins++;
-      st.rets.push(net);
-      // 按月份分段（稳健分取最差段）
-      var seg = s.date.slice(0, 7);
-      var g = st.bySegment[seg] = st.bySegment[seg] || { n: 0, sum: 0, wins: 0 };
-      g.n++; g.sum += net; if (net > 0) g.wins++;
-      var d = s.date;
-      var dg = st.byDate[d] = st.byDate[d] || { n: 0, sum: 0, wins: 0 };
-      dg.n++; dg.sum += net; if (net > 0) dg.wins++;
-    });
-    rl.on('close', function () {
       var avgNet = st.netN ? st.sumNet / st.netN : null;
       var winRate = st.netN ? st.wins / st.netN : null;
       var wilson = (st.netN && st.wins != null) ? K.wilsonLower(st.wins, st.netN) : null;
-      // t 值：净收益均值 / (标准差/√n)
       var sd = 0;
       if (st.netN > 1 && st.rets.length) {
         var mean = avgNet, ss = 0;
-        for (var i = 0; i < st.rets.length; i++) ss += (st.rets[i] - mean) * (st.rets[i] - mean);
+        for (var j = 0; j < st.rets.length; j++) ss += (st.rets[j] - mean) * (st.rets[j] - mean);
         sd = Math.sqrt(ss / (st.rets.length - 1));
       }
       var tStat = (sd > 0 && st.netN > 1) ? avgNet / (sd / Math.sqrt(st.netN)) : null;
-      // 覆盖率：命中信号数 / 同口径可交易信号总数（此前从未计算，导致软裁判永远 REFUTED）
       var coverage = st.eligible ? +(st.n / st.eligible * 100).toFixed(2) : 0;
-      // 机会成本：沪深300 ETF 同期收益；面板无该代码时用全市场中位数代理并标注
       var bench = st.benchRet != null ? { ret: st.benchRet, source: 'CSI300_ETF' }
         : (st.universeRets.length
           ? (function () { var a = st.universeRets.slice().sort(function (x, y) { return x - y; });
               return { ret: a[Math.floor(a.length / 2)], source: 'market_median_proxy' }; })()
           : { ret: null, source: 'none' });
       var excess = (isNum(bench.ret) && isNum(avgNet)) ? +(avgNet - bench.ret).toFixed(4) : null;
-      // 最短板稳健分：各月净收益的最小值
       var segNets = Object.keys(st.bySegment).map(function (k) {
         var g = st.bySegment[k]; return g.n >= 20 ? g.sum / g.n : null;
       }).filter(isNum);
@@ -184,8 +195,7 @@ function settleStream(rule, filterFn, enrichFn) {
         segments: Object.keys(st.bySegment).length,
         note: '信号级口径：每个T日信号都算钱；一字板剔除；扣往返成本' + cost.toFixed(2) + '%；概率性结论非「正确」'
       });
-    });
-    rl.on('error', reject);
+    } catch (e) { reject(e); }
   });
 }
 
