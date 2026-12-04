@@ -60,9 +60,10 @@ function build() {
     if (!d) return;
     var dup = r.dedupSkipped || 0;
     items.push({ date: d, system: '证据包快跑', tone: r.active > 0 ? 'good' : 'info',
-      text: '第 ' + (r.round || 0) + ' 轮：智谱提 ' + (r.sketches || 0) + ' 条方向，剔除重复 '
-        + dup + ' 条，注入 ' + (r.injected || 0) + ' 个变体；真实回测评估 ' + (r.evaluated || 0)
-        + ' 条，过五关 ' + (r.active || 0) + ' 条。' + (r.oneLine ? '方向：' + r.oneLine : '') });
+      text: '第 ' + (r.round || 0) + ' 轮' + (r.panel && r.panel !== 'fast' ? '（增强面板·含资金流）' : '') + '：智谱提 '
+        + (r.sketches || 0) + ' 条方向，剔除重复 ' + dup + ' 条，注入 ' + (r.injected || 0)
+        + ' 个变体；真实回测评估 ' + (r.evaluated || 0) + ' 条，过五关 ' + (r.active || 0)
+        + ' 条。' + (r.oneLine ? '方向：' + r.oneLine : '') });
   });
 
   // 自由推演：报告生成器已从原始日志压好的短句
