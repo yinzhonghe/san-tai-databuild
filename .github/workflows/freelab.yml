@@ -53,6 +53,8 @@ jobs:
           for f in constitution.json constitution.seal.json; do
             if [ -f "/tmp/fl_state/learn/evolve/$f" ]; then cp "/tmp/fl_state/learn/evolve/$f" learn/evolve/ && echo "已从 data 同步 $f"; fi
           done
+          # 快跑账本在 learn/evolve/ 根目录，板块⑦白话日志要读它
+          [ -f "/tmp/fl_state/learn/evolve/fastlane_log.jsonl" ] && cp "/tmp/fl_state/learn/evolve/fastlane_log.jsonl" learn/evolve/ && echo "已同步 fastlane_log.jsonl"
           if [ -d /tmp/fl_state/learn/evolve/freelab ]; then
             mkdir -p learn/evolve/freelab
             cp /tmp/fl_state/learn/evolve/freelab/*.json /tmp/fl_state/learn/evolve/freelab/*.jsonl learn/evolve/freelab/ 2>/dev/null || true
