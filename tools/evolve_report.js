@@ -62,7 +62,7 @@ function main() {
     const best = Object.keys(verdict.byVerdict).sort(function (a, b) { return verdict.byVerdict[b].n - verdict.byVerdict[a].n; })[0];
     headline.push('点评已对账 ' + verdict.scored + ' 次，' + best + ' 命中 ' + verdict.byVerdict[best].hit + '%');
   } else {
-    headline.push('点评对账：从 ' + new Date().toISOString().slice(0, 10) + ' 起累计，样本还不够');
+    headline.push('点评对账：从 ' + new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10) + ' 起累计，样本还不够');
   }
   if (state && state.ready) headline.push('三态校准：' + state.scoredDays + ' 个交易日、' + state.samples + ' 条样本');
   else headline.push('三态校准：样本累计中（每日归档真实快照，20 个交易日后出胜率）');
