@@ -71,8 +71,29 @@ jobs:
             echo "面板已存在"
           fi
 
-      - name: 跑一代演化（kernel+settle+Elo）
+      - name: 面板样本门禁（无真样本则整条云链路只做报告刷新）
+        id: gate
         if: steps.hb.outputs.done != 'true'
+        run: |
+          # 2026-12-04 修复：云端没有 panel_sample100k.jsonl 时 settle 只跑 0 样本，
+          # generation 会写「gen1/全 shadow」的假日志，随后假报告还会覆盖本地快跑的
+          # 真实 evolve_report.js / evolve_daily_log.js。没有真样本就整条跳过，诚实留白。
+          NEED=$(node -e '
+            const fs=require("fs"),p="learn/evolve/panel_sample100k.jsonl";
+            if(!fs.existsSync(p)){console.log("0");process.exit(0)}
+            let n=0;const rl=require("readline").createInterface({input:fs.createReadStream(p)});
+            rl.on("line",()=>{n++;if(n>=50)rl.close()});rl.on("close",()=>console.log(String(n)));
+          ' 2>/dev/null || echo 0)
+          echo "面板样本探测行数=$NEED"
+          if [ "$NEED" -lt 10 ]; then
+            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "::warning::云端无真实面板样本（$NEED 行），跳过演化/草图/报告覆盖；真实快跑由本地产出后推 data 分支"
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 跑一代演化（kernel+settle+Elo）
+        if: steps.hb.outputs.done != 'true' && steps.gate.outputs.skip != 'true'
         run: node tools/evolve/daily.js --force
 
       # 2026-11-27 接线修复：v3 智谱草图生成器此前写好但无任何工作流调用（断线），
@@ -80,6 +101,7 @@ jobs:
       # 这里补上两段：① 有 key 且触发门槛满足时调智谱生成草图；② 展开成 sketch_variant 注入种群。
       # 两步都失败不阻塞：无 key / 额度不足 / 样本不够时照常走确定性演化，诚实不编造。
       - name: 智谱自由推演（v3 草图，额度闸+触发门槛保护）
+        if: steps.gate.outputs.skip != 'true'
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODELS: ${{ secrets.LLM_MODELS }}
@@ -96,12 +118,15 @@ jobs:
           fi
 
       - name: 草图展开注入种群（sketch_variant，待下代 kernel 验证）
+        if: steps.gate.outputs.skip != 'true'
         run: |
           node tools/evolve/inject_sketches.js 2>&1 || echo "草图注入跳过，不影响演化"
 
       - name: 生成自进化汇报（超跌页板块④⑦数据源）
         # 2026-12-04：以前云端只跑演化不产报告，页面只能靠本地发布时的旧快照。
         # 报告只读状态文件，失败不阻塞演化；有效性在下一步推送前再验一次。
+        # 无真样本时整条跳过：缺数据的假报告会覆盖本地快跑推上去的真报告。
+        if: steps.gate.outputs.skip != 'true'
         run: |
           node tools/evolve/report.js 2>&1 || echo "::warning::报告生成失败，保留上一版"
           if [ -s evolve_report.js ] && node -e "global.window={};require('./evolve_report.js');if(!window.AB_EVOLVE_REPORT||!window.AB_EVOLVE_REPORT.population)process.exit(1)"; then
@@ -115,6 +140,8 @@ jobs:
       - name: 云端补跑状态推回 data 分支
         # 2026-11-27：去掉 hb 条件——本地已跑完时 v3 草图/额度计数仍需回写，
         # 否则 llm_trigger_v3.json 不落盘会导致下次重复调用烧额度。内部 git diff 判空，无变更不空提交。
+        # 2026-12-04：无真样本时跳过，避免把云端空状态推上去覆盖本地快跑成果。
+        if: steps.gate.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -135,7 +162,15 @@ jobs:
             echo "::warning::白话日志无效，保留 data 分支上一版"
           fi
           git add -A
-          git diff --quiet && echo "无变更" || { git commit -m "evolve-v2 云端补跑 $(date -u +%Y-%m-%dT%H:%MZ)"; git push; }
+          # 2026-12-04 修复：git add 之后必须用 --cached 判空。
+          # 旧写法 git diff --quiet 在 add 后永远返回 0（工作区==暂存区），
+          # 导致云端每天空跑 gen1 的状态/日志从不 push，本地看到的日志停在 12-02。
+          if git diff --cached --quiet; then
+            echo "无变更"
+          else
+            git commit -m "evolve-v2 云端补跑 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
 
       - name: 运行留痕
         if: always()
