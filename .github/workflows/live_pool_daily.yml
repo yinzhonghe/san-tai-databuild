@@ -92,6 +92,11 @@ jobs:
           [ -f "$VH" ] || VH=learn/evolve/freelab/verified_horizons.json
           FREELAB_VERIFIED_H="$VH" node tools/evolve/freelab/report.js
 
+      - name: 4b/5 生成白话日志小文件（板块⑦每日刷新）
+        run: |
+          node tools/evolve/daily_log.js 2>&1 || echo "::warning::白话日志生成失败，保留上一版"
+          [ -s evolve_daily_log.js ] && node -e "global.window={};require('./evolve_daily_log.js');if(!window.AB_EVOLVE_DAILY||!window.AB_EVOLVE_DAILY.days)process.exit(1)" || echo "::warning::白话日志无效，本轮不推送"
+
       - name: 5/5 产物推回 data 分支（GitHub Pages 提供页面远程拉取）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -106,6 +111,12 @@ jobs:
             cp "$W/freelab_report.js" ./ && echo "已更新 freelab_report.js"
           else
             echo "::warning::本轮报告为空或缺字段，保留 data 分支上一版，不用空文件覆盖"
+          fi
+          # 白话日志（板块⑦，约5KB）
+          if [ -s "$W/evolve_daily_log.js" ] && node -e "global.window={};require('$W/evolve_daily_log.js');if(!window.AB_EVOLVE_DAILY||!window.AB_EVOLVE_DAILY.days)process.exit(1)"; then
+            cp "$W/evolve_daily_log.js" ./ && echo "已更新 evolve_daily_log.js"
+          else
+            echo "::warning::白话日志无效，保留 data 分支上一版"
           fi
           # 活体池状态 + 今日标的
           mkdir -p learn/evolve/freelab
