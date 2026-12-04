@@ -60,7 +60,13 @@ FEATURE_DEFS = {
     'bodyRatio': '|收-开|/(高-低)', 'closePos': '(收-低)/(高-低)',
     'gapPct': '开/前收-1', 'consecDown': '连阴天数', 'streakLimit': '连板数',
     'ret5': '5日涨幅%', 'ret20': '20日涨幅%', 'ret60': '60日涨幅%',
-    'amtTrend': '|ret5|*volRamp'
+    'amtTrend': '|ret5|*volRamp',
+    # 2026-12-04：资金流四字段来自增强面板 panel_sample100k_ff.jsonl，
+    # 只覆盖约55%样本；普通面板缺值会 fail-closed 跳过，不得当成全覆盖数据。
+    'main5': '近5日主力净流入合计（原始单位）',
+    'superRatio5': '近5日超大单净额/主力净额',
+    'accel': '近5日主力净流入减前5日主力净流入',
+    'mainPctT': '当日主力净流入占比'
 }
 # 2026-12-04：移除 rank —— expr.js 已把它移出白名单（结算/复现链路不传 ctx，
 # 含 rank 的候选恒 coverage=0 被拒），继续写进提示词只会让模型空转。
@@ -150,7 +156,8 @@ def build_facts(pop, cons, hb, gaps, hunter):
             '禁止编造特征字段或数值；只能用 featureDefs 与 exprFuncs',
             '输出【草图骨架】：阈值用 @P1/@P2 占位，系统会展开30~50变体送验证器',
             '新特征写成受限表达式（如 abs(ret5) 或 clamp(pvrDiv,-5,5)），必须声明可复现性',
-            '若需要当前没有的数据（资金/舆情/龙虎榜），在 dataNeeds 声明字段名+理由，不要假设有值',
+            '资金流字段(main5/superRatio5/accel/mainPctT)只在增强面板(EVOLVE_PANEL=ff)约55%样本有值，普通面板缺值会 skip；用它们必须在 dataNeeds 写明面板模式与覆盖率',
+            '若需要当前没有的数据（舆情/龙虎榜/封板时间），在 dataNeeds 声明字段名+理由，不要假设有值',
             '全部是候选假设，验证器会独立裁判；自然语言解释不计入证据包'
         ]
     }
@@ -169,6 +176,8 @@ def system_prompt():
         '- 输出草图骨架：when 条件里的阈值写成 "@P1" "@P2" 占位符，系统会自动展开成阈值网格变体。\n'
         '- 若造新特征，只能写成受限表达式：白名单函数 ' + ','.join(WHITELIST_FUNCS) +
         ' + 已注册特征 + 四则运算；禁止自由代码/分号/访问文件网络。\n'
+        '- 资金流字段 main5/superRatio5/accel/mainPctT 只在增强面板(EVOLVE_PANEL=ff)约55%样本有值；'
+        '普通面板缺值会 fail-closed 跳过。用它们时 dataNeeds 必须写明「EVOLVE_PANEL=ff，覆盖约55%」，不得当成全覆盖。\n'
         '- 每条草图写 basis（依据哪个真实统计）、dataNeeds（缺什么数据）、verifyNeed（样本需求）。\n'
         '- 至多 5 条草图；全部 status=candidate；不构成投资建议。\n'
         '- 严格输出 JSON，无 Markdown 代码块、无前后缀。\n'
