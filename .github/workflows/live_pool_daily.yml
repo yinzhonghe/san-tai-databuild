@@ -55,6 +55,8 @@ jobs:
           else
             echo "::error::data 分支缺 live_shards/，无法运行"; exit 1
           fi
+          # 快跑账本在 learn/evolve/ 根目录，板块⑦白话日志要读它
+          [ -f "/tmp/lp_state/learn/evolve/fastlane_log.jsonl" ] && cp "/tmp/lp_state/learn/evolve/fastlane_log.jsonl" learn/evolve/ && echo "已同步 fastlane_log.jsonl"
           # 活体池状态 + 报告依赖（报告必须读到 facts/models/verified，否则生成空报告）
           mkdir -p learn/evolve/freelab
           for f in live_pool.jsonl live_pool_state.json live_pool_daily.json \
