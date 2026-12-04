@@ -47,6 +47,106 @@ function loadJSONL(p) {
   } catch (e) { return []; }
 }
 
+/* 白话日志：把散落在 models / strength_mine / live_pool 日志里的记录，
+   按「哪天、发生了什么」压成短句。只读已有事实，不推理、不编造；
+   供超跌页板块⑦「每日进化日志」直接显示，避免用户去翻原始 JSONL。 */
+function bjDate(s) {
+  if (!s) return '';
+  var m = String(s).match(/(\d{4})[-/](\d{2})[-/](\d{2})/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  var t = Date.parse(s);
+  return isFinite(t) ? new Date(t + 8 * 3600000).toISOString().slice(0, 10) : '';
+}
+
+function buildPlainLog(models, verifiedH, reportAt) {
+  var byDate = {};
+  function add(date, system, text, tone) {
+    if (!date) return;
+    (byDate[date] = byDate[date] || []).push({ system: system, text: text, tone: tone || 'info' });
+  }
+
+  // ① 大模型提了多少候选（候选 ≠ 跑出，必须明说）
+  var modelCount = {}, huntCount = {};
+  (models || []).forEach(function (m) {
+    var d = bjDate(m.at);
+    if (!d) return;
+    modelCount[d] = (modelCount[d] || 0) + 1;
+    if (m.origin === 'llm_hunt') huntCount[d] = (huntCount[d] || 0) + 1;
+  });
+  Object.keys(modelCount).sort().forEach(function (d) {
+    add(d, '自由推演', '大模型提出 ' + modelCount[d] + ' 个候选模型'
+      + (huntCount[d] ? '（其中 ' + huntCount[d] + ' 个来自深挖轮次）' : '')
+      + '；候选不等于跑出，还要逐条验钱。', 'info');
+  });
+
+  // ② 四维度验证结论（报告当天，历史回测口径）
+  var dims = (verifiedH && verifiedH.dimensions) || [];
+  if (dims.length) {
+    var pass = {};
+    dims.forEach(function (d) { pass[d.key] = d.passedCount || 0; });
+    add(reportAt, '自由推演', '四维度真实结算：月线跑出 ' + (pass.month || 0) + ' 个、周线 '
+      + (pass.week || 0) + ' 个、日线 ' + (pass.day || 0) + ' 个、T0日内 ' + (pass.intradayT0 || 0)
+      + ' 个（历史回测，不是实盘收益）。', (pass.month || 0) > 0 ? 'good' : 'info');
+  }
+
+  // ③ 强势规律复盘（事后验证，只当线索）
+  function parseCounts(v) {
+    var o = { month: 0, week: 0, day: 0 };
+    String(v || '').replace(/([a-z0-9]+)\s*:\s*(\d+)/g, function (_, k, n) {
+      if (Object.prototype.hasOwnProperty.call(o, k)) o[k] = +n;
+    });
+    return o;
+  }
+  var smByDay = {};
+  loadJSONL(path.join(LAB, 'strength_mine_log.jsonl')).slice(-14).forEach(function (x) {
+    var d = bjDate(x.on || x.at);
+    if (!d) return;
+    var c = parseCounts(x.counts);
+    var o = smByDay[d] = smByDay[d] || { month: 0, week: 0, day: 0 };
+    // 同一天可能跑多轮（参数不同）；取当天最好一轮，别被后一次空结果抹掉
+    ['month', 'week', 'day'].forEach(function (k) { o[k] = Math.max(o[k], c[k]); });
+  });
+  Object.keys(smByDay).sort().forEach(function (d) {
+    var c = smByDay[d];
+    add(d, '强势复盘', '从已跑赢的票倒推信号日已知特征：月 ' + c.month + ' 条 / 周 '
+      + c.week + ' 条 / 日 ' + c.day + ' 条线索。只是线索，不是收益预测。', 'info');
+  });
+
+  // ④ 活体池每天新增触发（信号日只用当时数据）
+  var daily = loadJSON(DAILY, null);
+  var sigByDay = {};
+  if (daily && daily.boards) {
+    daily.boards.forEach(function (b) {
+      (b.allSignals || []).forEach(function (s) {
+        var d = bjDate(s.date || s.entryDate);
+        if (!d) return;
+        var o = sigByDay[d] = sigByDay[d] || { month: 0, week: 0, day: 0, intradayT0: 0 };
+        if (o[s.horizon] != null) o[s.horizon]++;
+      });
+    });
+  }
+  Object.keys(sigByDay).sort().slice(-10).forEach(function (d) {
+    var o = sigByDay[d];
+    var total = o.month + o.week + o.day + o.intradayT0;
+    add(d, '活体池', '当天新增触发 ' + total + ' 只（月 ' + o.month + ' / 周 ' + o.week
+      + ' / 日 ' + o.day + ' / T0 ' + o.intradayT0 + '）；只用当时数据命中，未来收益还没发生。', 'info');
+  });
+
+  // ⑤ 活体池结算进度 + 退役候选
+  var st = loadJSON(path.join(LAB, 'live_pool_state.json'), null);
+  if (st && st.at) {
+    var retire = (st.models || []).filter(function (m) { return m.retireCandidate; }).length;
+    add(bjDate(st.at), '活体池', '结算进度：累计 ' + (st.totalSignals || 0).toLocaleString()
+      + ' 条信号，' + (st.totalSettled || 0).toLocaleString() + ' 条已算分，'
+      + (st.totalPending || 0).toLocaleString() + ' 条待结算；' + retire
+      + ' 个模型列入退役候选。', retire ? 'warn' : 'info');
+  }
+
+  return Object.keys(byDate).sort().reverse().slice(0, 21).map(function (d) {
+    return { date: d, items: byDate[d] };
+  });
+}
+
 function build() {
   var facts = loadJSON(FACTS, null);
   var verified = loadJSON(VERIFIED, null);
@@ -312,6 +412,8 @@ function build() {
     horizonDisclaimer: '四维度收益来自真实 kline（月=T+20 / 周=T+5 / 日=T+1 / 日内=T开盘→收盘），' +
       '已扣往返成本、剔除一字板；日内T0只对名称命中跨境/黄金/债券/货币的ETF放行。' +
       '全部为历史回测，含幸存者偏差，非前瞻收益、不构成投资建议。',
+    /* 白话日志（超跌页板块⑦用）：按日期分组的短句，读原始日志生成，不写死数字 */
+    plainLog: buildPlainLog(models, verifiedH, todayCN()),
     oneLine: oneLine,
     lastModelAt: last && last.at || null
   };
