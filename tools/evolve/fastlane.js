@@ -109,6 +109,7 @@ function brief(gen, llmDoc, injected, sigs, round, ms) {
   return {
     at: stamp(), round: round, elapsedMin: +(ms / 60000).toFixed(1),
     model: llmDoc && llmDoc.model, usage: llmDoc && llmDoc.usage,
+    panel: process.env.EVOLVE_PANEL || 'fast',
     sketches: (obj.sketches || []).length, injected: injected, sigs: sigs,
     generation: gen.generation, evaluated: gen.evaluated, active: gen.active,
     shadow: gen.shadow, trialTotal: gen.trialTotal,
