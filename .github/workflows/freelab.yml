@@ -156,9 +156,14 @@ jobs:
         run: |
           git config user.name  "freelab-bot"
           git config user.email "freelab-bot@users.noreply.github.com"
-          # 报告推 main：build_site 会把 freelab_report.js 发布到站点
-          git add freelab_report.js 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "freelab: 自由推演日报 $(date -u +%F)"
+          # 报告推 main：build_site 会把 freelab_report.js 发布到站点。
+          # 2026-12-04：必须先验内容，失败时保留旧报告，禁止把 0 字节推上云。
+          if [ -s freelab_report.js ] && node -e "global.window={};require('./freelab_report.js');if(!window.AB_FREELAB_REPORT||!window.AB_FREELAB_REPORT.summary||!window.AB_FREELAB_REPORT.dailySignals)process.exit(1)"; then
+            git add freelab_report.js
+            git diff --cached --quiet || git commit -m "freelab: 自由推演日报 $(date -u +%F)"
+          else
+            echo "::warning::本轮报告为空或缺字段，保留 main 上一版，不用空文件覆盖"
+          fi
           git pull --rebase --autostash origin main || true
           git push origin HEAD:main || true
           # 历史状态推 data（不影响 main 体积）
