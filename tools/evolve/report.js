@@ -99,7 +99,7 @@ function build() {
     if (s.status !== 'verified') dataGaps.push({ field: k, label: s.label || k, status: s.status, note: s.note || '' });
   });
   if (gaps.noIndustry > 0) dataGaps.push({ field: 'industry', label: '行业分类缺失', status: 'partial',
-    note: gaps.noIndustry + ' 只无行业标签' });
+    note: gaps.noIndustry + ' 只个股无行业标签（ETF 无行业属性不计缺口，共 ' + (gaps.etfNoIndustry || 0) + ' 只）' });
 
   // 下一步：证据驱动，不拍脑袋
   var nextSteps = [];
