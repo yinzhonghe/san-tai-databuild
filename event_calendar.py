@@ -16,6 +16,11 @@ import re
 import urllib.parse
 import urllib.request
 
+def _bj_today():
+    """北京时间今天。GitHub Actions 跑在 UTC，date.today() 早报时段会差一天。"""
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+
+
 DC_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; san-tai-report/1.0)',
       'Referer': 'https://data.eastmoney.com/'}
@@ -62,7 +67,7 @@ def grab_unlock_calendar(start_date=None, end_date=None, cap=12, timeout=20):
       LIFT_MARKET_CAP 解禁市值（万元）、TOTAL_RATIO 占总股本比例（小数）、
       FREE_SHARES_TYPE 股份类型。
     """
-    today = datetime.date.today()
+    today = _bj_today()
     start = start_date or today.isoformat()
     end = end_date or (today + datetime.timedelta(days=30)).isoformat()
     params = {
@@ -117,7 +122,7 @@ def extract_horizon_events(items, today=None, days=21, cap=12):
     items: [{'t'/'title':..., 'sum':..., 'src'/'query':...}, ...]
     只保留今天起 days 天内的日期，且语境里必须含会议/数据/调整等事件关键词。
     """
-    today = today or datetime.date.today()
+    today = today or _bj_today()
     end = today + datetime.timedelta(days=days)
     out, seen = [], set()
     for item in items or []:
@@ -176,7 +181,7 @@ def extract_horizon_events(items, today=None, days=21, cap=12):
 def collect(scan_items, start_date=None, end_date=None, cap_unlock=10, cap_horizon=10,
             today=None):
     """一次性采齐两类事件，返回 (事件列表, 诊断字符串)。"""
-    today = today or datetime.date.today()
+    today = today or _bj_today()
     events, notes = [], []
     unlock, err = grab_unlock_calendar(start_date, end_date, cap=cap_unlock)
     if err:
