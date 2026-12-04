@@ -1332,6 +1332,7 @@
 
   function setActiveNav(path) {
     var nav = (path === '/history') ? '/picker' : path;   // 完整报告归到「前世今生」入口
+    if (nav === '/regime') nav = '/more';   // 规律雷达归到「更多」入口高亮
     var mob = (nav === '/health' || nav === '/method' || nav === '/sector') ? '/picker' : nav;
     document.querySelectorAll('#nav a').forEach(function (a) {
       a.classList.toggle('active', a.getAttribute('data-route') === nav);
@@ -1393,9 +1394,11 @@
     else if (path === '/method') view.innerHTML = viewMethod();
     else if (path === '/history') view.innerHTML = viewHistory(ACTIVE_CODE);
     else if (path === '/picker') view.innerHTML = viewPicker();
+    else if (path === '/regime') view.innerHTML = viewRegime();
     else if (path === '/more') view.innerHTML = viewMore();
     else view.innerHTML = viewHome();
     bindView(path);
+    if (path === '/regime') bindRegime();
     if (path === '/sector') {
       loadIndustryData().then(function () {
         if (lastPath === '/sector') renderSectorBody();
@@ -4336,8 +4339,416 @@
   }
   /* 「更多」：老功能都收在这里，导航只留四项。
      入口降级不等于删除 —— 常用的是全市场筛选，其余按需进来找。 */
+  /* ================= A股规律雷达（yinzhonghe/a-share-regime-radar，MIT）=================
+     16 条产业主线的阶段雷达 + 175 只核心池分级 + 全市场板块周扫描 + 商品/一致预期映射。
+     数据来自 window.AB_REGIME_DATA：站点内联快照兜底，打开后自动从 GitHub data 分支拉取上游每日最新数据；
+     只做公开行情的结构化观察，不预测涨跌，不构成投资建议。
+     阶段口径沿用原项目：回调中/蓄势/早期/启动/主升/过热/退潮/无信号。 */
+  /* 两个公开源依次兜底：Pages（国内可达性较好）→ data 分支 raw；都失败就用发布时的内联快照。 */
+  var REG_SOURCES = [
+    'https://yinzhonghe.github.io/san-tai-databuild/regime_data.js',
+    'https://raw.githubusercontent.com/yinzhonghe/san-tai-databuild/data/regime_data.js'
+  ];
+  var REG_FETCH = { busy: false, done: false, changed: false, promise: null };
+  function regFetchFirst(i) {
+    if (i >= REG_SOURCES.length) return Promise.reject(new Error('all regime sources failed'));
+    return fetch(REG_SOURCES[i] + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .catch(function () { return regFetchFirst(i + 1); });
+  }
+  function regSetStatus(text, warn) {
+    var el = document.getElementById('regDataStatus');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = warn ? 'var(--muted)' : '';
+  }
+  /* 自动拉取最新规律雷达数据：每天每设备只自动检查一次；手动点「立即刷新」强制重拉。
+     拉取失败静默用内联快照（发布时生成），绝不阻塞页面首屏与全局搜索。 */
+  function refreshRegimeData(force) {
+    if (REG_FETCH.busy) return REG_FETCH.promise;
+    var today = new Date().toLocaleDateString('sv-SE');
+    if (!force && REG_FETCH.done) {
+      try { if (localStorage.getItem('ab_regime_sync_day') === today) return Promise.resolve(false); } catch (e) {}
+    }
+    REG_FETCH.busy = true;
+    REG_FETCH.promise = regFetchFirst(0)
+      .then(function (txt) {
+        var i = txt.indexOf('{'), j = txt.lastIndexOf('}');
+        if (i < 0 || j <= i) throw new Error('bad payload');
+        var D = JSON.parse(txt.slice(i, j + 1));
+        if (!D || !D.themes || !D.stocks || !D.boards) throw new Error('incomplete payload');
+        var cur = window.AB_REGIME_DATA || {};
+        REG_FETCH.done = true; REG_FETCH.busy = false;
+        try { localStorage.setItem('ab_regime_sync_day', today); } catch (e) {}
+        if (!cur.builtAt || String(D.builtAt || '') > String(cur.builtAt)) {
+          window.AB_REGIME_DATA = D;
+          REG_FETCH.changed = true;
+          regSetStatus('已自动更新至 ' + (D.builtAt || D.dashDate || '—') + ' · 数据日 ' + (D.dashDate || '—'), false);
+          if (currentRoute().path === '/regime') { try { renderPath('/regime', true); } catch (e) {} }
+        } else {
+          regSetStatus('已是最新 · ' + (cur.dashDate || '—') + '（本地快照 ' + (cur.builtAt || '—') + '）', false);
+        }
+        return true;
+      })
+      .catch(function () {
+        REG_FETCH.busy = false;
+        var D = window.AB_REGIME_DATA || {};
+        regSetStatus('自动更新暂不可用 · 使用本地快照 ' + (D.builtAt || D.dashDate || '—'), true);
+        return false;
+      });
+    return REG_FETCH.promise;
+  }
+  var REG_PHASE_CLS = {
+    '回调中': 'rp-cool', '蓄势': 'rp-store', '早期': 'rp-early', '启动': 'rp-launch',
+    '主升': 'rp-rise', '过热': 'rp-hot', '退潮': 'rp-fade', '无信号': 'rp-none'
+  };
+  var REG_LEVEL_CLS = {
+    '破位': 'lv-break', '陷阱': 'lv-trap', '预警': 'lv-warn',
+    '观察': 'lv-watch', '高位': 'lv-high', '正常': 'lv-normal'
+  };
+  function regPhase(p) {
+    p = p || '无信号';
+    return '<span class="reg-pill ' + (REG_PHASE_CLS[p] || 'rp-none') + '">' + esc(p) + '</span>';
+  }
+  function regLevel(v) {
+    v = v || '—';
+    return '<span class="reg-pill ' + (REG_LEVEL_CLS[v] || 'lv-normal') + '">' + esc(v) + '</span>';
+  }
+  function regPct(v, digits) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    var d = digits == null ? 1 : digits;
+    return (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+  }
+  function regSign(v) { return typeof v === 'number' && v > 0 ? 'up' : (typeof v === 'number' && v < 0 ? 'down' : ''); }
+
+  function viewRegime() {
+    var D = window.AB_REGIME_DATA;
+    if (!D) {
+      return '<div class="section-title"><h2>A股规律雷达</h2></div>'
+        + '<div class="notice">规律雷达数据未加载（regime_data.js 缺失）。数据每天随站点构建更新，请稍后刷新重试。</div>';
+    }
+    var themes = D.themes || [], stocks = D.stocks || [], boards = D.boards || [];
+    var stats = D.stats || {}, sum = D.summary || {};
+    var focus = (currentRoute().q || {}).focus || '';
+
+    // 阶段分布条
+    var phaseCnt = {};
+    themes.forEach(function (t) { var p = t.phase || '无信号'; phaseCnt[p] = (phaseCnt[p] || 0) + 1; });
+    var phaseBar = Object.keys(REG_PHASE_CLS).map(function (p) {
+      return '<span class="reg-phase-chip ' + REG_PHASE_CLS[p] + '" data-reg-phase="' + esc(p) + '">'
+        + esc(p) + ' <b>' + (phaseCnt[p] || 0) + '</b></span>';
+    }).join('');
+
+    // 核心池分级分布
+    var statChips = ['破位', '陷阱', '预警', '观察', '高位', '正常'].map(function (k) {
+      return '<span class="reg-stat-chip ' + (REG_LEVEL_CLS[k] || '') + '">' + esc(k) + ' <b>' + (stats[k] || 0) + '</b></span>';
+    }).join('');
+
+    var h = '<div class="section-title"><h2>A股规律雷达</h2><span class="desc">'
+      + '16 条产业主线 + 175 只核心池 + 全市场板块周扫描 · 数据 ' + esc(D.dashDate || '—')
+      + ' · 周扫描 ' + esc(D.scanWeek || '—') + '</span></div>';
+    h += '<div class="notice">来自开源项目 <b>yinzhonghe/a-share-regime-radar</b>（MIT）。只做公开行情的结构化观察，'
+      + '阶段/分级不是买卖信号，<b>不构成投资建议</b>。顶部搜索框可搜赛道名、板块名、核心池标的，点结果直达这里。</div>';
+    var regTip = REG_FETCH.changed ? '已自动更新 · ' + (D.builtAt || D.dashDate || '—')
+      : (REG_FETCH.busy ? '正在自动检查最新数据…' : '本地快照 · ' + (D.builtAt || D.dashDate || '—'));
+    h += '<div class="reg-sync"><span id="regDataStatus">' + esc(regTip) + '</span>'
+      + '<button type="button" id="regRefreshBtn">立即刷新最新数据</button></div>';
+
+    // ---- ① 16 赛道雷达 ----
+    h += '<div class="section-title"><h2>① 核心赛道雷达 · 16 条主线</h2><span class="desc">点阶段标签筛选 · 自动拉取上游每日数据</span></div>';
+    h += '<div class="reg-phase-bar">' + phaseBar + '</div>';
+    h += '<div class="reg-grid" id="regThemeGrid">';
+    themes.forEach(function (t) {
+      var rel60 = regPct(t.rel60, 1), rel20 = regPct(t.rel20, 1);
+      var news = (t.news && (t.news.label || t.news.level || t.news.s || '')) || '';
+      var rep = (t.rep || []).slice(0, 4).map(function (n) {
+        return '<span class="reg-rep" data-reg-name="' + esc(n) + '">' + esc(n) + '</span>';
+      }).join('');
+      h += '<div class="card reg-theme" data-reg-theme="' + esc(t.name) + '" data-reg-phase="' + esc(t.phase || '无信号') + '">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'
+        + '<div style="font-size:14px;font-weight:700">' + esc(t.name) + '</div>' + regPhase(t.phase) + '</div>'
+        + '<div class="reg-ess">' + esc(t.ess || '') + '</div>'
+        + '<div class="reg-metrics">'
+        + '<span>相对60周 <b class="' + regSign(t.rel60) + '">' + rel60 + '</b></span>'
+        + '<span>相对20周 <b class="' + regSign(t.rel20) + '">' + rel20 + '</b></span>'
+        + '<span>52周位置 <b>' + (typeof t.pos === 'number' ? (t.pos * 100).toFixed(0) + '%' : '—') + '</b></span>'
+        + '</div>'
+        + (t.why ? '<div class="reg-why">' + esc(t.why) + '</div>' : '')
+        + (rep ? '<div class="reg-reps">代表：' + rep + '</div>' : '')
+        + (news ? '<div class="reg-news">新闻信号 <b>' + esc(String(news)) + '</b>'
+          + (t.action ? ' · ' + esc(t.action) : '') + '</div>' : '')
+        + '</div>';
+    });
+    h += '</div>';
+
+    // ---- ② 核心池分级 ----
+    h += '<div class="section-title"><h2>② 核心池分级 · 175 只标的</h2><span class="desc">'
+      + '滚动52周位置 / 中轴年漂移 / 回归t / 方差比 + 商品驱动 + 一致预期，分级为破位/陷阱/预警/观察/高位/正常</span></div>';
+    h += '<div class="reg-stat-bar">' + statChips + '</div>';
+    h += '<div class="table-wrap wide"><table class="reg-stock-tbl"><thead><tr>'
+      + '<th data-rsort="name">标的</th><th data-rsort="type">类型</th><th data-rsort="level">分级</th>'
+      + '<th data-rsort="pos">52周位置</th><th data-rsort="t">回归t</th><th data-rsort="vr">方差比</th>'
+      + '<th data-rsort="driver">商品驱动</th><th data-rsort="cons">一致预期</th><th>结论依据</th>'
+      + '</tr></thead><tbody id="regStockBody"></tbody></table></div>';
+    h += '<div style="margin-top:8px"><span class="btn btn-sm" id="regStockMore">展开全部 ' + stocks.length + ' 只 ▾</span></div>';
+
+    // ---- ③ 全市场板块周扫描 ----
+    h += '<div class="section-title"><h2>③ 全市场板块周扫描</h2><span class="desc">'
+      + '东财行业+概念板块，按同一套相对强弱口径打分；未在核心雷达的只作候选，不自动并入 · '
+      + '扫描 ' + (sum.valid || 0) + ' 个有效板块（' + (sum.industry || 0) + ' 行业 / ' + (sum.concept || 0) + ' 概念）</span></div>';
+    h += '<div class="reg-board-ctrl">'
+      + '<input id="regBoardKw" type="search" placeholder="搜板块名 / 代码，如 智能电视、BK1136" autocomplete="off" />'
+      + '<select id="regBoardKind"><option value="">全部类型</option><option value="industry">行业</option><option value="concept">概念</option></select>'
+      + '<select id="regBoardPhase"><option value="">全部阶段</option>'
+      + Object.keys(REG_PHASE_CLS).map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('')
+      + '</select><span class="cat" id="regBoardInfo"></span></div>';
+    h += '<div class="table-wrap wide"><table class="reg-board-tbl"><thead><tr>'
+      + '<th>板块</th><th>类型</th><th>阶段</th><th data-rbsort="rel60">相对60周</th><th data-rbsort="rel20">相对20周</th>'
+      + '<th data-rbsort="pos">位置</th><th data-rbsort="amt_ratio">额比</th><th>入选理由</th>'
+      + '</tr></thead><tbody id="regBoardBody"></tbody></table></div>';
+    h += '<div style="margin-top:8px"><span class="btn btn-sm" id="regBoardMore">展开全部板块 ▾</span></div>';
+
+    // ---- ④ 商品驱动 + 一致预期 ----
+    h += '<div class="section-title"><h2>④ 商品驱动与一致预期</h2><span class="desc">上游商品价格变化与机构预期分级，是核心池分级的重要输入</span></div>';
+    h += '<div class="reg-grid" id="regMiscGrid"><div class="card">'
+      + '<h3>商品主力连续（' + (D.commodities || []).length + '）</h3>'
+      + '<div class="reg-misc-scroll">' + (D.commodities || []).map(function (c) {
+        return '<div class="reg-misc-row"><b>' + esc(c.name) + '</b><span>' + esc(c.unit || '') + '</span>'
+          + '<span class="' + regSign(c.ret20) + '">20日 ' + regPct(c.ret20) + '</span>'
+          + '<span class="' + regSign(c.ret60) + '">60日 ' + regPct(c.ret60) + '</span></div>';
+      }).join('') + '</div></div>'
+      + '<div class="card"><h3>一致预期分级（' + (D.consensus || []).length + '）</h3>'
+      + '<div class="reg-misc-scroll">' + (D.consensus || []).map(function (c) {
+        return '<div class="reg-misc-row"><b>' + esc(c.name) + '</b><span>' + esc(c.state || '—') + '</span>'
+          + '<span>' + esc(c.dir || '') + '</span><span>EPS增 ' + regPct(c.eps_growth) + '</span></div>';
+      }).join('') + '</div></div></div>';
+
+    // ---- ⑤ 产业链瓶颈：80 环可搜环节/公司，点节点高亮上下游 ----
+    var chains = D.chainNodes || [];
+    h += '<div class="section-title"><h2>⑤ 全链瓶颈 · ' + chains.length + ' 环</h2>'
+      + '<span class="desc">搜环节看它的上下游与分数，搜公司看它在链里有多重</span></div>';
+    h += '<div class="reg-board-ctrl"><input id="regChainKw" type="text" placeholder="搜索环节 / 公司，例如：电子布、宏和科技">'
+      + '<span class="cat" id="regChainInfo"></span></div>';
+    h += '<div class="table-wrap wide"><table class="reg-chain-tbl"><thead><tr>'
+      + '<th data-csort="n">瓶颈环节</th><th>层级</th><th data-csort="score">分数</th>'
+      + '<th>可交易 A 股</th><th>瓶颈说明</th></tr></thead><tbody id="regChainBody"></tbody></table></div>';
+    h += '<div style="margin-top:8px"><span class="btn btn-sm" id="regChainMore">展开全部 ' + chains.length + ' 环 ▾</span></div>';
+
+    h += '<div class="notice" style="margin-top:18px">数据快照时间：赛道/核心池 ' + esc(D.dashTs || '—')
+      + ' · 周扫描 ' + esc(D.scanTs || '—') + '。开源项目每日 15:00 自动更新，本站构建时同步一次快照。</div>';
+    return h;
+  }
+
+  // 规律雷达：核心池表渲染（含排序 + 折叠）
+  var REG_SORT = { key: 'level', dir: 1 }, REG_EXPAND = false;
+  var REG_LEVEL_ORDER = { '破位': 0, '陷阱': 1, '预警': 2, '观察': 3, '高位': 4, '正常': 5 };
+  function regStockVal(x, k) {
+    if (k === 'name') return String(x.name || '');
+    if (k === 'type') return String(x.type || '');
+    if (k === 'level') return REG_LEVEL_ORDER[x.level] == null ? 99 : REG_LEVEL_ORDER[x.level];
+    if (k === 'driver') return String((x.driver && x.driver.name) || '');
+    if (k === 'cons') return String((x.cons && x.cons.state) || '');
+    var v = x[k]; return typeof v === 'number' ? v : -999;
+  }
+  function renderRegStocks() {
+    var D = window.AB_REGIME_DATA; var body = $('regStockBody');
+    if (!D || !body) return;
+    var list = (D.stocks || []).slice().sort(function (a, b) {
+      var va = regStockVal(a, REG_SORT.key), vb = regStockVal(b, REG_SORT.key);
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * REG_SORT.dir;
+      return String(va).localeCompare(String(vb), 'zh') * REG_SORT.dir;
+    });
+    var shown = REG_EXPAND ? list : list.slice(0, 20);
+    body.innerHTML = shown.map(function (x) {
+      var drv = x.driver || {}, cons = x.cons || {}, vd = x.verdict || {};
+      return '<tr data-reg-stock="' + esc(x.name) + '">'
+        + '<td><b>' + esc(x.name) + '</b><br><span class="cat">' + esc(x.code) + '</span></td>'
+        + '<td>' + esc(x.type || '') + '<br><span class="cat">' + esc(x.type_name || '') + '</span></td>'
+        + '<td>' + regLevel(x.level) + '</td>'
+        + '<td>' + (typeof x.pos === 'number' ? (x.pos * 100).toFixed(0) + '%' : '—')
+          + '<br><span class="cat">' + (typeof x.width === 'number' ? '振幅 ' + (x.width * 100).toFixed(0) + '%' : '') + '</span></td>'
+        + '<td class="' + regSign(x.t) + '">' + (typeof x.t === 'number' ? x.t.toFixed(2) : '—') + '</td>'
+        + '<td>' + (typeof x.vr === 'number' ? x.vr.toFixed(2) : '—') + '</td>'
+        + '<td>' + esc(drv.name || '—') + '<br><span class="cat">' + regPct(drv.ret20) + '</span></td>'
+        + '<td>' + esc(cons.state || '—') + '</td>'
+        + '<td style="max-width:280px;font-size:11.5px;color:var(--muted)">' + esc(vd.tag || '')
+          + (vd.why ? ' · ' + esc(vd.why) : '') + '</td></tr>';
+    }).join('');
+    var more = $('regStockMore');
+    if (more) more.textContent = REG_EXPAND ? '收起（只看前 20 只）▴' : '展开全部 ' + list.length + ' 只 ▾';
+  }
+
+  // 规律雷达：板块表渲染（搜索 + 类型/阶段筛选 + 排序 + 折叠）
+  var REG_B_KW = '', REG_B_KIND = '', REG_B_PHASE = '', REG_B_SORT = { key: 'rel60', dir: -1 }, REG_B_EXPAND = false;
+  function regBoardVal(x, k) {
+    var v = x[k]; return typeof v === 'number' ? v : -999;
+  }
+  function renderRegBoards() {
+    var D = window.AB_REGIME_DATA; var body = $('regBoardBody');
+    if (!D || !body) return;
+    var kw = REG_B_KW.toLowerCase();
+    var list = (D.boards || []).filter(function (x) {
+      if (REG_B_KIND && String(x.kind || '').toLowerCase().indexOf(REG_B_KIND) < 0) return false;
+      if (REG_B_PHASE && (x.phase || '') !== REG_B_PHASE) return false;
+      if (kw) {
+        var hay = [x.name, x.code, (x.stocks || []).map(function (s) { return s.name || s; }).join(' ')].join(' ').toLowerCase();
+        if (hay.indexOf(kw) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      var va = regBoardVal(a, REG_B_SORT.key), vb = regBoardVal(b, REG_B_SORT.key);
+      return (va - vb) * REG_B_SORT.dir;
+    });
+    var shown = REG_B_EXPAND ? list : list.slice(0, 25);
+    body.innerHTML = shown.map(function (x) {
+      var stk = (x.stocks || []).slice(0, 4).map(function (s) { return esc(s.name || s); }).join('、');
+      return '<tr data-reg-board="' + esc(x.name) + '">'
+        + '<td><b>' + esc(x.name) + '</b><br><span class="cat">' + esc(x.code) + '</span></td>'
+        + '<td>' + (x.kind === 'industry' ? '行业' : (x.kind === 'concept' ? '概念' : esc(x.kind || ''))) + '</td>'
+        + '<td>' + regPhase(x.phase) + '</td>'
+        + '<td class="' + regSign(x.rel60) + '">' + regPct(x.rel60) + '</td>'
+        + '<td class="' + regSign(x.rel20) + '">' + regPct(x.rel20) + '</td>'
+        + '<td>' + (typeof x.pos === 'number' ? (x.pos * 100).toFixed(0) + '%' : '—') + '</td>'
+        + '<td>' + (typeof x.amt_ratio === 'number' ? x.amt_ratio.toFixed(2) : '—') + '</td>'
+        + '<td style="max-width:300px;font-size:11.5px;color:var(--muted)">' + esc(x.why || '')
+          + (stk ? '<br><span class="cat">代表：' + stk + '</span>' : '') + '</td></tr>';
+    }).join('');
+    var info = $('regBoardInfo'); if (info) info.textContent = '命中 ' + list.length + ' 个板块';
+    var more = $('regBoardMore');
+    if (more) { more.textContent = REG_B_EXPAND ? '收起 ▴' : '展开全部 ' + list.length + ' 个板块 ▾'; more.style.display = list.length > 25 ? '' : 'none'; }
+  }
+
+  // 规律雷达：产业链 80 环（搜环节/公司 + 排序 + 折叠 + 点公司跳全市场）
+  var REG_C_KW = '', REG_C_SORT = { key: 'score', dir: -1 }, REG_C_EXPAND = false;
+  var REG_C_TIER = { 0: '成品', 1: '系统', 2: '部件', 3: '材料', 4: '设备' };
+  function renderRegChains() {
+    var D = window.AB_REGIME_DATA; var body = $('regChainBody');
+    if (!D || !body) return;
+    var kw = REG_C_KW.toLowerCase();
+    var all = D.chainNodes || [];
+    var list = all.filter(function (x) {
+      if (!kw) return true;
+      var hay = [x.n, x.theme_label, (x.who || []).join(' '), x.note].join(' ').toLowerCase();
+      return hay.indexOf(kw) >= 0;
+    }).sort(function (a, b) {
+      if (REG_C_SORT.key === 'n') return String(a.n || '').localeCompare(String(b.n || ''), 'zh') * REG_C_SORT.dir;
+      return ((a.score || 0) - (b.score || 0)) * REG_C_SORT.dir;
+    });
+    var shown = REG_C_EXPAND ? list : list.slice(0, 25);
+    var byName = D.chainByName || {};
+    body.innerHTML = shown.map(function (x) {
+      var who = (x.who || []).map(function (name) {
+        var linked = !!(byName[name] || []).length;
+        return linked ? '<span class="reg-chain-co" data-open-name="' + esc(name) + '">' + esc(name) + '</span>'
+                      : esc(name);
+      }).join('、');
+      return '<tr data-reg-chain="' + esc(x.n) + '" data-reg-name="' + esc(x.n) + '">'
+        + '<td><b>' + esc(x.n) + '</b><br><span class="cat">' + esc(x.theme_label || x.theme || '') + '</span></td>'
+        + '<td>' + esc(REG_C_TIER[x.tier] == null ? ('T' + x.tier) : REG_C_TIER[x.tier]) + '</td>'
+        + '<td><b class="' + (x.score >= 80 ? 'up' : '') + '">' + (x.score || 0) + '</b></td>'
+        + '<td style="max-width:220px;font-size:11.5px">' + (who || '—') + '</td>'
+        + '<td style="max-width:360px;font-size:11.5px;color:var(--muted)">' + esc(x.note || '') + '</td></tr>';
+    }).join('');
+    var info = $('regChainInfo'); if (info) info.textContent = '命中 ' + list.length + ' 环';
+    var more = $('regChainMore');
+    if (more) { more.textContent = REG_C_EXPAND ? '收起 ▴' : '展开全部 ' + list.length + ' 环 ▾'; more.style.display = list.length > 25 ? '' : 'none'; }
+  }
+
+  // 规律雷达：绑定页内交互 + 处理搜索跳转定位
+  function bindRegime() {
+    var D = window.AB_REGIME_DATA;
+    var rb = document.getElementById('regRefreshBtn');
+    if (rb) rb.addEventListener('click', function () {
+      regSetStatus('正在拉取最新数据…', true);
+      refreshRegimeData(true);
+    });
+    renderRegStocks(); renderRegBoards(); renderRegChains();
+    var ck = $('regChainKw'); if (ck) ck.addEventListener('input', function () { REG_C_KW = ck.value.trim(); REG_C_EXPAND = false; renderRegChains(); });
+    var cm = $('regChainMore'); if (cm) cm.addEventListener('click', function () { REG_C_EXPAND = !REG_C_EXPAND; renderRegChains(); });
+    document.querySelectorAll('.reg-chain-tbl th[data-csort]').forEach(function (th) {
+      th.addEventListener('click', function () {
+        var k = th.getAttribute('data-csort');
+        REG_C_SORT.dir = (REG_C_SORT.key === k) ? -REG_C_SORT.dir : -1; REG_C_SORT.key = k; renderRegChains();
+      });
+    });
+    document.querySelectorAll('[data-open-name]').forEach(function (el) {
+      el.addEventListener('click', function () { closeSearch(); navigate('/picker?focus=' + encodeURIComponent(el.getAttribute('data-open-name') || '')); });
+    });
+    document.querySelectorAll('[data-reg-phase]').forEach(function (el) {
+      if (el.tagName === 'SPAN' && el.classList.contains('reg-phase-chip')) {
+        el.addEventListener('click', function () {
+          var p = el.getAttribute('data-reg-phase');
+          document.querySelectorAll('#regThemeGrid .reg-theme').forEach(function (c) {
+            c.style.display = (!p || c.getAttribute('data-reg-phase') === p) ? '' : 'none';
+          });
+          document.querySelectorAll('.reg-phase-chip').forEach(function (x) { x.classList.remove('on'); });
+          if (p) el.classList.add('on');
+        });
+      }
+    });
+    document.querySelectorAll('.reg-stock-tbl th[data-rsort]').forEach(function (th) {
+      th.addEventListener('click', function () {
+        var k = th.getAttribute('data-rsort');
+        REG_SORT.dir = (REG_SORT.key === k) ? -REG_SORT.dir : 1; REG_SORT.key = k; renderRegStocks();
+      });
+    });
+    document.querySelectorAll('.reg-board-tbl th[data-rbsort]').forEach(function (th) {
+      th.addEventListener('click', function () {
+        var k = th.getAttribute('data-rbsort');
+        REG_B_SORT.dir = (REG_B_SORT.key === k) ? -REG_B_SORT.dir : -1; REG_B_SORT.key = k; renderRegBoards();
+      });
+    });
+    var sm = $('regStockMore'); if (sm) sm.addEventListener('click', function () { REG_EXPAND = !REG_EXPAND; renderRegStocks(); });
+    var bm = $('regBoardMore'); if (bm) bm.addEventListener('click', function () { REG_B_EXPAND = !REG_B_EXPAND; renderRegBoards(); });
+    var bk = $('regBoardKw'); if (bk) bk.addEventListener('input', function () { REG_B_KW = bk.value.trim(); REG_B_EXPAND = false; renderRegBoards(); });
+    var bkind = $('regBoardKind'); if (bkind) bkind.addEventListener('change', function () { REG_B_KIND = bkind.value; REG_B_EXPAND = false; renderRegBoards(); });
+    var bph = $('regBoardPhase'); if (bph) bph.addEventListener('change', function () { REG_B_PHASE = bph.value; REG_B_EXPAND = false; renderRegBoards(); });
+
+    // 搜索跳转定位：#/regime?focus=xxx 高亮并滚动到对应卡片/行
+    var focus = ((currentRoute() || {}).q || {}).focus || '';
+    if (focus) {
+      function findRegTarget() {
+        var hit = null;
+        document.querySelectorAll('[data-reg-theme],[data-reg-stock],[data-reg-board],[data-reg-name]').forEach(function (el) {
+          if (!hit && (el.getAttribute('data-reg-theme') === focus || el.getAttribute('data-reg-stock') === focus
+            || el.getAttribute('data-reg-board') === focus || el.getAttribute('data-reg-name') === focus)) hit = el;
+        });
+        return hit;
+      }
+      // 关键：表格默认只渲染前 20/25 行，折叠区外的目标根本不在 DOM 里，
+      // findRegTarget() 会返回 null，原「展开重绘」分支进不去。必须先按数据判定归属并展开。
+      var _RD = window.AB_REGIME_DATA || {};
+      var inStk = (_RD.stocks || []).some(function (x) { return x.name === focus; });
+      var inBd = (_RD.boards || []).some(function (x) { return x.name === focus; });
+      var inCh = (_RD.chainNodes || []).some(function (x) {
+        return x.n === focus || (x.who || []).indexOf(focus) >= 0;
+      });
+      if (inStk) REG_EXPAND = true;
+      if (inBd) { REG_B_EXPAND = true; REG_B_KW = ''; }
+      if (inCh) { REG_C_EXPAND = true; REG_C_KW = ''; }
+      if (inStk || inBd || inCh) { renderRegStocks(); renderRegBoards(); renderRegChains(); }
+      var target = findRegTarget();
+      if (target) {
+        // 兜底：目标已在 DOM（如赛道卡或在展开范围内）时也按容器展开重绘，重建后重新定位。
+        var redraw = false;
+        if (target.closest('#regStockBody')) { REG_EXPAND = true; redraw = true; }
+        if (target.closest('#regBoardBody')) { REG_B_EXPAND = true; REG_B_KW = ''; redraw = true; }
+        if (target.closest('#regChainBody')) { REG_C_EXPAND = true; REG_C_KW = ''; redraw = true; }
+        if (redraw) { renderRegStocks(); renderRegBoards(); renderRegChains(); target = findRegTarget(); }
+      }
+      if (target) {
+        setTimeout(function () {
+          target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          target.classList.add('reg-hl');
+          setTimeout(function () { target.classList.remove('reg-hl'); }, 3200);
+        }, 120);
+      }
+    }
+  }
+
   function viewMore() {
     var items = [
+      { h: '#/regime', t: 'A股规律雷达', d: '核心16条产业主线阶段雷达 + 175只核心池分级 + 全市场板块周扫描（开源项目，每日更新）' },
       { h: '#/sector', t: '行业三态', d: '按东财三级行业看启动/盘整/走完，以及板块内的成分股' },
       { h: '#/news', t: '舆情雷达', d: '资讯密度激增的标的，配合三态看消息与走势是否同向' },
       { h: '#/rrg', t: 'RRG 轮动', d: '相对大盘的强弱与动量，判断资金在往哪个方向转' },
@@ -4500,9 +4911,14 @@
     var hiEntry = s.filter(function (x) { return Number(x[1]) === hi; })[0];
     var loEntry = s.filter(function (x) { return Number(x[1]) === lo; })[0];
     function approxDate(label) {
+      // 2026-12-04：北京时间凌晨 toISOString() 会退到前一天，导致「今日」被标成昨日。
+      // 日期标签一律取浏览器本地日历日，不用 UTC 转换。
+      function dayLocal(d) {
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      }
       var m = /约\s*(\d+)\s*日前/.exec(label || '');
-      if (m) { var td = new Date(); td.setDate(td.getDate() - Math.round(Number(m[1]) * 7 / 5)); return td.toISOString().slice(0, 10); }
-      if (/今日/.test(label || '')) return new Date().toISOString().slice(0, 10);
+      if (m) { var td = new Date(); td.setDate(td.getDate() - Math.round(Number(m[1]) * 7 / 5)); return dayLocal(td); }
+      if (/今日/.test(label || '')) return dayLocal(new Date());
       return '—';
     }
     var hiDate = approxDate(hiEntry && hiEntry[0]), loDate = approxDate(loEntry && loEntry[0]);
@@ -6422,6 +6838,8 @@
       if (star) { doStar(star); return; }
       var stg = closest(t, '[data-star-toggle]');
       if (stg) { doStar(stg); return; }
+      var rg = closest(t, '[data-regime]');
+      if (rg) { closeSearch(); navigate('/regime?focus=' + encodeURIComponent(rg.getAttribute('data-regime') || '')); return; }
       var hs = closest(t, '[data-history]');
       if (hs) { ACTIVE_CODE = hs.getAttribute('data-history'); navigate('/history?code=' + encodeURIComponent(ACTIVE_CODE)); return; }
       var ln = closest(t, '[data-lens]');
@@ -6472,6 +6890,30 @@
       var html = idxHtml + recs.map(function (r) {
         return '<div class="r" data-open="' + esc(r.code) + '"><span>' + esc(r.name) + ' <span class="cat">' + esc(r.code) + '</span></span><span class="mut">' + typeLabel(r) + '</span></div>';
       }).join('');
+      /* A股规律雷达：搜赛道名 / 板块名 / 核心池标的，命中后跳 #/regime 并定位高亮 */
+      var RD = window.AB_REGIME_DATA;
+      if (RD) {
+        var regHits = [], seen = {};
+        function regHit(name, kind, focus) {
+          if (!name || seen[focus]) return;
+          if (String(name).toLowerCase().indexOf(q) < 0) return;
+          seen[focus] = 1;
+          regHits.push('<div class="r" data-regime="' + esc(focus) + '" style="cursor:pointer"><span><b>' + esc(name)
+            + '</b></span><span class="mut">规律雷达 · ' + esc(kind) + ' ›</span></div>');
+        }
+        (RD.themes || []).forEach(function (t) { regHit(t.name, '赛道', t.name); });
+        (RD.boards || []).forEach(function (b) { regHit(b.name, (b.kind === 'industry' ? '行业板块' : '概念板块'), b.name); });
+        (RD.stocks || []).forEach(function (s) { regHit(s.name, '核心池', s.name); });
+        /* 产业链：环节名 / 环节内公司名都能搜到，命中公司时跳到对应环节 */
+        (RD.chainNodes || []).forEach(function (x) {
+          regHit(x.n, '产业链·' + (x.score || 0) + '分', x.n);
+          (x.who || []).forEach(function (w) { regHit(w, '产业链公司 · ' + (x.n || ''), x.n); });
+        });
+        if (regHits.length) {
+          html = '<div class="r srch-group">A股规律雷达 · 命中 ' + regHits.length + ' 条</div>'
+            + regHits.slice(0, 8).join('') + html;
+        }
+      }
       if (!recs.length && !idxs.length && /^\d{6}$/.test(q)) {
         html = '<div class="r" data-quick="' + esc(q) + '" style="cursor:pointer">' + esc(q)
           + ' 未纳入快照池 · <b style="color:var(--blue-d)">点此查询实时行情 ›</b></div>';
@@ -6584,6 +7026,8 @@
       _mrsT = setTimeout(function () { try { markScrollHints(); } catch (e) {} }, 180);
     });
     render();
+    /* 规律雷达：后台静默检查上游当日数据，不阻塞首屏；成功后仅重绘雷达页 */
+    setTimeout(function () { refreshRegimeData(false); }, 1200);
     /* 渲染成功 → 移除「脚本未能启动」诊断探针（纯 CSS 8 秒必现，正常加载时必须主动隐藏） */
     try { var p = document.getElementById('jsStallProbe'); if (p && p.parentNode) p.parentNode.removeChild(p); } catch (e) {}
     refreshTrialUI();
