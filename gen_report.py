@@ -16,6 +16,7 @@
 """
 import argparse
 import base64
+import datetime
 import hashlib
 import html as html_lib
 import json
@@ -318,6 +319,35 @@ def hhmm_of(s):
     return m.group(1).zfill(5) if m else ''
 
 
+def bj_today():
+    """北京时间今天。GitHub Actions 跑在 UTC，date.today() 早报时段会差一天。"""
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+
+
+def item_day(s):
+    """从各源 date/time 字段抽 YYYY-MM-DD，抽不到返回 None。"""
+    m = re.search(r'(20\d{2})[-/年.](\d{1,2})[-/月.](\d{1,2})', str(s or ''))
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def within_days(s, days, today=None):
+    """条目是否在最近 days 天内（含今天）。
+
+    返回 True/False/None：None=条目没带日期，不冒充今日也不误杀，由调用方降权处理。
+    容忍未来 1 天（境外 RSS 时区差），但不容忍旧的复盘稿。
+    """
+    day = item_day(s)
+    if day is None:
+        return None
+    today = today or bj_today()
+    return -1 <= (today - day).days <= days
+
+
 def clean_flash(s):
     # html.unescape 会把 RSS 里的 &#39; &#8217; 等实体也还原，旧的手工替换保留兼容。
     s = html_lib.unescape(TAG_RE.sub('', str(s or '')))
@@ -427,11 +457,16 @@ def grab_em_search(keyword, limit=20, days=3, pages=2):
             break
         for x in rows:
             date = x.get('date') or ''
+            # days 参数此前只是个摆设：冷门关键词会翻出几个月前的旧稿。
+            # 旧稿带完整数字却不是当日事实，进了事实包就会被写成「今日背景」。
+            fresh = within_days(date, days)
+            if fresh is False:
+                continue
             content = clean_flash(x.get('content'))
             if len(content) < 25:
                 continue
             out.append({'title': clean_flash(x.get('title')), 'date': date,
-                        'sum': content[:500], 'src': '东财检索'})
+                        'sum': content[:500], 'src': '东财检索', '_fresh': fresh})
     return out, None
 
 
@@ -936,7 +971,9 @@ def build_facts(slot, now_bj=None):
     cal_events, cal_note = [], '事件日历模块未加载'
     if EC:
         try:
-            cal_events, cal_note = EC.collect(scan_items)
+            # 事件日历用北京时间基准：Actions 是 UTC，早报时段 date.today() 会差一天，
+            # 会把昨天的节点当未来、或把今天的节点当成已过期。
+            cal_events, cal_note = EC.collect(scan_items, today=bj_today())
         except Exception as e:
             cal_note = '失败：%s' % str(e)[:90]
     step('事件日历(解禁/未来节点)', bool(cal_events), cal_note)
@@ -947,8 +984,11 @@ def build_facts(slot, now_bj=None):
             'eventCalendar': cal_events}, diag
 
 
+DEEP_FRESH_DAYS = 5   # 深料是「昨晚/上周五」的背景，超过这个窗口就是旧复盘
+
+
 def rank_deep(rows, cap=200):
-    """深度文章太多放不进上下文，按信息密度与主题相关度打分取前 cap 篇。
+    """深度文章太多放不进上下文，按信息密度、时效与主题相关度打分取前 cap 篇。
 
     打分依据（与参考稿写法对齐）：
       - 数字越密越好（硬事实多）
@@ -964,8 +1004,18 @@ def rank_deep(rows, cap=200):
     def score(x):
         s = (x.get('title') or '') + ' ' + (x.get('sum') or '')
         n = len(NUM_RE.findall(s))
-        return (min(n, 18) * 2 + sum(1 for k in kws if k in s) * 3
+        base = (min(n, 18) * 2 + sum(1 for k in kws if k in s) * 3
                 + min(len(x.get('sum') or ''), 500) // 100)
+        # 时效闸：旧复盘稿常带更完整的历史数字，纯按信息密度排会挤掉当日硬料，
+        # 且模型会把里面的事件写成今日。有明确旧日期的直接出局，无日期的降权。
+        fresh = x.get('_fresh')
+        if fresh is None:
+            fresh = within_days(x.get('date') or x.get('time') or '', DEEP_FRESH_DAYS)
+        if fresh is False:
+            return -1
+        if fresh is None:
+            return base - 8
+        return base + 6
 
     ranked = sorted(rows, key=score, reverse=True)
     # 主题配额：每个检索词/新源最多 8 篇，保证各维度都有素材进来，不被热门词刷屏
@@ -1820,6 +1870,62 @@ def case_as_today_issues(content, facts_raw):
     return issues
 
 
+# 历史事件名：时效闸拦掉旧稿后，模型仍可能照抄 primer 里的案例写成今日新增。
+_HIST_EVENT_TOKENS = (
+    '国务院常务会议', '国常会', '政治局会议', '中央经济工作会议',
+    '印花税', '证金', '汇金', '平准基金', '924', '一行一局一会',
+)
+_TODAY_CTX = re.compile(r'(今日|今天|当天|今晨|收盘|午后|盘中|刚刚|又定调|再度定调|现已落地|落地生效)')
+_HIST_CTX = re.compile(r'(历史|案例|复盘|回测|此前|曾在|当年|背景|非今日|20\d{2}[-年/.]|11[-/]27|9[-/]24)')
+
+
+def stale_event_issues(content, facts_raw):
+    """抓「历史事件被写成今日新增」——数字门禁查不出的那类时效 bug。
+
+    2026-12-04 事故：11-27 国常会复盘稿已被时效闸拦下、预警横幅干净，
+    LLM 却仍按 primer 的历史案例写出「国常会又定调…」，因为句中没有数字，
+    case_as_today_issues / allowed_values 全都放过。
+    只拦一种确定场景：今日语境 + 历史事件名 + 本轮预警未命中 + 未标历史口径。
+    """
+    raw = facts_raw or {}
+    alerts = raw.get('eventAlerts') or []
+    if not alerts and isinstance(raw.get('重大事件预警'), list):
+        return []   # 只有精简事实包，拿不到本轮命中信息，宁可不拦
+    live = ' '.join([str(a.get('name') or '') for a in alerts]
+                    + [str(e.get('title') or '') for a in alerts
+                       for e in (a.get('evidence') or []) if isinstance(e, dict)])
+    if '国常会' in live or '国务院常务会议' in live:
+        live += ' 国常会 国务院常务会议'   # 两个写法互为别名
+
+    chunks = []
+    if isinstance(content, dict):
+        for key in ('oneLine', 'verdict', 'watch'):
+            v = content.get(key)
+            if isinstance(v, str):
+                chunks.append(v)
+            elif isinstance(v, list):
+                chunks.extend(str(x) for x in v)
+        pts = content.get('points') or []
+        if isinstance(pts, dict):
+            chunks.extend(str(v) for v in pts.values())
+        elif isinstance(pts, list):
+            chunks.extend(str(x) for x in pts)
+    if not chunks:
+        chunks = [json.dumps(content, ensure_ascii=False)]
+
+    issues = []
+    for chunk in chunks:
+        for sent in re.split(r'[。！？；\n]', str(chunk)):
+            if not _TODAY_CTX.search(sent) or _HIST_CTX.search(sent):
+                continue
+            for tok in _HIST_EVENT_TOKENS:
+                if tok in sent and tok not in live:
+                    issues.append('历史事件写成今日新增：%s（本轮预警未命中，'
+                                  '只能按历史背景引用并注明日期）' % sent[:42])
+                    break
+    return issues[:4]
+
+
 def comparison_issues(content, facts_raw):
     """抓「数字都在事实包里，但跨指数/跨口径的历史对比不成立」。
 
@@ -1983,7 +2089,8 @@ def main():
         fat = total_len > 2100 or any(len(p) > 480 for p in (content.get('points') or []))
         bad_len = thin or fat
         issues = (style_issues(content, args.slot) + comparison_issues(content, facts_raw)
-                  + case_as_today_issues(content, facts_raw))
+                  + case_as_today_issues(content, facts_raw)
+                  + stale_event_issues(content, facts_raw))
         # 只有「明显有问题」才重写：1–3 个未命中数字多数是「整数关口/目标位」这类合理表述，
         # 为它们重写一次要多花 4 分钟（5.x）并可能降级，不值得
         if len(unverified) > 3 or bad_len or issues:
@@ -2015,7 +2122,8 @@ def main():
                 t2 = sum(len(p) for p in (content2.get('points') or []))
                 t1 = sum(len(p) for p in (content.get('points') or []))
                 i2 = (style_issues(content2, args.slot) + comparison_issues(content2, facts_raw)
-                     + case_as_today_issues(content2, facts_raw))
+                     + case_as_today_issues(content2, facts_raw)
+                     + stale_event_issues(content2, facts_raw))
                 # 2026-12-01 同步放宽重写稿区间到 800–2100，与主门禁一致。
                 # 原稿超长时改写稿会短很多，不能再套「不少于原稿 70%」。
                 len_ok2 = (800 <= t2 <= 2100) if t1 > 2100 else (t2 >= t1 * 0.7 and t2 <= 2100)
@@ -2042,7 +2150,8 @@ def main():
                     u3 = unmatched_numbers(content3, facts)
                     t3 = sum(len(p) for p in (content3.get('points') or []))
                     i3 = (style_issues(content3, args.slot) + comparison_issues(content3, facts_raw)
-                     + case_as_today_issues(content3, facts_raw))
+                     + case_as_today_issues(content3, facts_raw)
+                     + stale_event_issues(content3, facts_raw))
                     len_ok3 = (800 <= t3 <= 2100) if t1 > 2100 else (t3 >= t1 * 0.7 and t3 <= 2100)
                     if len(u3) <= len(unverified) + 3 and len_ok3 and len(i3) <= len(issues) + 1:
                         content, model, unverified, issues = content3, model3, u3, i3
