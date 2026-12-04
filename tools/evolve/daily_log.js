@@ -15,6 +15,7 @@ var path = require('path');
 
 var ROOT = path.dirname(path.dirname(__dirname));
 var OUT = path.join(ROOT, 'evolve_daily_log.js');
+var FASTLOG = path.join(ROOT, 'learn', 'evolve', 'fastlane_log.jsonl');
 
 function loadReport(name, globalName) {
   try {
@@ -45,6 +46,23 @@ function build() {
     items.push({ date: d, system: '证据包自进化', tone: x.active > 0 ? 'good' : 'info',
       text: '跑到第 ' + (x.gen || 0) + ' 代，评估 ' + (x.evaluated || 0) + ' 条规则，启用 '
         + (x.active || 0) + ' 条；其余留在影子区继续观察，不冒充战果。' });
+  });
+
+  // 证据包快跑：每轮单独一条，写清「提了啥/去掉啥/验出啥」，不混进普通代次里
+  var fastLines = [];
+  try {
+    fastLines = fs.readFileSync(FASTLOG, 'utf8').split('\n').filter(Boolean).map(function (l) {
+      try { return JSON.parse(l); } catch (e) { return null; }
+    }).filter(Boolean);
+  } catch (e) { /* 无快跑日志则跳过 */ }
+  fastLines.forEach(function (r) {
+    var d = bjDay(r.at);
+    if (!d) return;
+    var dup = r.dedupSkipped || 0;
+    items.push({ date: d, system: '证据包快跑', tone: r.active > 0 ? 'good' : 'info',
+      text: '第 ' + (r.round || 0) + ' 轮：智谱提 ' + (r.sketches || 0) + ' 条方向，剔除重复 '
+        + dup + ' 条，注入 ' + (r.injected || 0) + ' 个变体；真实回测评估 ' + (r.evaluated || 0)
+        + ' 条，过五关 ' + (r.active || 0) + ' 条。' + (r.oneLine ? '方向：' + r.oneLine : '') });
   });
 
   // 自由推演：报告生成器已从原始日志压好的短句
