@@ -78,11 +78,12 @@ function saveReg(j) {
   fs.mkdirSync(path.dirname(REG), { recursive: true });
   fs.writeFileSync(REG, JSON.stringify(j, null, 2) + '\n');
 }
+function bjDay() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
 function scan() {
   var reg = loadReg();
   var gap = {};
   try { gap = JSON.parse(fs.readFileSync(GAPS, 'utf8')); } catch (e) {}
-  var out = { asOf: new Date().toISOString().slice(0, 10), panelGaps: gap, sources: {} };
+  var out = { asOf: bjDay(), panelGaps: gap, sources: {} };
   Object.keys(reg).forEach(function (k) {
     out.sources[k] = { label: reg[k].label, status: reg[k].status,
       note: reg[k].note || (reg[k].searchSpec ? '待全网搜索' : '') };
