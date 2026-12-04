@@ -99,6 +99,17 @@ jobs:
         run: |
           node tools/evolve/inject_sketches.js 2>&1 || echo "草图注入跳过，不影响演化"
 
+      - name: 生成自进化汇报（超跌页板块④⑦数据源）
+        # 2026-12-04：以前云端只跑演化不产报告，页面只能靠本地发布时的旧快照。
+        # 报告只读状态文件，失败不阻塞演化；有效性在下一步推送前再验一次。
+        run: |
+          node tools/evolve/report.js 2>&1 || echo "::warning::报告生成失败，保留上一版"
+          if [ -s evolve_report.js ] && node -e "global.window={};require('./evolve_report.js');if(!window.AB_EVOLVE_REPORT||!window.AB_EVOLVE_REPORT.population)process.exit(1)"; then
+            echo "自进化汇报已生成"
+          else
+            echo "::warning::自进化汇报无效，本轮不推送"
+          fi
+
       - name: 云端补跑状态推回 data 分支
         # 2026-11-27：去掉 hb 条件——本地已跑完时 v3 草图/额度计数仍需回写，
         # 否则 llm_trigger_v3.json 不落盘会导致下次重复调用烧额度。内部 git diff 判空，无变更不空提交。
@@ -110,6 +121,12 @@ jobs:
           git config user.email "evolve-bot@users.noreply.github.com"
           mkdir -p learn/evolve
           cp "$GITHUB_WORKSPACE"/learn/evolve/{registry.json,population.json,live_pool.json,heartbeat.json,trial_counter.json,daily_log.jsonl,llm_candidates_v3.json,llm_trigger_v3.json,llm_call_log.jsonl} learn/evolve/ 2>/dev/null || true
+          # 汇报推 data 分支（GitHub Pages 提供页面远程拉取），先验内容，空文件不许覆盖
+          if [ -s "$GITHUB_WORKSPACE/evolve_report.js" ] && node -e "global.window={};require('$GITHUB_WORKSPACE/evolve_report.js');if(!window.AB_EVOLVE_REPORT||!window.AB_EVOLVE_REPORT.population)process.exit(1)"; then
+            cp "$GITHUB_WORKSPACE/evolve_report.js" ./ && echo "已更新 evolve_report.js"
+          else
+            echo "::warning::本轮汇报无效，保留 data 分支上一版"
+          fi
           git add -A
           git diff --quiet && echo "无变更" || { git commit -m "evolve-v2 云端补跑 $(date -u +%Y-%m-%dT%H:%MZ)"; git push; }
 
