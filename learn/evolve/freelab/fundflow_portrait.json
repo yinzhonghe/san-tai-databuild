@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-04T07:30:20.730Z",
+  "source": "eastmoney datacenter RPT_DMSK_TS_FUNDFLOW(个股+北交所批量) + FTShare ETF资金流批量(2026-03-16起) + fflow/daykline(ETF逐票兜底)",
+  "fetchedCodes": 0,
+  "fundStatus": {
+    "fetchedCodes": 0,
+    "coveragePct": 0,
+    "unsupportedCodes": 0,
+    "unsupportedReason": "",
+    "failedCodes": 0
+  },
+  "batchStatus": {
+    "source": null,
+    "mergedCodes": 0,
+    "stockCoveragePct": 0,
+    "bjCodes": 0,
+    "bjCovered": 0,
+    "etfGapRows": 0,
+    "window": null
+  },
+  "etfStatus": {
+    "source": null,
+    "fetchedEtfCodes": 0,
+    "etfCoveragePct": 0,
+    "earlyGapRows": 0,
+    "earlyGapNote": "",
+    "window": null
+  },
+  "panelRows": 0,
+  "joinedRows": 0,
+  "joinRate": 0,
+  "baseline": {
+    "measuredNet": null,
+    "measuredWinRate": null,
+    "samples": 0,
+    "costPct": 0.31
+  },
+  "features": {
+    "main5": {
+      "label": "近5日主力净流入(万元)",
+      "buckets": [],
+      "coverage": 0,
+      "bestBucket": null,
+      "bestNet": null,
+      "worstBucket": null,
+      "worstNet": null,
+      "spread": null
+    },
+    "superRatio5": {
+      "label": "超大单占主力比",
+      "buckets": [],
+      "coverage": 0,
+      "bestBucket": null,
+      "bestNet": null,
+      "worstBucket": null,
+      "worstNet": null,
+      "spread": null
+    },
+    "accel": {
+      "label": "主力资金加速度(万元)",
+      "buckets": [],
+      "coverage": 0,
+      "bestBucket": null,
+      "bestNet": null,
+      "worstBucket": null,
+      "worstNet": null,
+      "spread": null
+    },
+    "mainPctT": {
+      "label": "当日主力净占比(%)",
+      "buckets": [],
+      "coverage": 0,
+      "bestBucket": null,
+      "bestNet": null,
+      "worstBucket": null,
+      "worstNet": null,
+      "spread": null
+    }
+  },
+  "gaps": {
+    "note": "个股/北交所走 datacenter 批量报表（不同WAF，不受push2his限流）；ETF 走 FTShare 东财ETF资金流批量接口（2026-03-16起）+ push2his 逐票兜底，两源已逐位验证一致。2026-03-16 前 ETF 无公开资金流历史，标缺口。缺口保留为空，不填 0、不估算。"
+  }
+}

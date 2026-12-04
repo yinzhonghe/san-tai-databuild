@@ -1,0 +1,287 @@
+{
+  "generatedAt": "2026-12-04T07:31:41.265Z",
+  "sealOk": true,
+  "modelCount": 8,
+  "holdoutBudget": {
+    "enforced": true,
+    "used": 1,
+    "limit": 12,
+    "frozen": false,
+    "freezeMessage": "验证额度耗尽，等待新数据再优化"
+  },
+  "segment": null,
+  "dimensions": [
+    {
+      "key": "month",
+      "name": "按月",
+      "desc": "T收盘买→T+20收盘卖（约1个月）",
+      "retKey": "d20",
+      "baseline": {
+        "n": 0,
+        "eligible": 0,
+        "coverage": 0,
+        "netRet": null,
+        "winRate": null,
+        "wilsonLower": null,
+        "tStat": null,
+        "benchmarkRet": null,
+        "excessOverHold": null,
+        "worstSegmentNet": null,
+        "segments": 0,
+        "costPct": 0.31,
+        "retKey": "d20",
+        "dim": "month",
+        "gateApplied": {
+          "minCoveragePct": 1,
+          "minWilson": 0.5,
+          "wilsonMode": "baselineRelative",
+          "baselineWinRate": null
+        }
+      },
+      "models": [
+        {
+          "id": "free_20261204_01",
+          "name": "月线·强域趋势延续",
+          "thesis": "月线正基线(约+0.53%)上做超额：板块相对强度为正+60日线之上+额能配合的标的，20日结构延续性显著高于全体。",
+          "horizon": "month",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、覆盖率<1%、Wilson下界<0.5、跑赢基准",
+          "metrics": {
+            "n": 0,
+            "eligible": 0,
+            "coverage": 0,
+            "netRet": null,
+            "winRate": null,
+            "wilsonLower": null,
+            "tStat": null,
+            "benchmarkRet": null,
+            "excessOverHold": null,
+            "worstSegmentNet": null,
+            "segments": 0,
+            "costPct": 0.31,
+            "retKey": "d20",
+            "dim": "month",
+            "gateApplied": {
+              "minCoveragePct": 1,
+              "minWilson": 0.5,
+              "wilsonMode": "baselineRelative",
+              "baselineWinRate": null
+            }
+          },
+          "at": "2026-12-04 15:31"
+        },
+        {
+          "id": "free_20261204_02",
+          "name": "月线·长收缩后突破",
+          "thesis": "60日尺度波动收缩后的放量突破，主升段多以20日窗口兑现，月线持有期恰好覆盖突破后的延续段。",
+          "horizon": "month",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、覆盖率<1%、Wilson下界<0.5、跑赢基准",
+          "metrics": {
+            "n": 0,
+            "eligible": 0,
+            "coverage": 0,
+            "netRet": null,
+            "winRate": null,
+            "wilsonLower": null,
+            "tStat": null,
+            "benchmarkRet": null,
+            "excessOverHold": null,
+            "worstSegmentNet": null,
+            "segments": 0,
+            "costPct": 0.31,
+            "retKey": "d20",
+            "dim": "month",
+            "gateApplied": {
+              "minCoveragePct": 1,
+              "minWilson": 0.5,
+              "wilsonMode": "baselineRelative",
+              "baselineWinRate": null
+            }
+          },
+          "at": "2026-12-04 15:31"
+        }
+      ],
+      "passedCount": 0,
+      "notProvenCount": 2
+    },
+    {
+      "key": "week",
+      "name": "按周",
+      "desc": "T收盘买→T+5收盘卖（约1周）",
+      "retKey": "d5",
+      "baseline": {
+        "n": 0,
+        "eligible": 0,
+        "coverage": 0,
+        "netRet": null,
+        "winRate": null,
+        "wilsonLower": null,
+        "tStat": null,
+        "benchmarkRet": null,
+        "excessOverHold": null,
+        "worstSegmentNet": null,
+        "segments": 0,
+        "costPct": 0.31,
+        "retKey": "d5",
+        "dim": "week",
+        "gateApplied": {
+          "minCoveragePct": 2,
+          "minWilson": 0.5,
+          "wilsonMode": "absolute",
+          "baselineWinRate": null
+        }
+      },
+      "models": [
+        {
+          "id": "free_20261204_03",
+          "name": "周线·资金吸收(价滞量进)",
+          "thesis": "按周基线偏负，需净转正：主力5日净流入为正而价格未涨(flowDiv>0)是筹码吸收，1-2周内常兑现为价格跟进，周持有期正好承接这段兑现。",
+          "horizon": "week",
+          "verdict": "REJECT",
+          "reason": "新特征: 不可复现[flowDiv]: 无样本可验",
+          "metrics": null,
+          "at": "2026-12-04 15:31"
+        },
+        {
+          "id": "free_20261204_04",
+          "name": "周线·强趋势内超跌反抽",
+          "thesis": "60日趋势未破但20日回撤达4-25%的标的，反抽多在5个交易日内兑现，周持有期精确匹配回归窗口。",
+          "horizon": "week",
+          "verdict": "REJECT",
+          "reason": "新特征: 不可复现[dd20]: 无样本可验",
+          "metrics": null,
+          "at": "2026-12-04 15:31"
+        }
+      ],
+      "passedCount": 0,
+      "notProvenCount": 0
+    },
+    {
+      "key": "day",
+      "name": "按日",
+      "desc": "T收盘买→T+1收盘卖（次日）",
+      "retKey": "d1",
+      "baseline": {
+        "n": 0,
+        "eligible": 0,
+        "coverage": 0,
+        "netRet": null,
+        "winRate": null,
+        "wilsonLower": null,
+        "tStat": null,
+        "benchmarkRet": null,
+        "excessOverHold": null,
+        "worstSegmentNet": null,
+        "segments": 0,
+        "costPct": 0.31,
+        "retKey": "d1",
+        "dim": "day",
+        "gateApplied": {
+          "minCoveragePct": 2,
+          "minWilson": 0.5,
+          "wilsonMode": "absolute",
+          "baselineWinRate": null
+        }
+      },
+      "models": [
+        {
+          "id": "free_20261204_05",
+          "name": "日线·缩量阴跌衰竭",
+          "thesis": "按日基线偏负，仅卖压衰竭形态有正期望：连阴≥3天+量能收缩到底部四分位+60日趋势未破，次日反抽。",
+          "horizon": "day",
+          "verdict": "REJECT",
+          "reason": "新特征: 不可复现[volRank5]: 无样本可验",
+          "metrics": null,
+          "at": "2026-12-04 15:31"
+        },
+        {
+          "id": "free_20261204_06",
+          "name": "日线·高开衰竭反向",
+          "thesis": "跳空居前但尾盘收弱的标的，次日动量反转，作为expect:down的反向信号(规避或对冲口径)。",
+          "horizon": "day",
+          "verdict": "REJECT",
+          "reason": "新特征: 不可复现[gapRank]: 无样本可验",
+          "metrics": null,
+          "at": "2026-12-04 15:31"
+        },
+        {
+          "id": "free_20261204_08",
+          "name": "叙事·连板梯队情绪温度计",
+          "thesis": "连板最高度与断板率是全市场短线情绪温度计：梯队塌陷时所有日线买入信号应整体降杠杆。",
+          "horizon": "day",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、覆盖率<2%、Wilson下界<0.5、跑赢基准",
+          "metrics": {
+            "n": 0,
+            "eligible": 0,
+            "coverage": 0,
+            "netRet": null,
+            "winRate": null,
+            "wilsonLower": null,
+            "tStat": null,
+            "benchmarkRet": null,
+            "excessOverHold": null,
+            "worstSegmentNet": null,
+            "segments": 0,
+            "costPct": 0.31,
+            "retKey": "d1",
+            "dim": "day",
+            "gateApplied": {
+              "minCoveragePct": 2,
+              "minWilson": 0.5,
+              "wilsonMode": "absolute",
+              "baselineWinRate": null
+            }
+          },
+          "at": "2026-12-04 15:31"
+        }
+      ],
+      "passedCount": 0,
+      "notProvenCount": 1
+    },
+    {
+      "key": "intradayT0",
+      "name": "T0ETF·日内",
+      "desc": "T开盘买→T收盘卖（仅T+0 ETF）",
+      "retKey": "intra",
+      "baseline": {
+        "n": 0,
+        "eligible": 0,
+        "coverage": 0,
+        "netRet": null,
+        "winRate": null,
+        "wilsonLower": null,
+        "tStat": null,
+        "benchmarkRet": null,
+        "excessOverHold": null,
+        "worstSegmentNet": null,
+        "segments": 0,
+        "costPct": 0.31,
+        "retKey": "intra",
+        "dim": "intradayT0",
+        "gateApplied": {
+          "minCoveragePct": 2,
+          "minWilson": 0.5,
+          "wilsonMode": "absolute",
+          "baselineWinRate": null
+        }
+      },
+      "models": [
+        {
+          "id": "free_20261204_07",
+          "name": "T0·ETF低开修复",
+          "thesis": "跨境/黄金等T+0 ETF由隔夜外盘定价，低开(rank(gapPct)在T0池内<0.05)且中期趋势向上时，日内存在折价修复，开盘买入收盘卖出直接捕获。",
+          "horizon": "intradayT0",
+          "verdict": "REJECT",
+          "reason": "新特征: 不可复现[gapRank]: 无样本可验",
+          "metrics": null,
+          "at": "2026-12-04 15:31"
+        }
+      ],
+      "passedCount": 0,
+      "notProvenCount": 0
+    }
+  ],
+  "disclaimer": "四维度全部为历史回测：信号级净收益已扣成本、含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。日内T0只对名称命中跨境/黄金/债券/货币等T+0品种的ETF放行，其余标缺口不编造。"
+}

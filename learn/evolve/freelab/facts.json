@@ -1,0 +1,276 @@
+{
+  "generatedAt": "2026-12-04T07:30:24.913Z",
+  "generatedOn": "2026-12-04",
+  "source": "panel_sample100k_ff.jsonl",
+  "dataAsOf": "20261127",
+  "usage": "自由推演实验室的市场画像原料：全部来自真实样本的信号级净收益（已扣0.31%成本、一字板剔除）。缺数据标缺口，不估算。 基线口径：constitutionNet 是宪法冻结于 2026-11-26 的旧窗口(2026-01起)标尺，仅供参照不可比；measuredNet 才是本画像当前窗口(?~?)的实测基线，判胜负一律用绝对门槛(net>0且t>=3且跑赢持有)，不要拿两个基线相减当超额。",
+  "baseline": {
+    "constitutionNet": -0.5671,
+    "measuredNet": null,
+    "measuredWinRate": null,
+    "samples": 0,
+    "tradable": 0,
+    "costPct": 0.31,
+    "skippedOneWord": 0,
+    "skippedNoData": 0
+  },
+  "window": {
+    "firstDate": null,
+    "lastDate": null
+  },
+  "features": {
+    "volSqueeze20": {
+      "label": "20日波动收缩比",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "volSqueeze60": {
+      "label": "60日波动收缩比",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "volRatio5": {
+      "label": "5日量能比",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "volRamp": {
+      "label": "量能斜坡",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "pvrDiv": {
+      "label": "量价背离度",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "rsSlope": {
+      "label": "板块相对强度斜率",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "rsSlope20": {
+      "label": "板块相对强度斜率20",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "breakout20": {
+      "label": "20日突破幅度",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "pullback20": {
+      "label": "20日高点回撤",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "maGap20": {
+      "label": "20日均线偏离",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "maGap60": {
+      "label": "60日均线偏离",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "bodyRatio": {
+      "label": "实体占比",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "closePos": {
+      "label": "收盘位置",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "gapPct": {
+      "label": "跳空幅度",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "consecDown": {
+      "label": "连阴天数",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "streakLimit": {
+      "label": "连板数",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "ret5": {
+      "label": "5日涨幅",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "ret20": {
+      "label": "20日涨幅",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "ret60": {
+      "label": "60日涨幅",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "amtTrend": {
+      "label": "额能趋势",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "main5": {
+      "label": "近5日主力净流入(万元)",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "superRatio5": {
+      "label": "超大单占主力比",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "accel": {
+      "label": "资金加速度(万元)",
+      "buckets": [],
+      "note": "无有效样本"
+    },
+    "mainPctT": {
+      "label": "当日主力净占比(%)",
+      "buckets": [],
+      "note": "无有效样本"
+    }
+  },
+  "byMonth": [],
+  "byIndustry": [],
+  "horizons": [
+    {
+      "key": "month",
+      "name": "按月",
+      "desc": "T收盘→T+20收盘",
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
+      "note": ""
+    },
+    {
+      "key": "week",
+      "name": "按周",
+      "desc": "T收盘→T+5收盘",
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
+      "note": ""
+    },
+    {
+      "key": "day",
+      "name": "按日",
+      "desc": "T收盘→T+1收盘",
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
+      "note": ""
+    },
+    {
+      "key": "intradayT0",
+      "name": "T0ETF·日内",
+      "desc": "T开盘→T收盘（仅T0 ETF）",
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
+      "note": "仅放行名称命中跨境/黄金/债券/货币的T+0 ETF，其余标缺口不编造"
+    }
+  ],
+  "fundflow": {
+    "generatedAt": "2026-12-04T07:30:20.730Z",
+    "source": "eastmoney datacenter RPT_DMSK_TS_FUNDFLOW(个股+北交所批量) + FTShare ETF资金流批量(2026-03-16起) + fflow/daykline(ETF逐票兜底)",
+    "fetchedCodes": 0,
+    "fundStatus": {
+      "fetchedCodes": 0,
+      "coveragePct": 0,
+      "unsupportedCodes": 0,
+      "unsupportedReason": "",
+      "failedCodes": 0
+    },
+    "batchStatus": {
+      "source": null,
+      "mergedCodes": 0,
+      "stockCoveragePct": 0,
+      "bjCodes": 0,
+      "bjCovered": 0,
+      "etfGapRows": 0,
+      "window": null
+    },
+    "etfStatus": {
+      "source": null,
+      "fetchedEtfCodes": 0,
+      "etfCoveragePct": 0,
+      "earlyGapRows": 0,
+      "earlyGapNote": "",
+      "window": null
+    },
+    "panelRows": 0,
+    "joinedRows": 0,
+    "joinRate": 0,
+    "baseline": {
+      "measuredNet": null,
+      "measuredWinRate": null,
+      "samples": 0,
+      "costPct": 0.31
+    },
+    "features": {
+      "main5": {
+        "label": "近5日主力净流入(万元)",
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
+      },
+      "superRatio5": {
+        "label": "超大单占主力比",
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
+      },
+      "accel": {
+        "label": "主力资金加速度(万元)",
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
+      },
+      "mainPctT": {
+        "label": "当日主力净占比(%)",
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
+      }
+    },
+    "gaps": {
+      "note": "个股/北交所走 datacenter 批量报表（不同WAF，不受push2his限流）；ETF 走 FTShare 东财ETF资金流批量接口（2026-03-16起）+ push2his 逐票兜底，两源已逐位验证一致。2026-03-16 前 ETF 无公开资金流历史，标缺口。缺口保留为空，不填 0、不估算。"
+    }
+  },
+  "gaps": {
+    "noIndustry": 0,
+    "shortHistory": 0,
+    "note": "行业/一字板历史等缺口由数据猎手补，取不到就标缺口，不得假设有值；资金流维度见 fundflow 字段（真实抓取，未覆盖样本标缺口，不填0）"
+  },
+  "sources": {}
+}
