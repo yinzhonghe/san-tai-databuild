@@ -200,7 +200,8 @@ def build_user_prompt(facts, last_feedback=None):
         'horizons': facts.get('horizons'),
         'gaps': facts.get('gaps'),
         'availableFeatures': list(feat.keys()),
-        'whitelistFuncs': ['abs', 'min', 'max', 'sqrt', 'sign', 'log1p', 'clamp', 'rank']
+        # 2026-12-04：与 expr.js 同步移除 rank（结算不传 ctx，含 rank 的候选恒 coverage=0 被拒）
+        'whitelistFuncs': ['abs', 'min', 'max', 'sqrt', 'sign', 'log1p', 'clamp']
     }
     if last_feedback:
         pack['lastRoundFeedback'] = last_feedback
