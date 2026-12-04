@@ -1,0 +1,189 @@
+{
+  "at": "2026-12-04 15:51",
+  "model": "glm-5.3-flashx",
+  "usage": {
+    "completion_tokens": 13640,
+    "completion_tokens_details": {
+      "reasoning_tokens": 11729
+    },
+    "prompt_tokens": 4274,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 17914
+  },
+  "status": "candidate",
+  "generation": 18,
+  "trigger": "force",
+  "disclaimer": "候选草图，未经 kernel 验证；不构成投资建议。",
+  "gate": "系统展开30~50变体→kernel硬验证→settle信号级结算→softJudge；本文件不改population/constitution",
+  "result": {
+    "sketches": [
+      {
+        "desc": "[month·主攻] 中期趋势内回踩末端的缩量修复启动：收盘仍距20日高点有回撤(pullback20介于@P1~@P2)，但近5日已转正(ret5>0)且量能萎缩(volRatio5<@P3)、站上60日线——月维持有逻辑=中期趋势未破+回踩末端缩量止跌，靠when表达中期结构而非固定持有期",
+        "status": "candidate",
+        "when": [
+          {
+            "f": "pullback20",
+            "op": "between",
+            "lo": "@P1",
+            "hi": "@P2"
+          },
+          {
+            "f": "ret5",
+            "op": ">",
+            "v": 0
+          },
+          {
+            "f": "volRatio5",
+            "op": "<",
+            "v": "@P3"
+          },
+          {
+            "f": "maGap60",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "unless": [],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [],
+        "basis": "针对上轮 mut_g20261204_18_np9o 与 mut_g20261204_19_wrf8（同属回撤+趋势核，T+3净收益-0.33/-0.39、胜率0.42~0.43被HARD_REJECT）：诊断为深回撤带-12.5~-7.5偏深且无量能/位置确认（卡净收益型失败）。本轮换到month正基线维度，回撤带改浅，新增ret5>0缩量修复起点作胜率稳定器（兼顾13_82f2胜率0.4455偏低、卡Wilson方向）",
+        "verifyNeed": "需月维(T+20)口径信号≥300个、覆盖率≥2%，输出年度分段最差段与Wilson下界；月维超额需分年方向一致>0"
+      },
+      {
+        "desc": "[month·主攻] 真正贴近20日高点的窄幅缩量盘整：breakout20介于@P1~@P2（距高点很近但未突破）、ATR收缩volSqueeze20<@P3（量纲内取值）、60日线上方、收在振幅上半区——月维押注高位窄盘后的向上迁移",
+        "status": "candidate",
+        "when": [
+          {
+            "f": "breakout20",
+            "op": "between",
+            "lo": "@P1",
+            "hi": "@P2"
+          },
+          {
+            "f": "volSqueeze20",
+            "op": "<",
+            "v": "@P3"
+          },
+          {
+            "f": "maGap60",
+            "op": ">",
+            "v": 0
+          },
+          {
+            "f": "closePos",
+            "op": ">",
+            "v": "@P4"
+          }
+        ],
+        "unless": [],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [],
+        "basis": "改进 mut_g20261204_8_wuc7：名义'逼近20日高点'但breakout20被展开为-12.7~-7.6，阈值与语义矛盾（同族v3sk_homvv6o同病，属展开错位型失败）；另 mut_g20261204_14_7ckx 证明追已突破(breakout20>0)的T+3胜率仅2.3%。本轮核心带锚定'贴而不破'，用量纲内的ATR收缩替代矛盾区间，目标修复覆盖率并避开追高净收益坑",
+        "verifyNeed": "需月维样本≥250、覆盖率≥2%；需对照month基准给出超额及连亏天数（hardGate上限3）"
+      },
+      {
+        "desc": "[month] 跑赢行业者的量价背离回踩：20日相对行业强度为正(rsSlope20>0)、限幅后的量价背离度pvrClamp>@P1承接'缩量抗跌'语义、排除深崩(pullback20>@P2)——月维押注相对强势股缩量回踩后中期延续",
+        "status": "candidate",
+        "when": [
+          {
+            "f": "rsSlope20",
+            "op": ">",
+            "v": 0
+          },
+          {
+            "f": "pvrClamp",
+            "op": ">",
+            "v": "@P1"
+          },
+          {
+            "f": "pullback20",
+            "op": ">",
+            "v": "@P2"
+          }
+        ],
+        "unless": [],
+        "expect": "up",
+        "newFeatures": [
+          {
+            "name": "pvrClamp",
+            "expr": "clamp(pvrDiv,-10,10)",
+            "reproducible": true
+          }
+        ],
+        "dataNeeds": [
+          "申请注册资金流特征 mainNetPct（sources.fundflow=verified 已有数据但featureDefs未注册），理由：替换上轮 mut_g20261204_15_87ks 中被拒的未注册特征 mainPctT，仅作后续覆盖率补位，本轮when不假设其有值"
+        ],
+        "basis": "改进 v3sk_hdnjy6a_v4 与 mut_g20261204_17_msz8：两版均含 volSqueeze20 < -2，但该特征是ATR5/ATR20恒正比值，阈值在量纲外近似恒假（卡覆盖率型失败被softJudge拒）。本轮保留rsSlope20相对强度核，'缩量'改由已注册pvrDiv经clamp限幅承接，防止长尾破坏阈值网格；行业缺口461只已计入覆盖折减预期",
+        "verifyNeed": "需月维样本≥250；需给出有行业/无行业两段的覆盖与胜率对比，确认461只缺口未使覆盖率跌破2%"
+      },
+      {
+        "desc": "[month] 连阴揉洗后强收：连阴2~4天（显式计数锚点，弃用占位符防展开器把计数推入负区间）、当日收在振幅上半区(closePos>@P1)、未深崩(pullback20>@P2)、60日线上方——月维押注揉洗结束后的恢复延续",
+        "status": "candidate",
+        "when": [
+          {
+            "f": "consecDown",
+            "op": "between",
+            "lo": 2,
+            "hi": 4
+          },
+          {
+            "f": "closePos",
+            "op": ">",
+            "v": "@P1"
+          },
+          {
+            "f": "pullback20",
+            "op": ">",
+            "v": "@P2"
+          },
+          {
+            "f": "maGap60",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "unless": [],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [],
+        "basis": "直接修复 mut_g20261204_10_k4o8：其consecDown被展开为-12.5~-7.5，连阴计数不可能为负，条件恒假遭softJudge拒绝——典型卡覆盖率。本轮对计数特征改用显式语义锚（2~4天），连续特征仍用@P占位符；揉洗+上半区强收+中期趋势未破构成月度持有逻辑",
+        "verifyNeed": "需月维样本≥250、覆盖率≥2%；需确认consecDown锚点版在本网格器下产生非空信号集后再评指标"
+      },
+      {
+        "desc": "[month] 上行趋势+量能退潮的广覆盖扩样版：20日涨幅为正(ret20>0)、前5日均量低于前20日均量(volRamp<@P1)、排除深崩(pullback20介于@P2~@P3)——月维押注趋势内量能温和退潮后的动能延续，以大样本换取t值稳健",
+        "status": "candidate",
+        "when": [
+          {
+            "f": "ret20",
+            "op": ">",
+            "v": 0
+          },
+          {
+            "f": "volRamp",
+            "op": "<",
+            "v": "@P1"
+          },
+          {
+            "f": "pullback20",
+            "op": "between",
+            "lo": "@P2",
+            "hi": "@P3"
+          }
+        ],
+        "unless": [],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [],
+        "basis": "改进 mut_g20261204_13_82f2：'浅回撤+温和量'是上轮最接近中性者（netRet3 -0.085、胜率0.4455），败在tStat仅-2.03（卡t值=样本功效不足）且仍以T+3负基线口径衡量。本轮保留其高频特征核心（pullback20/量能类），放宽为'正趋势+量能退潮'广覆盖结构扩样降噪，主评month维超额而非把负基线转正",
+        "verifyNeed": "需月维样本≥800、覆盖率目标≥8%；需按年份与市值分段验证无单一区间贡献全部收益，|t|≥3"
+      }
+    ],
+    "oneLine": "在month正基线维度重验'缩量+企稳'双胜率稳定器结构，并优先修复上轮被展开错的consecDown/volSqueeze20量纲外阈值与未注册特征问题",
+    "weakestLink": "现有台账全部是T+3负基线口径的证伪证据，month维的真实基准值、样本量与分段分布完全缺失；且阈值展开器已连续多轮把between网格落在-12.5~-7.5等无语义区间——若月维评估管线与网格展开不先校准，本轮草图仍可能整批产生恒假条件或无效证据",
+    "dedupSkipped": 0
+  }
+}
