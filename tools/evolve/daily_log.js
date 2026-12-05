@@ -59,10 +59,13 @@ function build() {
     var d = bjDay(r.at);
     if (!d) return;
     var dup = r.dedupSkipped || 0;
+    var isV3 = (r.panel === 'm' || r.panel === 'month');
+    var panelTag = isV3 ? '（强势票埋伏·v3.0.0）'
+      : (r.panel && r.panel !== 'fast' ? '（增强面板·含资金流）' : '');
     items.push({ date: d, system: '证据包快跑', tone: r.active > 0 ? 'good' : 'info',
-      text: '第 ' + (r.round || 0) + ' 轮' + (r.panel && r.panel !== 'fast' ? '（增强面板·含资金流）' : '') + '：智谱提 '
+      text: '第 ' + (r.round || 0) + ' 轮' + panelTag + '：智谱提 '
         + (r.sketches || 0) + ' 条方向，剔除重复 ' + dup + ' 条，注入 ' + (r.injected || 0)
-        + ' 个变体；真实回测评估 ' + (r.evaluated || 0) + ' 条，过五关 ' + (r.active || 0)
+        + ' 个变体；真实回测评估 ' + (r.evaluated || 0) + ' 条，过六关 ' + (r.active || 0)
         + ' 条。' + (r.oneLine ? '方向：' + r.oneLine : '') });
   });
 
@@ -74,7 +77,18 @@ function build() {
   });
   items.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
 
-  var pop = E.population || {};
+  /* v3.0.0：summary.evidence 优先读 population.json 真实状态（快跑每代都会写），
+     旧报告 evolve_report.js 的 population 快照可能滞后，避免总览与快跑明细对不上。 */
+  var popFile = path.join(ROOT, 'learn', 'evolve', 'population.json');
+  var livePop = null;
+  try { livePop = JSON.parse(fs.readFileSync(popFile, 'utf8')); } catch (e) { /* 读不到就用报告快照 */ }
+  var reportPop = E.population || {};
+  var pop = livePop && livePop.generation
+    ? { generation: livePop.generation,
+        evaluated: (livePop.rules || []).length,
+        active: (livePop.rules || []).filter(function (r) { return r.status === 'active'; }).length,
+        trialTotal: livePop.trialTotal }
+    : reportPop;
   var dims = F.dimensions || [];
   var passed = 0, byDim = [];
   var dimName = { month: '月', week: '周', day: '日', intradayT0: '日内' };
@@ -92,14 +106,36 @@ function build() {
     at: new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10),
     generatedAt: new Date().toISOString(),
     source: { evolveReportAt: E.at || '', freelabReportAt: F.at || '' },
+    /* 2026-12-05 宪法 v3.0.0：目标改成「提前埋伏启动新发里的最强势票」。
+       这些是每天看日志时必须知道的前提，否则会拿旧口径误读新结果。 */
+    caliber: {
+      label: '强势票提前埋伏 v3.0.0（2026-12-05 人工修宪并重封印）',
+      monthBaseline: '同口径基准=全市场T+20埋伏中位数 -0.30%（97340条）；全样本净 +0.42% / 胜率 46.88%。'
+        + '旧基准沪深300ETF +1.74% 仅17条样本，已弃用（小资金埋伏个股的机会成本不是买蓝筹）。',
+      earlyVsChase: '启动新发里最强10%(474条)：提前T日埋伏持20天 +59.6% / 胜率100%；普通启动票埋伏仅 +4.0%；'
+        + '启动当天追进去持20天 -1.59% / 胜率36.7%。钱全在「提前量+选中强势票」。',
+      eliteCommon: '强势票T日共性(AUC)：maGap60 0.583、ret60 0.578、maGap20 0.572、ret20 0.571、'
+        + 'rsSlope20 0.567、amtTrend 0.564——启动前已是中期强势+均线多头+温和放量。',
+      gate: '六关：净>0、t≥3、Wilson≥基线+2pp、覆盖≥0.5%、超额>0、强势票富集eliteLift≥1.3；'
+        + '强势标签只做事后验证绝不进when；极低频特批轨 t≥8（仍须过elite关）',
+      note: 'v3.0.0前 40 代 0 过五关，根因是两个错配：结算的是「追板」（从启动日算，实际亏钱）'
+        + '+基准拿沪深300蓝筹(+1.74%鬼门关)。改口径实测：市场基准下47条过原五关，但强势票命中率几乎全0——'
+        + '它们只在捡便宜普通股。故新增第六关eliteLift≥1.3（既有规则6条达标），逼其真正找强势票共性，不是放水。'
+    },
     summary: {
       stamp: dates.length ? dates[0] : '',
       evidence: {
         generation: pop.generation || 0,
-        evaluated: (E.heartbeat && E.heartbeat.evaluated) || pop.total || 0,
+        evaluated: pop.evaluated || (E.heartbeat && E.heartbeat.evaluated) || 0,
         active: pop.active || 0,
         trialTotal: pop.trialTotal || 0,
-        next: E.llmOneLine || (E.nextSteps && E.nextSteps[0]) || '继续积累样本，没过五关就不启用。'
+        next: (function () {
+          // 最新快跑方向优先，其次报告，最后兜底
+          for (var i = fastLines.length - 1; i >= 0; i--) {
+            if (fastLines[i] && fastLines[i].oneLine) return fastLines[i].oneLine;
+          }
+          return E.llmOneLine || (E.nextSteps && E.nextSteps[0]) || '继续积累样本，没过六关就不启用。';
+        })()
       },
       freelab: {
         modelCount: (F.verified && F.verified.modelCount) || 0,
