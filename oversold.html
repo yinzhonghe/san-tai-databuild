@@ -268,7 +268,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
     </div>
     <div class="entry b8" data-page="p8" style="border-left-color:#00897b">
       <div class="et">⑧ 埋伏活体池 · 提前埋伏跟踪</div>
-      <div class="ed">把宪法 v3.0.0 的 9 条「提前埋伏启动新发最强势票」规则落地成可跟踪池：信号日收盘价埋伏入场，下一交易日及之后 T+3/T+20 真实收益逐日回填，用于持续修正模型。含今日可埋伏名单与全历史/近月有效性对比。</div>
+      <div class="ed">把宪法 v3.1.0「提前埋伏真新发里连续上涨强势票」的活跃规则落地成可跟踪池：信号日收盘价埋伏入场，T+3/T+20 真实收益逐日回填，用于持续修正模型。含今日可埋伏名单与全历史/近月有效性对比。强势事后验证=连涨≥4天且单日跌幅≤3%。</div>
       <div class="en" id="en8">— 只可埋伏</div>
     </div>
   </div>
@@ -522,7 +522,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 
   <div class="page" id="p8">
     <div class="back" data-back>‹ 返回板块选择</div>
-    <div class="warnbox"><b>⚠ 这是研究跟踪池，不是买入清单。</b>「可埋伏」只表示信号日收盘满足 9 条规则之一，不代表会涨。全历史规则有效 ≠ 近期有效——下方按月统计如实展示近期亏损段。强势票为事后验证字段，不进规则、不构成投资建议。</div>
+    <div class="warnbox"><b>⚠ 这是研究跟踪池，不是买入清单。</b>「可埋伏」只表示信号日收盘满足当前活跃规则，不代表会涨。全历史规则有效 ≠ 近期有效——下方按月统计如实展示近期亏损段。强势票为事后验证字段（连涨≥4天且单日跌幅≤3%），不进规则、不构成投资建议。</div>
     <div id="ambSummary" style="font-size:12.5px;line-height:1.85;background:#f2faf8;border:1px solid #cfe9e2;border-left:4px solid #00897b;border-radius:8px;padding:12px 14px;margin-bottom:14px;color:#1c4a42"></div>
     <div class="sec-t">① 今日可埋伏标的（信号日 T 收盘价，按多规则共振排序）<span class="tag" id="ambCount">—</span></div>
     <div style="font-size:11px;color:#8b93a1;margin-bottom:8px">入场口径：信号日收盘价埋伏（与宪法 v3 回测同口径，非次日追高）；持 3/20 交易日收盘结算，扣往返 0.31%。<b>实际能否成交以你的真实交易为准。</b></div>
@@ -532,7 +532,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
     <div class="sec-t" style="margin-top:14px">③ 每日信号与回填（近 40 个交易日）</div>
     <div id="ambHistory"></div>
     <details style="margin-top:16px"><summary>这块数据怎么来的（展开）</summary>
-      <p><b>信号</b>：每个交易日收盘后，用宪法 v3.0.0 的 9 条过六关规则扫全市场，命中即记一条——只用信号日及之前可观测特征（与回测面板同口径），绝不把未来结果写进条件。</p>
+      <p><b>信号</b>：每个交易日收盘后，用宪法 v3.1.0 的活跃过六关规则扫全市场，命中即记一条——只用信号日及之前可观测特征（与回测面板同口径），绝不把未来结果写进条件。</p>
       <p><b>入场</b>：以信号日收盘价埋伏（提前量），不取启动日追高。实战中启动当天追进去历史实测是亏的（-1.59%），钱在提前量。</p>
       <p><b>结算</b>：持 3 / 20 交易日收盘卖出，扣往返 0.31%。是否启动（放量突破/涨停且排除一字板）、是否强势票（T+20 收益≥21.5%）都是<b>事后验证</b>，只用于观察规则是否真在富集强势票，绝不进 when、绝不当收益预测。</p>
       <p><b>为什么要逐月看</b>：全历史平均 +1.28% 会被早期好月份拉高，近期可能连续亏损（如 2026-09~11 月 T+20 为负）。这是策略周期性失效，不是数据错，也不是规则被永久证伪——必须靠活体池逐日监控、动态修正。</p>
@@ -542,21 +542,21 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
   <div class="foot">数据来源：公开行情 · 每日收盘后更新<br>仅供信息整理与研究参考，不构成投资建议</div>
 </div>
 
-<script src="echarts.min.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="echarts.min.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
 <!-- 实时行情与三态阶段判定：主站与超跌页共用同一套口径，保证「新发」数量一致 -->
-<script src="data-service.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
-<script src="fundflow.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
-<script src="state-phase.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
-<script src="evolve_report.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
-<script src="freelab_report.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
-<script src="evolve_daily_log.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
-<script src="ambush_pool.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="data-service.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
+<script src="fundflow.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
+<script src="state-phase.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
+<script src="evolve_report.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
+<script src="freelab_report.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
+<script src="evolve_daily_log.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
+<script src="ambush_pool.js?v=202612051438&sharecode=EPDR6ET2KO"></script>
 <script>
 /* 三个数据文件优先从 GitHub Pages 读（云端每天 16:30 生成），失败回退本地快照。
    目的：超跌池不再依赖本机定时任务。 */
 var AB_CDN = 'https://yinzhonghe.github.io/san-tai-databuild/';
 /* 本地快照回退路径同样要带 sharecode，否则分享站点回「链接不完整」403 */
-var AB_LOCAL_V = '?v=202612051319&sharecode=EPDR6ET2KO';
+var AB_LOCAL_V = '?v=202612051438&sharecode=EPDR6ET2KO';
 var AB_FILES = ['learn_report.js', 'oversold_data.js', 'chan_pick_data.js', 'limitup_data.js'];
 /* 深链统一入口：分享站点对每个顶层导航都校验 ?sharecode=，
    少了就回 403「链接不完整」。从当前地址取（更通用），取不到再用固定兜底。
