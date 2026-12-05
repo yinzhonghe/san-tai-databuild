@@ -158,6 +158,12 @@ function softJudge(stats, cons) {
       + (hg.wilsonMode === 'baselineRelative' ? '（基线 ' + baseW + ' + ' + (hg.excessPp || 0) + 'pp）' : ''));
   chk(fin(stats.coverage) && stats.coverage >= minCov, 'coverage',
     '覆盖率 ' + stats.coverage + '% 未过 ' + minCov + '%');
+  /* v3.3.0 覆盖上限：小资金只做低覆盖精准信号。宽口径规则（覆盖>8%）虽能过下限六关，
+     但近亲变体并集会放大到几百只、稀释收益，不算低覆盖方案，直接判 REFUTED。
+     组合层的多语义簇共振门槛见 target.portfolio，由活体池执行，不放宽这里。 */
+  var maxCov = fin(g.maxCoveragePct) ? g.maxCoveragePct : null;
+  if (maxCov != null) chk(fin(stats.coverage) && stats.coverage <= maxCov, 'maxCoverage',
+    '覆盖率 ' + stats.coverage + '% 超过低覆盖上限 ' + maxCov + '%（v3.3.0 小资金红线）');
   var oc = target.opportunityCost || {};
   if (oc.requireExcessOverHold !== false) {
     chk(fin(stats.excessOverHold) && stats.excessOverHold > 0, 'excess',
@@ -167,18 +173,22 @@ function softJudge(stats, cons) {
   chk(fin(stats.tStat) && stats.tStat >= minT, 't',
     't 值 ' + stats.tStat + ' 未过多重检验门槛 ' + minT);
 
-  /* v3.1.0 第六关：强势票富集率。规则必须真的提前富集「真新发里涨幅靠前且连续上涨」的强势票
-     （y.eliteV4），而不是靠捡便宜普通股把净收益做正。eliteLift=命中样本强势票占比/全样本强势票占比。
-     仅当有 eliteV4 标签的面板（v4 月线）才检查；无标签数据 fail-closed 不冒充通过。 */
+  /* v3.2.0 第六关：强势票富集率。规则必须真的提前富集「真新发→新发健康继续连涨」的强势票
+     （y.eliteV5），而不是靠捡便宜普通股把净收益做正。eliteLift=命中样本强势票占比/全样本强势票占比。
+     v5 基线只有0.08%，除富集率和lift外还要求至少 minEliteHits 个强势命中，防单条噪声过关。
+     无标签数据 fail-closed 不冒充通过。 */
   var eh = target.eliteHunt || {};
   if (eh.enabled) {
     var needLift = eh.minEliteLift || 1.3;
     var needRate = (eh.minEliteRatePct || 0.6) / 100;
     var hasLabel = fin(stats.eliteLift) && fin(stats.eliteRate);
-    chk(hasLabel && stats.eliteLift >= needLift && stats.eliteRate >= needRate, 'elite',
+    var needHits = eh.minEliteHits || 3;
+    chk(hasLabel && stats.eliteLift >= needLift && stats.eliteRate >= needRate
+        && (stats.eliteHit || 0) >= needHits, 'elite',
       '强势票富集 eliteLift=' + stats.eliteLift + ' / eliteRate=' + (stats.eliteRate != null ? (stats.eliteRate * 100).toFixed(2) + '%' : 'null')
-        + ' 未过门槛 lift≥' + needLift + ' 且命中率≥' + (needRate * 100) + '%'
-        + (hasLabel ? '' : '（面板无eliteV4强势标签，fail-closed 不冒充通过）'));
+        + ' / 命中' + (stats.eliteHit || 0) + '条，未过门槛 lift≥' + needLift
+        + ' 且命中率≥' + (needRate * 100) + '% 且命中≥' + needHits + '条'
+        + (hasLabel ? '' : '（面板无eliteV5跨阶段强势标签，fail-closed 不冒充通过）'));
   }
 
   var ok = failed.length === 0, track = 'regular';
