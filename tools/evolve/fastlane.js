@@ -115,7 +115,7 @@ function brief(gen, llmDoc, injected, sigs, round, ms) {
     shadow: gen.shadow, trialTotal: gen.trialTotal,
     oneLine: obj.oneLine || '', weakestLink: obj.weakestLink || '',
     top: gen.top || [],
-    note: '历史面板真实验证；active 为过五关的条数；未过不代表方向错，只代表当前证据不够'
+    note: '历史面板真实验证；active 为过六关的条数（v3.0.0 含强势票富集 eliteLift≥1.3）；未过不代表方向错，只代表当前证据不够'
   };
 }
 
@@ -187,7 +187,7 @@ function main() {
         rec.dedupSkipped = dup;
         fs.mkdirSync(EVO, { recursive: true });
         fs.appendFileSync(LOG, JSON.stringify(rec) + '\n');
-        console.log('[结果] gen' + gen.generation + '：评估 ' + gen.evaluated + ' 条 / 过五关 ' + gen.active +
+        console.log('[结果] gen' + gen.generation + '：评估 ' + gen.evaluated + ' 条 / 过六关 ' + gen.active +
           ' 条；耗时 ' + rec.elapsedMin + ' 分钟');
         if (rec.oneLine) console.log('[方向] ' + rec.oneLine);
         return next();
