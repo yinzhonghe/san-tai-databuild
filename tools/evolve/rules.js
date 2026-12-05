@@ -21,8 +21,41 @@
  */
 'use strict';
 var FEAT = require('./features.js');
+var EXPR = require('./expr.js');
 
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
+
+/* 2026-12-05 v3.1.0：智谱草图创造的可复现新特征（如 momAccel=ret5-ret20/4）。
+   这些表达式只用 f 里已注册特征做四则/白名单运算，无需重算面板——在求值时动态算。
+   按表达式字符串缓存编译结果（进程内），避免每条样本重编译。表达式非法/依赖缺失一律 null(fail-closed)。 */
+var _exprCache = {};
+function compiled(nf) {
+  if (!nf || typeof nf.expr !== 'string' || nf.reproducible !== true) return null;
+  var key = nf.expr;
+  if (Object.prototype.hasOwnProperty.call(_exprCache, key)) return _exprCache[key];
+  var c = null;
+  try { c = EXPR.compile(key); if (!c || !c.deps || !c.deps.length) c = null; } catch (e) { c = null; }
+  _exprCache[key] = c;
+  return c;
+}
+/* 从 rule.newFeatures 动态解析某字段的值；不是新特征或算不出返回 null。 */
+function dynFeature(rule, name, f) {
+  var nfs = (rule && rule.newFeatures) || [];
+  for (var i = 0; i < nfs.length; i++) {
+    if (nfs[i].name !== name) continue;
+    var c = compiled(nfs[i]);
+    if (!c) return null;
+    var vals = {};
+    for (var j = 0; j < c.deps.length; j++) {
+      if (!isNum(f[c.deps[j]])) return null;   // 依赖缺失 → fail-closed
+      vals[c.deps[j]] = f[c.deps[j]];
+    }
+    var v;
+    try { v = c.eval(vals, {}); } catch (e) { return null; }
+    return isNum(v) ? v : null;
+  }
+  return null;
+}
 
 var OPS = {
   '>':  function (x, v) { return isNum(x) && x > v; },
@@ -39,7 +72,11 @@ var OPS = {
    extraFields 可选：额外合法的字段名数组（自由推演实验室造的可复现新特征用）。
    不传时行为与原来完全一致（只认 features.META 已注册特征）。 */
 function validate(rule, extraFields) {
-  var extra = extraFields || [];
+  var extra = (extraFields || []).slice();
+  // v3.1.0：rule 自带的可复现新特征也算合法字段（表达式由 evalRule 动态求值）
+  (rule && rule.newFeatures || []).forEach(function (nf) {
+    if (nf && nf.name && compiled(nf)) extra.push(nf.name);
+  });
   var errors = [];
   if (!rule || !rule.when || !rule.when.length) errors.push('缺 when 条件');
   (rule.when || []).concat(rule.unless || []).forEach(function (c) {
@@ -57,21 +94,27 @@ function validate(rule, extraFields) {
    返回 'match' | 'skip'(缺数据) | 'nomatch' */
 function evalRule(rule, sample) {
   var f = sample.f || {};
+  // 优先取面板已有特征；缺失时尝试从 rule.newFeatures 的动态表达式算（v3.1.0）
+  function valOf(name) {
+    if (isNum(f[name])) return f[name];
+    return dynFeature(rule, name, f);
+  }
   function test(c) {
     var fn = OPS[c.op];
     if (!fn) return false;
-    if (c.op === 'between') return fn(f[c.f], c.lo, c.hi);
-    if (c.op === 'isUp' || c.op === 'isDown') return fn(f[c.f]);
-    return fn(f[c.f], c.v);
+    var v = valOf(c.f);
+    if (c.op === 'between') return fn(v, c.lo, c.hi);
+    if (c.op === 'isUp' || c.op === 'isDown') return fn(v);
+    return fn(v, c.v);
   }
   for (var i = 0; i < rule.when.length; i++) {
     var c = rule.when[i];
-    if (!isNum(f[c.f])) return 'skip';            // fail-closed：缺数据不计入
+    if (!isNum(valOf(c.f))) return 'skip';         // fail-closed：缺数据不计入
     if (!test(c)) return 'nomatch';
   }
   for (var j = 0; j < (rule.unless || []).length; j++) {
     var u = rule.unless[j];
-    if (!isNum(f[u.f])) return 'skip';
+    if (!isNum(valOf(u.f))) return 'skip';
     if (test(u)) return 'nomatch';                 // 命中排除项 → 不匹配
   }
   return 'match';
