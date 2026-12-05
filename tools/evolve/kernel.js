@@ -77,6 +77,13 @@ function hardGate(rule, opts) {
     .filter(function (f) { return !FEAT.META[f]; });
   checks.featuresReal = unknownFeat.length === 0;
   if (unknownFeat.length) reasons.push('不存在的特征: ' + unknownFeat.join(', '));
+  // v3.0.0 红线：强势标签/未来字段绝不进 when/unless（未来函数）。宪法 eliteHunt.forbiddenInWhen。
+  var eh = (((loadJSON(CONST, {})).target || {}).eliteHunt || {});
+  var forbidden = eh.forbiddenInWhen || [];
+  var leak = allCond.map(function (c) { return c.f; })
+    .filter(function (f) { return forbidden.indexOf(f) >= 0; });
+  checks.noFutureLeak = leak.length === 0;
+  if (leak.length) reasons.push('[FATAL] 未来函数：when/unless 含强势/未来字段 ' + leak.join(', ') + '（v3.0.0 禁止）');
   // 表达式新特征：必须在 META 里注册且通过可复现检查（C 分支）
   if (rule.newFeatures) {
     var bad = rule.newFeatures.filter(function (nf) {
@@ -123,25 +130,79 @@ function hardGate(rule, opts) {
 }
 
 /* 软裁判层：给定结算统计，返回概率性结论（永不说"正确"）。
-   stats: {netRet3, winRate, wilsonLower, coverage, excessOverHold, worstSegment, n, tStat} */
+   stats: {netRet3, winRate, wilsonLower, coverage, excessOverHold, baselineWinRate, horizon, n, tStat}
+   2026-12-04 修复：宪法 v2.2.0~v2.4.0 已人工确认 horizonGates（相对基线胜率+2pp、
+   覆盖0.5%）与 eliteTrack（极低频特批），但本函数一直是 v2.1 旧口径（绝对 Wilson 0.5、
+   覆盖2%），导致草图按新宪法提、裁判按旧宪法杀，40 代 0 过五关。此处只执行已封印宪法，
+   不改 constitution.json、不动封印 hash。 */
 function softJudge(stats, cons) {
+  /* isFinite(null) 在 JS 里为 true，会拿 null 当 0 参与门槛比较（月线基线会被误判为 0）。
+     这里只认真数字。 */
+  function fin(v) { return typeof v === 'number' && isFinite(v); }
   cons = cons || loadJSON(CONST, {});
-  var g = (cons.target || {}).hardGate || {};
-  var notes = [];
-  var ok = true;
-  function chk(cond, msg) { if (!cond) { ok = false; notes.push(msg); } }
-  chk(isFinite(stats.netRet3) && stats.netRet3 > (g.minNetRet3Pct || 0),
+  var target = cons.target || {};
+  var g = target.hardGate || {};
+  var horizon = stats.horizon || process.env.EVOLVE_HORIZON || 'day';
+  var hg = (target.horizonGates || {})[horizon] || {};
+  var notes = [], failed = [];
+  var minCov = fin(hg.minCoveragePct) ? hg.minCoveragePct : (g.minCoveragePct || 2);
+  var baseW = fin(stats.baselineWinRate) ? stats.baselineWinRate : null;
+  var wilsonNeed = (hg.wilsonMode === 'baselineRelative' && baseW != null)
+    ? +(baseW + (hg.excessPp || 0) / 100).toFixed(4)
+    : (g.minWilsonLowerWinRate || 0.5);
+  function chk(cond, key, msg) { if (!cond) { failed.push(key); notes.push(msg); } }
+  chk(fin(stats.netRet3) && stats.netRet3 > (g.minNetRet3Pct || 0), 'net',
     '净收益 ' + stats.netRet3 + '% 未过门槛 ' + (g.minNetRet3Pct || 0) + '%');
-  chk(isFinite(stats.wilsonLower) && stats.wilsonLower >= (g.minWilsonLowerWinRate || 0.5),
-    '胜率 Wilson 下界 ' + stats.wilsonLower + ' 未过 ' + (g.minWilsonLowerWinRate || 0.5));
-  chk(isFinite(stats.coverage) && stats.coverage >= (g.minCoveragePct || 2),
-    '覆盖率 ' + stats.coverage + '% 未过 ' + (g.minCoveragePct || 2) + '%');
-  chk(stats.excessOverHold !== false, '未跑赢持有基准（机会成本）');
-  chk(!isFinite(stats.tStat) || stats.tStat >= ((cons.multipleTesting || {}).minTStat || 3),
-    't 值 ' + stats.tStat + ' 未过多重检验门槛');
+  chk(fin(stats.wilsonLower) && stats.wilsonLower >= wilsonNeed, 'wilson',
+    '胜率 Wilson 下界 ' + stats.wilsonLower + ' 未过 ' + wilsonNeed
+      + (hg.wilsonMode === 'baselineRelative' ? '（基线 ' + baseW + ' + ' + (hg.excessPp || 0) + 'pp）' : ''));
+  chk(fin(stats.coverage) && stats.coverage >= minCov, 'coverage',
+    '覆盖率 ' + stats.coverage + '% 未过 ' + minCov + '%');
+  var oc = target.opportunityCost || {};
+  if (oc.requireExcessOverHold !== false) {
+    chk(fin(stats.excessOverHold) && stats.excessOverHold > 0, 'excess',
+      '机会成本 ' + stats.excessOverHold + '% 未跑赢持有基准（须 >0）');
+  }
+  var minT = (cons.multipleTesting || {}).minTStat || 3;
+  chk(fin(stats.tStat) && stats.tStat >= minT, 't',
+    't 值 ' + stats.tStat + ' 未过多重检验门槛 ' + minT);
+
+  /* v3.0.0 第六关：强势票富集率。规则必须真的提前富集「启动新发里的最强势票」，
+     而不是靠捡便宜普通股把净收益做正。eliteLift=命中样本强势票占比/全样本强势票占比。
+     仅当有 ret20 标签的面板（月线 m）才检查；日线等无标签数据 fail-closed 不冒充通过。 */
+  var eh = target.eliteHunt || {};
+  if (eh.enabled) {
+    var needLift = eh.minEliteLift || 1.3;
+    var needRate = (eh.minEliteRatePct || 0.6) / 100;
+    var hasLabel = fin(stats.eliteLift) && fin(stats.eliteRate);
+    chk(hasLabel && stats.eliteLift >= needLift && stats.eliteRate >= needRate, 'elite',
+      '强势票富集 eliteLift=' + stats.eliteLift + ' / eliteRate=' + (stats.eliteRate != null ? (stats.eliteRate * 100).toFixed(2) + '%' : 'null')
+        + ' 未过门槛 lift≥' + needLift + ' 且命中率≥' + (needRate * 100) + '%'
+        + (hasLabel ? '' : '（面板无ret20强势标签，fail-closed 不冒充通过）'));
+  }
+
+  var ok = failed.length === 0, track = 'regular';
+  /* 极低频特批轨：仅当唯一不过的是覆盖率，且质量远超常规，才放行。
+     宪法 eliteTrack：覆盖≥0.1%、t≥8、净收益≥1%、Wilson≥基线+3pp、超额≥0.5pp。 */
+  var et = target.eliteTrack || {};
+  if (!ok && et.enabled && failed.length === 1 && failed[0] === 'coverage') {
+    var eliteWilson = fin(baseW) ? baseW + (et.excessPp || 3) / 100 : 0.5;
+    var eliteOk = fin(stats.tStat) && stats.tStat >= (et.minTStat || 8)
+      && fin(stats.netRet3) && stats.netRet3 >= (et.minNetRetPct || 1)
+      && fin(stats.wilsonLower) && stats.wilsonLower >= eliteWilson
+      && fin(stats.excessOverHold) && stats.excessOverHold >= (et.minExcessOverHoldPct || 0.5)
+      && fin(stats.coverage) && stats.coverage >= (et.minCoveragePct || 0.1);
+    if (eliteOk) {
+      ok = true; track = 'elite';
+      notes.push('极低频特批轨放行：覆盖率 ' + stats.coverage + '% ≥ ' + (et.minCoveragePct || 0.1)
+        + '%，但 t=' + stats.tStat + ' / 净' + stats.netRet3 + '% / Wilson ' + stats.wilsonLower
+        + ' / 超额 ' + stats.excessOverHold + '% 全部远超常规门槛');
+    }
+  }
   return {
     verdict: ok ? 'NOT_REFUTED' : 'REFUTED',
-    confidence: 'probabilistic',
+    confidence: 'probabilistic', track: track, horizon: horizon,
+    failed: failed, wilsonNeed: wilsonNeed, minCoverage: minCov,
     statement: ok ? '当前证据下未被证伪（非「正确」，需持续活体考核）' : '已被当前证据拒绝',
     notes: notes, stats: stats
   };
