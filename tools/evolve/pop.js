@@ -20,6 +20,7 @@
 'use strict';
 var fs = require('fs');
 var path = require('path');
+var crypto = require('crypto');
 var R = require('./rules.js');
 var FEAT = require('./features.js');
 var K = require('./kernel.js');
@@ -170,6 +171,27 @@ function eloUpdate(ratingA, ratingB, scoreA) {
   return Math.round(ratingA + K * (scoreA - expectedA));
 }
 
+/* 2026-12-05 快跑缓存：同一批 --rounds N 内宪法封印/面板/规则条件都不变，
+   老规则重复 settleStream 一遍要5~6分钟，20轮就是2小时。用 evalSig 复用上次结算结果；
+   新变体、改过条件的规则、封印或面板变化都会强制重算。active 仍留在 evaluated 集合里，
+   只是不再重复读盘——绝不改变「获胜者必须参与代际存活」的红线。 */
+function evalSig(rule, c, seal) {
+  var panel = S.panelPath();
+  var st = null;
+  try { st = fs.statSync(panel); } catch (e) { /* 缺面板时 sig 仍变化，强制重算 */ }
+  var payload = JSON.stringify({
+    cond: { when: rule.when || [], unless: rule.unless || [], expect: rule.expect || '',
+            newFeatures: rule.newFeatures || null },
+    seal: seal && seal.hash ? seal.hash : seal,
+    panel: path.basename(panel), mtime: st ? st.mtimeMs : 0,
+    size: st ? st.size : 0,
+    horizon: process.env.EVOLVE_HORIZON || '',
+    panelMode: process.env.EVOLVE_PANEL || '',
+    benchmark: (c.target || {}).opportunityCost || null
+  });
+  return crypto.createHash('sha1').update(payload).digest('hex');
+}
+
 /* 一代演化：hard kernel → 结算 → soft judge → 存活/退役 → 血缘 → Elo
    populate 模式：不依赖 LLM，用人类种子 + 自动变异（LLM 候选由 evolve_v2_llm.py 另行注入） */
 function generation(opts) {
@@ -190,11 +212,18 @@ function generation(opts) {
   var total = 0;
 
   function evalOne(rule) {
+    var sig = evalSig(rule, c, seal);
+    if (rule.evalSig === sig && rule.lastMetrics && rule.hardGate && rule.softJudge) {
+      total++;
+      evaluated.push(rule);   // active/获胜者仍在集合内，只是跳过重复读盘
+      return Promise.resolve(rule);
+    }
     return S.settleStream(rule).then(function (s) {
       total++;
       // 修复：先用当代结算结果更新 t 值，再做硬验证，避免读到上一代旧 t 值
       rule.tStat = s.tStat;
       rule.lastMetrics = s;
+      rule.evalSig = sig;
       var hard = K.hardGate(rule, {});
       var soft = K.softJudge(s, c);
       rule.hardGate = hard.verdict;
