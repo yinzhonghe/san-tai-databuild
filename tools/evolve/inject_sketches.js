@@ -22,6 +22,7 @@ var path = require('path');
 var K = require('./kernel.js');
 var P = require('./pop.js');
 var FEAT = require('./features.js');
+var EXPR = require('./expr.js');
 
 var ROOT = path.dirname(path.dirname(__dirname));
 var EVO = path.join(ROOT, 'learn', 'evolve');
@@ -75,16 +76,26 @@ function main() {
   for (var i = 0; i < sketches.length && injected.length < MAX_PER_RUN && room > 0; i++) {
     var sk = sketches[i] || {};
     var conds = (sk.when || []).concat(sk.unless || []);
-    var unknown = conds.map(function (c) { return c && c.f; })
-      .filter(function (f) { return f && !FEAT.META[f]; });
-    // 新特征：kernel 要求已注册且 reproducible；未注册则诚实跳过，不伪造
+    /* v3.1.0：新特征不再要求 FEAT.META 预先注册。只要声明 reproducible=true、表达式能被
+       expr.compile 编译、且表达式依赖都是已注册特征，就接受——求值时由 rules.js 动态算。
+       这样智谱用白名单表达式创造的 momAccel/washoutBody 等才真正进种群被验证（此前全被跳过=注入0）。 */
+    var newNames = {};
     var badNew = (sk.newFeatures || []).filter(function (nf) {
-      return !nf || !nf.name || !FEAT.META[nf.name] || nf.reproducible !== true;
+      if (!nf || !nf.name || nf.reproducible !== true || typeof nf.expr !== 'string') return true;
+      var c;
+      try { c = EXPR.compile(nf.expr); } catch (e) { return true; }
+      if (!c || !c.deps || !c.deps.length) return true;
+      // 表达式依赖必须都是已注册特征（不能引用另一个未注册新特征，避免链式解析）
+      if (c.deps.some(function (d) { return !FEAT.META[d]; })) return true;
+      newNames[nf.name] = 1;
+      return false;
     });
+    var unknown = conds.map(function (c) { return c && c.f; })
+      .filter(function (f) { return f && !FEAT.META[f] && !newNames[f]; });
     if (unknown.length || badNew.length) {
       skipped.push({ idx: i + 1, desc: sk.desc || '',
         reason: (unknown.length ? '未注册特征:' + unknown.join(',') : '') +
-                (badNew.length ? ' 新特征未注册:' + badNew.map(function (n) { return n.name; }).join(',') : '') });
+                (badNew.length ? ' 新特征表达式非法/依赖未注册/不可复现:' + badNew.map(function (n) { return n && n.name; }).join(',') : '') });
       continue;
     }
     var base = {
@@ -94,6 +105,7 @@ function main() {
       status: 'sketch_variant', origin: 'llm_v3_sketch',
       basis: sk.basis || '', verifyNeed: sk.verifyNeed || '',
       dataNeeds: sk.dataNeeds || [], createdAt: stamp(),
+      newFeatures: (sk.newFeatures || []).filter(function (nf) { return nf && newNames[nf.name]; }),
       deps: conds.map(function (c) { return c && c.f; }).filter(Boolean)
     };
     var variants = P.expandSketch(base);
