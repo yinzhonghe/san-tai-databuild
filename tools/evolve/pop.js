@@ -93,13 +93,15 @@ function mutate(parents, n) {
       conds.push({ f: nf, op: '>', v: 0 }); mutated = true;
     }
     // [CHANGED] between 条件没有 v 字段，直接扰动 v 会产生 NaN 阈值并持续产出无效候选；按 op 分别扰动。
+    // 2026-12-05 修复：注入的规则偶有未展开占位符(v='@P5'，字符串)，(c0.v||0)+random 会拼成字符串
+    // 再调 toFixed 抛错，整代中断。这里只扰动真数值；非数值给合法默认阈值，绝不让脏进 population。
     if (!mutated && conds.length) {
       var c0 = conds[0];
       if (c0.op === 'between') {
-        c0.lo = +((c0.lo || 0) + (Math.random() - 0.5)).toFixed(3);
-        c0.hi = +((c0.hi || 0) + (Math.random() - 0.5)).toFixed(3);
+        c0.lo = +( (isNum(c0.lo) ? c0.lo : 0) + (Math.random() - 0.5)).toFixed(3);
+        c0.hi = +( (isNum(c0.hi) ? c0.hi : 5) + (Math.random() - 0.5)).toFixed(3);
       } else {
-        c0.v = +((c0.v || 0) + (Math.random() - 0.5)).toFixed(3);
+        c0.v = +( (isNum(c0.v) ? c0.v : 0) + (Math.random() - 0.5)).toFixed(3);
       }
       mutated = true;
     }
@@ -117,33 +119,47 @@ function mutate(parents, n) {
 function expandSketch(sketch) {
   var out = [];
   var placeholders = [];
-  (sketch.when || []).forEach(function (c, i) {
-    if (typeof c.v === 'string' && /^@P\d+$/.test(c.v)) placeholders.push({ cond: i, name: c.v });
-    if (c.op === 'between' && (typeof c.lo === 'string' || typeof c.hi === 'string')) {
-      placeholders.push({ cond: i, name: 'between' });
-    }
-  });
+  /* 2026-12-05 修复：原只展开 when 的占位符，unless 里的 @P5 等残留成字符串——
+     既让排除条件失效(恒不排除)，又在 mutate 里 (v||0)+random 拼字符串崩整代。
+     when/unless 一起展开，section 字段标记归属。 */
+  function collect(list, section) {
+    (list || []).forEach(function (c, i) {
+      if (typeof c.v === 'string' && /^@P\d+$/.test(c.v)) placeholders.push({ section: section, cond: i, name: c.v });
+      /* 兼容两种占位符写法：'between'（旧测试/旧提示词）与 @P\d+（v3 提示词）。
+         只要 lo 或 hi 是字符串且非数值，就当占位符展开，绝不把字符串留进规则。 */
+      if (c.op === 'between' && ((typeof c.lo === 'string') || (typeof c.hi === 'string'))) {
+        placeholders.push({ section: section, cond: i, name: 'between' });
+      }
+    });
+  }
+  collect(sketch.when, 'when');
+  collect(sketch.unless, 'unless');
   var grid = sketch.grid || [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
   function walk(k, conds) {
     if (k >= placeholders.length) {
-      out.push(Object.assign({}, sketch, { id: sketch.id + '_v' + out.length,
-        when: conds, origin: 'sketch_variant',
-        parentIds: sketch.parentIds || [], lineage: (sketch.lineage || []).concat([sketch.id]) }));
+      out.push(Object.assign({}, sketch, {
+        id: sketch.id + '_v' + out.length,
+        when: conds.when, unless: conds.unless, origin: 'sketch_variant',
+        parentIds: sketch.parentIds || [], lineage: (sketch.lineage || []).concat([sketch.id])
+      }));
       return;
     }
     var ph = placeholders[k];
     grid.forEach(function (g) {
-      var c2 = conds.map(function (c) { return Object.assign({}, c); });
+      var c2 = { when: conds.when.map(function (c) { return Object.assign({}, c); }),
+                 unless: conds.unless.map(function (c) { return Object.assign({}, c); }) };
+      var target = c2[ph.section][ph.cond];
       if (ph.name === 'between') {
-        c2[ph.cond].lo = +(g * 5 - 2.5).toFixed(3);
-        c2[ph.cond].hi = +(g * 5 + 2.5).toFixed(3);
+        target.lo = +(g * 5 - 2.5).toFixed(3);
+        target.hi = +(g * 5 + 2.5).toFixed(3);
       } else {
-        c2[ph.cond].v = g;
+        target.v = g;
       }
       walk(k + 1, c2);
     });
   }
-  walk(0, (sketch.when || []).map(function (c) { return Object.assign({}, c); }));
+  walk(0, { when: (sketch.when || []).map(function (c) { return Object.assign({}, c); }),
+            unless: (sketch.unless || []).map(function (c) { return Object.assign({}, c); }) });
   return out.slice(0, 50);  // 上限 50 变体（M4 定稿 30~50）
 }
 
@@ -163,7 +179,11 @@ function generation(opts) {
   var pop = loadJSON(POP, null) || init();
   var c = cons();
   var maxVariants = (c.budget || {}).llmCallsPerDayMax || 1;  // 占位：本地变异数不受此限
-  var stage = pop.rules.filter(function (r) { return ['seed', 'shadow', 'mutation', 'sketch_variant'].indexOf(r.status) >= 0; });
+  /* 2026-12-05 修复 active 清零 bug：原 stage 只留 seed/shadow/mutation/sketch_variant，
+     不含 active——active 只在 mutate 里当父母，自身不进 all，pop.rules=evaluated 时就被抹掉。
+     v2 时代长期 0 active 所以没暴露；v3 首轮 12 条 active 到下一代全消失。
+     active 必须留在 all 里被重新评估（价格/面板变了要能重新判 shadow），才能持续累积战果。 */
+  var stage = pop.rules.filter(function (r) { return ['active', 'seed', 'shadow', 'mutation', 'sketch_variant'].indexOf(r.status) >= 0; });
   var candidates = mutate(pop.rules.filter(function (r) { return r.status === 'active' || r.status === 'shadow'; }), 20);
   var all = stage.concat(candidates);
   var evaluated = [];
