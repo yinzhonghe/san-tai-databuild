@@ -1,0 +1,86 @@
+{
+  "posN": 231,
+  "negN": 4508,
+  "ranking": [
+    {
+      "f": "consecDown",
+      "auc": 0.5324
+    },
+    {
+      "f": "pullback20",
+      "auc": 0.5
+    },
+    {
+      "f": "bodyRatio",
+      "auc": 0.4943
+    },
+    {
+      "f": "closePos",
+      "auc": 0.4885
+    },
+    {
+      "f": "breakout20",
+      "auc": 0.4865
+    },
+    {
+      "f": "gapPct",
+      "auc": 0.4836
+    },
+    {
+      "f": "streakLimit",
+      "auc": 0.4741
+    },
+    {
+      "f": "pvrDiv",
+      "auc": 0.4564
+    },
+    {
+      "f": "volRatio5",
+      "auc": 0.4409
+    },
+    {
+      "f": "volRamp",
+      "auc": 0.4245
+    },
+    {
+      "f": "ret20",
+      "auc": 0.4218
+    },
+    {
+      "f": "rsSlope20",
+      "auc": 0.4176
+    },
+    {
+      "f": "ret60",
+      "auc": 0.4043
+    },
+    {
+      "f": "volSqueeze20",
+      "auc": 0.4034
+    },
+    {
+      "f": "maGap20",
+      "auc": 0.4011
+    },
+    {
+      "f": "volSqueeze60",
+      "auc": 0.3991
+    },
+    {
+      "f": "ret5",
+      "auc": 0.3967
+    },
+    {
+      "f": "maGap60",
+      "auc": 0.3943
+    },
+    {
+      "f": "rsSlope",
+      "auc": 0.3855
+    },
+    {
+      "f": "amtTrend",
+      "auc": 0.3729
+    }
+  ]
+}
