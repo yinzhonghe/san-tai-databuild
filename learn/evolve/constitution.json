@@ -1,8 +1,8 @@
 {
   "_doc": "三态自进化 v2 · 冻结锚点（L2/T2 定稿）。此文件是优化器够不到的宪法：所有 kernel、目标函数、baseline、验证段切分都在这里。hash 由 tools/evolve/kernel.js 校验，不一致则拒绝运行。模型只能提修改建议（写入 proposals），无权直接改本文件；改本文件必须人工确认并重新生成 hash。",
-  "version": "3.1.0",
+  "version": "3.3.0",
   "frozenAt": "2026-12-05",
-  "goal": "提前埋伏启动新发里涨幅靠前且能连续上涨的强势票：在启动前(T日)用当时可观测特征，富集那些未来会成为真启动新发、启动日涨幅全市场前2%、后续10日内上涨≥4天且单日回撤≤3%的强势票(事后验证，绝不进when)。用户实测纠正：v3.0.0只看ret20 top10%会把「高位慢涨/一次性冲高」误当强势、且9条active在真强势标签下eliteLift全部<1(0.69~0.92)，根本没富集到连续上涨的强票，导致近月负收益。v3.1.0把强势定义收紧为「涨幅靠前+连续上涨+回撤≤3%」，逼搜索真正找连续强势的共性。",
+  "goal": "提前埋伏「跨阶段连续上涨」的强势票：在启动前(T日)只用当时可观测特征，富集那些未来成为真启动新发(E)、并从新发继续走进「新发健康」阶段(d3~8)连涨3~10天、每日跌幅≤3%、上涨段至少2天涨幅全市场前2%的强势票(事后验证，绝不进when)。v3.1只盯启动当天，漏掉健康阶段主升段；v3.2按state-phase.js真实流转跨阶段判定。 【v3.3 补充】小资金前提是低覆盖精准信号：单条规则覆盖率设硬上限8%，活体池只保留至少3个不同语义簇共振的标的；宽口径近亲规则的简单并集不再算低覆盖方案。",
   "revision20261202": "口径调整：主攻按月T+20(primaryHorizon=month)，T+3降为次级观察；门槛按持有期分层；LLM额度1→3；时间切分与样本外额度从纸面改为执行。人工确认后重新封印。worstSegment稳健约束保留不动。",
   "revision20261202b": "v2.2.0 四维度公平口径：周/日/日内由绝对Wilson≥0.5改为baselineRelative+2pp（与月线一致），因这三维度全市场基线胜率仅46%/43%/18%，绝对0.5是结构性错配导致永远跑不出。仅门槛口径改动，五关其余不变、宪法其余条款不动。人工确认后重新封印。",
   "revision20261202c": "v2.3.0 小资金扬长避短：用户明确本策略为小资金。覆盖率门槛从2%(月线1%)统一降到0.5%——小资金可只在低频高确定性信号出手(一年约100-200次足够)，高覆盖率是大资金capacity思维对小资金的自我束缚。样本量下降带来的统计不稳由其余四关(t≥3/Wilson相对基线+2pp/净收益>0/跑赢基准)继续拦截，不放水质量。小资金同时利用：零冲击成本可进小盘冷门标的、可长期空仓等待、可做T+0；避开：无法分散(靠单信号质量而非组合)、无对冲(不提需要融券/期权的策略)、无信息优势(只用公开价量，不碰需调研/level2的假设)。人工确认后重新封印。",
@@ -12,31 +12,73 @@
     "metric": "eliteAmbushNet",
     "primaryHorizon": "month",
     "secondaryHorizon": "day",
-    "definition": "主口径：T收盘买→T+20收盘卖(按月,month)；次级：T收盘买→T+3收盘卖(按日,day)。一字板/涨跌停剔除；扣佣金+印花税+滑点。v3.1.0目标=提前埋伏「真启动新发里涨幅靠前且连续上涨」的强势票：强势票只做事后验证，埋伏收益用sigRet20结算。",
+    "definition": "主口径：T收盘买→T+20收盘卖(按月,month)；次级：T收盘买→T+3收盘卖(按日,day)。一字板/涨跌停剔除；扣佣金+印花税+滑点。v3.2.0目标=提前埋伏「真新发→新发健康继续连涨」的强势票；强势票只做事后验证，埋伏收益用sigRet20结算。",
     "eliteHunt": {
-      "_doc": "强势票提前埋伏口径（v3.1.0 用户实测纠正）。强势=真启动新发(T+1~3放量突破/非一字涨停、前5日无连续2板、启动日不深跌)+启动日涨幅全市场前2%(chgRank≥0.98)+后续10日内上涨≥4天+单日最大跌幅≤3%(用户观察：强势票每天跌最多3个点)。强势标签仅用于事后验证命中率，绝不进when条件；命中样本的埋伏收益用sigRet20(T日买持20天)结算。没有强势票富集，再高的净收益也只是捡便宜普通股，不算完成目标。",
+      "_doc": "v3.2.0 跨阶段强势口径。state-phase.js：启动 d1~2=新发、d3~8=新发健康、d9~15=观察、>15=退化。强势=真新发(E, T+1~3放量突破/非一字涨停/前5日无连续2板/当日不跌超3%) + 之后连续上涨3~10天且跨进健康期 + 单日跌幅≤3% + 上涨段至少2天全市场涨幅前2%(或启动日前2%且段内1天前2%)。标签只做事后验证，绝不进when/unless。",
       "enabled": true,
-      "labelRule": "y.eliteV4=true：y.hitNew(真新发) & y.chgRank>=0.98(涨幅前2%) & y.upDays>=4(10日内上涨≥4天) & y.maxDn>=-3(单日跌幅≤3%)。由 tools/evolve/panel.js labelV4 从 kline 复现，写入 panel_v4.jsonl。",
-      "panelFile": "panel_v4.jsonl",
-      "baselineEliteRatePct": 0.237,
+      "labelRule": "y.eliteV5=true：由 build_v5_panel.js 从 kline 复现，写入 panel_v5.jsonl；y.eliteV5s 为严格版仅供参考。",
+      "panelFile": "panel_v5.jsonl",
+      "baselineEliteRatePct": 0.08,
       "minEliteLift": 1.5,
-      "minEliteRatePct": 0.4,
-      "forbiddenInWhen": ["hit", "hitNew", "eliteV4", "chgRank", "upDays", "maxDn", "sigRet20", "sigRet3", "entry", "entrySrc", "elite", "future", "ret3Fwd", "ret20Fwd"],
-      "note": "v3.1.0基准：全样本强势票231/97340=0.237%。9条v3 active在这套真强势标签下eliteLift全部0.69~0.92(<1)，证明它们只捡便宜普通股、没富集连续强势票——这是近月负收益的根因。minEliteLift=1.5逼规则必须真找强势票；minEliteRatePct=0.4配合小资金低覆盖。强势票埋伏实测+21.7%/胜率92.2%(232条)，方向可行。f.ret20/f.ret5/f.ret60 是合法T日历史涨幅特征不在禁用列；禁止的是 y 里未来收益/标签字段。"
+      "minEliteRatePct": 0.1,
+      "forbiddenInWhen": [
+        "hit",
+        "hitNew",
+        "eliteV4",
+        "chgRank",
+        "upDays",
+        "maxDn",
+        "sigRet20",
+        "sigRet3",
+        "entry",
+        "entrySrc",
+        "elite",
+        "future",
+        "ret3Fwd",
+        "ret20Fwd",
+        "eliteV5",
+        "eliteV5s",
+        "phaseStreak",
+        "phaseHealthDays",
+        "phaseN98",
+        "phaseRankMin",
+        "phaseMaxDn",
+        "rankE",
+        "eDate"
+      ],
+      "note": "v3.2.0基线：79/99222=0.08%。旧active规则在v5下eliteHit=4/3460=0.12%、lift=1.5，证明方向仍成立但更稀疏；minEliteRatePct=0.1%+至少3个强势命中，既不因稀疏误杀也不让单条噪声过关。强势票埋伏实测+44.4%/胜率88.6%(79条)，严格版+51.2%/90.9%(11条)。f.ret20/f.ret5/f.ret60 是合法T日历史涨幅特征不在禁用列。",
+      "minEliteHits": 3
     },
     "hardGate": {
       "minNetRet3Pct": 0,
       "minWilsonLowerWinRate": 0.5,
       "minCoveragePct": 2.0,
       "minSharpeLike": 0,
-      "maxConsecutiveLossDays": 3
+      "maxConsecutiveLossDays": 3,
+      "maxCoveragePct": 8.0
     },
     "horizonGates": {
       "_doc": "门槛按持有期分层。2026-12-02 新增；月线低频信号天然覆盖率低，2% 门槛结构性错配。baseWilsonMode=baselineRelative 指 Wilson 下界须高于同期基线胜率+excessPp 个百分点，而非绝对0.5（月线基线胜率仅47.24%）。",
-      "day": { "minCoveragePct": 0.5, "wilsonMode": "baselineRelative", "excessPp": 2.0 },
-      "week": { "minCoveragePct": 0.5, "wilsonMode": "baselineRelative", "excessPp": 2.0 },
-      "month": { "minCoveragePct": 0.5, "wilsonMode": "baselineRelative", "excessPp": 2.0 },
-      "intradayT0": { "minCoveragePct": 0.5, "wilsonMode": "baselineRelative", "excessPp": 2.0 }
+      "day": {
+        "minCoveragePct": 0.5,
+        "wilsonMode": "baselineRelative",
+        "excessPp": 2.0
+      },
+      "week": {
+        "minCoveragePct": 0.5,
+        "wilsonMode": "baselineRelative",
+        "excessPp": 2.0
+      },
+      "month": {
+        "minCoveragePct": 0.5,
+        "wilsonMode": "baselineRelative",
+        "excessPp": 2.0
+      },
+      "intradayT0": {
+        "minCoveragePct": 0.5,
+        "wilsonMode": "baselineRelative",
+        "excessPp": 2.0
+      }
     },
     "eliteTrack": {
       "_doc": "小资金极低频特批轨。仅当模型在常规五关中唯一不过的是覆盖率时启用；其余四关必须全过，且质量须远超常规门槛（t≥8、净收益≥1%、Wilson≥基线+3pp、超额≥0.5pp）。设计意图：低覆盖率对小资金是优势不是缺陷，但必须以防过拟合的更严统计门槛交换。",
@@ -52,6 +94,41 @@
       "benchmark": "MARKET_MEDIAN_AMBUSH",
       "requireExcessOverHold": true,
       "note": "v3.0.0：小资金埋伏个股的机会成本是「同期随便埋一只」=全市场T+20埋伏中位数(-0.30%,97340条)，不是买沪深300蓝筹ETF(+1.739%,仅17条样本)。rule净收益须跑赢同口径中位数；基准来源写入benchmarkSource可追溯。"
+    },
+    "portfolio": {
+      "_doc": "小资金组合层门禁。单条规则过六关只代表方向有效；近亲变体的简单并集会放大覆盖、稀释收益。语义簇=规则when条件按(特征名,运算符)集合签名，忽略阈值，同一草图不同阈值算同簇。",
+      "enabled": true,
+      "minDistinctClusters": 3,
+      "strongTierClusters": 4,
+      "clusterSignature": "sorted(set(f + \":\" + op for c in rule.when))",
+      "measured": {
+        "eligibleRules": 12,
+        "capPct": 8.0,
+        "union": {
+          "coveragePct": 23.84,
+          "netPct": 1.409,
+          "winPct": 50.88,
+          "eliteLift": 1.7
+        },
+        "resonance3": {
+          "coveragePct": 4.26,
+          "netPct": 1.61,
+          "winPct": 52.76,
+          "eliteLift": 1.48,
+          "eliteHits": 5
+        },
+        "resonance4": {
+          "coveragePct": 1.36,
+          "netPct": 1.843,
+          "winPct": 53.52,
+          "eliteLift": 1.87,
+          "eliteHits": 2
+        },
+        "todayUnion": 422,
+        "todayResonance3": 60,
+        "todayResonance4": 28
+      },
+      "note": "组合层elite命中稀疏(5条)，lift仅作参考；单条规则仍须独立过elite关。共振门槛不放宽单规则的六关，只决定哪些标的可进活体池。"
     }
   },
   "costModel": {
@@ -121,5 +198,7 @@
     "consecutiveLosingDays": 3,
     "maxChangesPerDay": 2,
     "note": "连续3天跑输自动退役；每天最多写回2条"
-  }
+  },
+  "revision20261205b": "v3.2.0 跨阶段强势定义（用户截图纠正）：state-phase.js 里启动 d1~2=新发、d3~8=健康、d9~15=观察；v3.1 eliteV4 只看启动日涨幅+10日内累计上涨天数，把「进健康后继续连涨」的主升段排除在外。新标签 y.eliteV5 = 真新发 + E+1~E+10 连续上涨≥3天且至少一天落在健康期(d3~8) + 单日跌幅≤3% + 上涨段≥2天涨幅前2%(或启动日前2%且段内1天前2%)；严格版 eliteV5s=上涨段每天前2%仅报告不进裁判。实测 79/99222=0.08%，埋伏T+20平均+44.4%、胜率88.6%；严格版 11条+51.2%/90.9%。因基线更稀疏，第六关命中率门槛0.4%→0.1%并新增至少3个强势命中，防单条噪声。重新封印。",
+  "revision20261205c": "v3.3.0 覆盖上限+多簇共振（用户指出34条active合并后今日422只，偏离低覆盖小资金原则）。实测：34条active覆盖3.56%~22.71%，今日并集422只，其中命中3条以上近亲规则仍有336只（v3sk同一草图7个变体+大量mut近亲，数量共振无意义）。按when条件(f,op)签名分簇后：单规则覆盖≤8%保留12条；12条并集历史覆盖23.84%/净+1.41%/胜率50.88%/eliteLift1.70；要求≥3个不同语义簇共振后覆盖4.26%/净+1.61%/胜率52.76%/eliteLift1.48(强势命中5条)；≥4簇覆盖1.36%/净+1.84%/胜率53.52%/lift1.87(仅2条强势，样本过稀列为强信号参考层)。今日标的：422→60(3簇)→28(4簇)。结论：宽口径规则互相稀释，共振后更精准。硬门槛=单规则coverage≤8%(maxCoveragePct)；组合层minDistinctClusters=3。重封印。"
 }
