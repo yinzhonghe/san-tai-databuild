@@ -40,7 +40,7 @@ MODELS = os.path.join(LAB, 'models.jsonl')
 CALL_LOG = os.path.join(LAB, 'llm_call_log.jsonl')
 TRIGGER = os.path.join(LAB, 'llm_trigger.json')
 
-DEFAULT_MODEL = 'glm-5.3-flashx'
+DEFAULT_MODEL = 'glm-5.3-flash'  # 2026-12-05：flashx 资源包已耗尽(429)，flash 仍有 1132万 tokens
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 CN_TZ = timezone(timedelta(hours=8))
 
@@ -102,9 +102,14 @@ def system_prompt():
         '你的规则要在对应维度上跑赢该维度基准，不是跑赢T+3基准。\n'
         '四个维度各至少提 1 条（至多 8 条），每条 thesis 要说清「为什么这个持有期适合这条假设」——'
         '月线看结构延续、周线看资金节奏、日线看情绪修复、日内看ETF折溢价与T+0规则。\n\n'
-        '【诚实原则】四个维度的基线净收益都是负的（追启动整体亏钱，持有越久亏越多）。'
-        '你要找能把净收益转正且跑赢【对应维度】基准的条件。'
+        '【诚实原则·2026-12-02 修正】各维度基线以 facts.horizons 里的真实数字为准，'
+        '不要假设全为负——按月(T+20)基线净收益实为正(约+0.53%、t≈10.9)，是显著正维度；'
+        '按周/按日/T0 基线才偏负。对正基线维度，你的目标是跑赢它（超额>0），不是把它转正。'
         '不要把少数样本碰巧的高收益当成规律；样本量、覆盖率、稳健性都会被独立验证器严格检查。\n'
+        '【定向改进·2026-12-02】若收到 lastRoundFeedback（上轮验证反馈），你必须针对每条失败原因做改进，'
+        '而不是重新提交同类假设：卡覆盖率→放宽条件或换更高频特征增加样本；'
+        '卡Wilson下界→提高胜率稳定性(收紧条件)或用相对基线口径；卡t值→增大样本/降低噪声；'
+        '卡净收益→换维度(优先month正基线)。每条新模型写 improveOver 字段指明改进了上轮哪条、为什么这次能过。\n'
         '每条模型写清：thesis（假设）、mechanism（为什么）、falsifier（什么情况证明你错）、'
         'confidence（low/mid/high）、dataUsed（用了画像里的哪些数据）。\n'
         '至多 8 条模型；严格输出 JSON，无 Markdown 代码块、无前后缀。\n'
@@ -122,7 +127,47 @@ def system_prompt():
     )
 
 
-def build_user_prompt(facts):
+def load_last_feedback():
+    """2026-12-02 失败回喂：从 verified_horizons.json 提取上轮每条模型的失败门槛，
+       按维度聚合，供 LLM 做定向改进。只读真实验证结果，不编造。"""
+    p = os.path.join(LAB, 'verified_horizons.json')
+    v = load_json(p, None)
+    if not v:
+        return None
+    feedback = []
+    for d in (v.get('dimensions') or []):
+        dim = d.get('key')
+        base = d.get('baseline') or {}
+        fails = []
+        for m in (d.get('models') or []):
+            reason = m.get('reason') or ''
+            if m.get('verdict') == 'PASSED':
+                continue
+            mm = m.get('metrics') or {}
+            fails.append({
+                'id': m.get('id'), 'reason': reason,
+                'net': mm.get('netRet'), 't': mm.get('tStat'),
+                'coverage': mm.get('coverage'), 'wilson': mm.get('wilsonLower'),
+                'n': mm.get('n')
+            })
+        if fails:
+            feedback.append({
+                'dimension': dim,
+                'baselineNet': base.get('netRet'), 'baselineWin': base.get('winRate'),
+                'baselineT': base.get('tStat'),
+                'lastFailures': fails[-8:]
+            })
+    if not feedback:
+        return None
+    return {
+        'generatedAt': v.get('generatedAt'),
+        'holdoutBudget': v.get('holdoutBudget'),
+        'byDimension': feedback,
+        'instruction': '针对下列上轮失败原因做定向改进，写 improveOver 指明改进了哪条、为什么这次能过该门槛。'
+    }
+
+
+def build_user_prompt(facts, last_feedback=None):
     """把市场画像压成事实包喂给模型；只给真实统计，截断防超长。"""
     b = facts.get('baseline') or {}
     feat = facts.get('features') or {}
@@ -155,10 +200,13 @@ def build_user_prompt(facts):
         'horizons': facts.get('horizons'),
         'gaps': facts.get('gaps'),
         'availableFeatures': list(feat.keys()),
-        'whitelistFuncs': ['abs', 'min', 'max', 'sqrt', 'sign', 'log1p', 'clamp', 'rank']
+        # 2026-12-04：与 expr.js 同步移除 rank（结算不传 ctx，含 rank 的候选恒 coverage=0 被拒）
+        'whitelistFuncs': ['abs', 'min', 'max', 'sqrt', 'sign', 'log1p', 'clamp']
     }
+    if last_feedback:
+        pack['lastRoundFeedback'] = last_feedback
     return ('以下是【真实市场画像】（来自历史样本信号级结算，已扣成本、一字板剔除）。'
-            '请自由推演，提出你认为能把净收益转正且跑赢基准的模型：\n'
+            '请自由推演，提出你认为能跑赢对应维度真实基准的模型（按月维度基线为正，目标是超额>0）：\n'
             + json.dumps(pack, ensure_ascii=False)[:60000])
 
 
@@ -186,6 +234,9 @@ def parse_content(txt):
 def call_model(model, key, messages, max_tokens):
     body = {'model': model, 'messages': messages, 'temperature': 0.6,
             'max_tokens': max_tokens, 'response_format': {'type': 'json_object'}}
+    # GLM-5.3-FLASH 强制思考不支持 disabled，用 low 压推理量与耗时（2026-12-05 实测 1.1s vs 超时）
+    if 'flash' in model and 'flashx' not in model:
+        body['reasoning_effort'] = 'low'
     raw = json.dumps(body).encode('utf-8')
     last_err = ''
     usage = None
@@ -276,11 +327,11 @@ def main():
     # 思考额度吃满后正文零字（JSON 解析失败）。5.x 给 48000（支持 128K 输出），
     # 让思考+结构化正文都放得下；constitution 封印不动，仅在脚本侧按模型放大。
     _base_mt = int((cons.get('budget') or {}).get('maxTokensPerCall') or 8000)
-    max_tokens = 48000 if args.model.startswith('glm-5') else _base_mt
+    max_tokens = (24000 if ('flash' in args.model and 'flashx' not in args.model) else 48000) if args.model.startswith('glm-5') else _base_mt
     print('[freelab] max_tokens=%d（模型=%s）' % (max_tokens, args.model), flush=True)
     obj, usage, err = call_model(args.model, key, [
         {'role': 'system', 'content': system_prompt()},
-        {'role': 'user', 'content': build_user_prompt(facts)}], max_tokens)
+        {'role': 'user', 'content': build_user_prompt(facts, load_last_feedback())}], max_tokens)
     audit('free_reasoning', args.model, usage, err)
     if err:
         sys.exit('[freelab] 模型调用失败：%s' % err)
