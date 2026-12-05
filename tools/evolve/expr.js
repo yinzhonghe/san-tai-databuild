@@ -9,7 +9,9 @@
  *   term    := factor (('*'|'/') factor)*
  *   factor  := '-'? primary
  *   primary := number | feature_name | func '(' expr (',' expr)* ')' | '(' expr ')'
- * 白名单函数：abs, min, max, sqrt, sign, log1p, clamp(x,lo,hi), rank(x)（横截面占位，运行时由 ctx 提供）
+ * 白名单函数：abs, min, max, sqrt, sign, log1p, clamp(x,lo,hi)
+ * 注：rank() 已移除——它依赖 ctx.rankOf 横截面映射，但 verify/checkReproducible 与两条结算链路
+ *     都只传特征 f、不传 ctx，导致任何含 rank() 的候选恒 coverage=0 被 REJECT。移出白名单避免 LLM 空转。
  *
  * 可复现检查：表达式引用的所有特征必须在 FEAT.META 注册；在 panel 上重算覆盖率≥95% 才算可复现。
  *
@@ -27,8 +29,8 @@ var FUNCS = {
   sqrt: { arity: 1, fn: Math.sqrt },
   sign: { arity: 1, fn: Math.sign },
   log1p: { arity: 1, fn: function (x) { return Math.log(1 + x); } },
-  clamp: { arity: 3, fn: function (x, lo, hi) { return Math.max(lo, Math.min(hi, x)); } },
-  rank: { arity: 1, fn: function (x, ctx) { return (ctx && isNum(ctx.rankOf) && ctx.rankOf[x] != null) ? ctx.rankOf[x] : null; }, crossSectional: true }
+  clamp: { arity: 3, fn: function (x, lo, hi) { return Math.max(lo, Math.min(hi, x)); } }
+  // [CHANGED] 移除 rank：结算/复现链路不传 ctx，rank 恒返回 null 致候选必被拒，属不可用白名单项。
 };
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
@@ -135,6 +137,7 @@ function compile(src) {
     deps: (function walk(n, out) {
       if (n.op === 'var') out.push(n.v);
       if (n.a) walk(n.a, out);
+      if (n.b) walk(n.b, out);   // 2026-12-05 修复：二元运算右操作数曾被漏掉，含除法的表达式依赖解析不全
       (n.args || []).forEach(function (a) { walk(a, out); });
       return out.filter(function (v, i, arr) { return arr.indexOf(v) === i; });
     })(ast, []),
