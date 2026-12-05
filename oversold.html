@@ -31,6 +31,7 @@ body{margin:0;background:var(--bg);color:var(--dark);font:14px/1.6 -apple-system
 .entry.b3{border-top-color:#b8860b}
 .entry.b4{border-top-color:#6a1b9a}
 .entry.b5{border-top-color:#00838f}
+.entry.b6{border-top-color:#e08a1e}
 .entry .et{font-size:17px;font-weight:700;margin-bottom:6px}
 .entry .ed{font-size:12px;color:#6b7484;line-height:1.7}
 .entry .en{font-size:11px;color:var(--muted);margin-top:10px}
@@ -124,6 +125,15 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 .bartable th{color:var(--muted);font-weight:500;font-size:11px}
 .bartable td.num{text-align:right;font-variant-numeric:tabular-nums}
 .bartable td.rate{font-weight:600;color:var(--up)}
+/* 可排序表头 + 展开全部（全模块通用） */
+.bartable th.sortable{cursor:pointer;user-select:none;position:relative;padding-right:18px}
+.bartable th.sortable:hover{color:#00695c}
+.bartable th.sortable::after{content:'⇅';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:10px;color:#b0b8c4}
+.bartable th.sortable.asc::after{content:'↑';color:#00695c;font-weight:700}
+.bartable th.sortable.desc::after{content:'↓';color:#00695c;font-weight:700}
+.tbl-more{display:inline-block;margin-top:8px;padding:5px 14px;font-size:11.5px;color:#00695c;background:#e8f5f7;border:1px solid #bfe3e6;border-radius:6px;cursor:pointer;font-weight:600}
+.tbl-more:hover{background:#d4ecef}
+.tbl-hint{font-size:10px;color:#aab2be;margin-left:8px}
 .bar-mini{height:6px;border-radius:3px;background:#f0d9a8;min-width:2px;display:inline-block;vertical-align:middle}
 .ledger-row{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid #f2f4f8}
 .ledger-row .d{width:72px;color:var(--muted)}
@@ -245,6 +255,21 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
       <div class="et">⑤ 自由推演 · 实验室</div>
       <div class="ed">与④平行独立：把真实样本整理成市场画像，让大模型【不受六派/白名单约束】自由提任意模型，再用同一套真实结算器逐条验钱。自由度在假设，严格度在验证。</div>
       <div class="en" id="en5">— 模型</div>
+    </div>
+    <div class="entry b6" data-page="p6">
+      <div class="et">⑥ 每日触发标的 · 活体池前瞻</div>
+      <div class="ed">6 个通过模型每天真实触发的标的清单：每只票用信号日及之前数据命中（当时不知未来），列出触发原因、入场价、待结算/已结算与真实收益。逐日累积，仅供研究。</div>
+      <div class="en" id="en6">— 只每日标的</div>
+    </div>
+    <div class="entry" data-page="p7" style="border-left-color:#6a1b9a">
+      <div class="et">⑦ 每日进化日志 · 白话版</div>
+      <div class="ed">把两套自进化每天做了什么、跑出什么、还差什么，翻译成一天一段的大白话。「证据包快跑」= 智谱一次提多条方向、各拿一批变体当天真实验证，不再一天只跑一代。历史回测和真前瞻分开写，不构成投资建议。</div>
+      <div class="en" id="en7">— 天流水</div>
+    </div>
+    <div class="entry b8" data-page="p8" style="border-left-color:#00897b">
+      <div class="et">⑧ 埋伏活体池 · 提前埋伏跟踪</div>
+      <div class="ed">把宪法 v3.0.0 的 9 条「提前埋伏启动新发最强势票」规则落地成可跟踪池：信号日收盘价埋伏入场，下一交易日及之后 T+3/T+20 真实收益逐日回填，用于持续修正模型。含今日可埋伏名单与全历史/近月有效性对比。</div>
+      <div class="en" id="en8">— 只可埋伏</div>
     </div>
   </div>
 
@@ -439,6 +464,9 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
     <div class="sec-t" style="margin-top:14px">③ 四时间维度推演 · 按月 / 按周 / 按日 / T0ETF·日内</div>
     <div id="flDimensions"></div>
 
+    <div class="sec-t" style="margin-top:14px">③b 活体池 · 真前瞻考核（T日入场 → T+N真实收益）</div>
+    <div id="flLivePool"></div>
+
     <div class="sec-t" style="margin-top:14px">④ 市场画像 · 特征分档真实净收益</div>
     <div id="flFeatures"></div>
 
@@ -453,29 +481,82 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 
     <details style="margin-top:16px"><summary>口径与红线（展开）</summary>
       <p><b>自由度</b>：大模型读市场画像（每个特征分 5 档的真实净收益/胜率/超额 + 月度/行业切片），可不受六派理论与白名单草图约束，自由提单条件、多条件组合、市场状态机、新特征表达式或纯叙事假设，可声明所需新数据。</p>
-      <p><b>严格度</b>：任何模型能否算「跑出」由独立验证器用真实样本判定——规则合法性 → 新特征可复现(覆盖率≥95%) → 宪法封印 → 信号级逐条算钱(一字板剔除、扣0.31%成本) → 五关(净收益>0、t≥3、Wilson下界≥50%、覆盖率≥2%、跑赢持有基准)。</p>
+      <p><b>严格度</b>：任何模型能否算「跑出」由独立验证器用真实样本判定——规则合法性 → 新特征可复现(覆盖率≥95%) → 宪法封印 → 信号级逐条算钱(一字板剔除、扣0.31%成本) → 五关(净收益>0、t≥3、Wilson下界≥同期基线+2pp、覆盖率≥0.5%、跑赢持有基准)。<b>小资金极低频特批轨(v2.4.0)</b>：唯一卡在覆盖率、但 t≥8/净收益≥1%/Wilson≥基线+3pp/超额≥0.5pp 的模型可特批放行——低覆盖率对小资金是优势，用更严质量门槛交换，不放水。</p>
       <p><b>四时间维度</b>：按月(T收盘→T+20收盘)、按周(T+5)、按日(T+1)、T0ETF·日内(T开盘→T收盘，仅对名称命中跨境/黄金/债券/货币的T+0 ETF放行)。每维度用真实 kline 各自算基准，模型只在自己声明的维度上结算，不拿T+3的旧尺子量所有持有期。四个维度基线都是负的（追启动整体亏钱，持有越久亏越多）。</p>
       <p><b>诚实</b>：没跑出就写没跑出；叙事假设标「待工程化」不计入；缺数据标缺口、不拿0顶替。全部历史回测含幸存者偏差与过拟合，非前瞻收益。</p>
       <p><b>独立</b>：本模块状态全在 learn/evolve/freelab/，不改宪法封印、不改 population/heartbeat、不改三态主站，与板块④互不影响。</p>
     </details>
   </div>
 
+  <div class="page" id="p6">
+    <div class="back" data-back>‹ 返回板块选择</div>
+    <div class="warnbox"><b>⚠ 这是研究追踪，不是买入清单。</b>下面每个标的都是模型在信号日【只用当时数据】触发的历史记录，待结算的信号还不知道未来涨跌。逐条算钱、扣0.31%成本，仅供研究，不构成投资建议。</div>
+    <div class="sec-t">每日触发标的 <span class="tag" id="dsMeta">—</span></div>
+    <div id="dsNote" style="font-size:11px;color:#6b7484;line-height:1.7;margin-bottom:10px"></div>
+    <div id="dsMine"></div>
+    <div id="dsStrength"></div>
+    <div id="dsDays"></div>
+  </div>
+
+  <!-- 板块⑦：每日进化日志（白话版）· 两套自进化合并，只读已有报告/日志，不重新推理 -->
+  <div class="page" id="p7">
+    <div class="back" data-back>‹ 返回板块选择</div>
+    <div class="warnbox"><b>⚠ 这是进化流水账，不是买入清单。</b>「跑出模型」只表示历史回测过五关；「触发」只表示信号日当时数据命中；真实收益要等结算。全部不构成投资建议。</div>
+
+    <div id="elToday" style="font-size:12.5px;line-height:1.85;background:#faf7ff;border:1px solid #e2d6f5;border-left:4px solid #6a1b9a;border-radius:8px;padding:12px 14px;margin-bottom:14px;color:#3d2b52"></div>
+
+    <div class="sec-t">① 两套系统分别走到哪一步 <span class="tag" id="elMeta">—</span></div>
+    <div id="elCards"></div>
+
+    <div class="sec-t" style="margin-top:14px">② 每天的进化日志（一天一段，只看最近 21 天）</div>
+    <div id="elDays"></div>
+
+    <details style="margin-top:16px"><summary>这页的词是什么意思（展开）</summary>
+      <p><b>证据包自进化</b>：从六派理论种子出发自动变异规则，每条都在 10 万+ 历史信号上逐条算钱，过「净收益 &gt; 0、t≥3、Wilson 下界、覆盖率、跑赢持有」五关才准启用。没过就写影子，不冒充战果。</p>
+      <p><b>自由推演实验室</b>：大模型读市场画像自由提模型，不受六派白名单约束；四时间维度（月 T+20 / 周 T+5 / 日 T+1 / 日内 T 开盘→收盘）各自结算，互不串用尺子。</p>
+      <p><b>历史回测 ≠ 真前瞻</b>：回测含幸存者偏差、过拟合；活体池才是「信号日只用当时数据」的真前瞻记录，待结算的信号还不知道未来涨跌。</p>
+      <p><b>强势分 ≠ 收益预测</b>：强势票规律是从已跑赢的票倒推出来的事后验证，只能当下一轮搜索线索，绝不能当收益预测；kNN 预期结算分才是前瞻分，两者不混用。</p>
+      <p>本页直接读取两份自动生成的报告与原始日志短句，不临时编造结论；数据缺失时如实写「暂无记录」。</p>
+    </details>
+  </div>
+
+  <div class="page" id="p8">
+    <div class="back" data-back>‹ 返回板块选择</div>
+    <div class="warnbox"><b>⚠ 这是研究跟踪池，不是买入清单。</b>「可埋伏」只表示信号日收盘满足 9 条规则之一，不代表会涨。全历史规则有效 ≠ 近期有效——下方按月统计如实展示近期亏损段。强势票为事后验证字段，不进规则、不构成投资建议。</div>
+    <div id="ambSummary" style="font-size:12.5px;line-height:1.85;background:#f2faf8;border:1px solid #cfe9e2;border-left:4px solid #00897b;border-radius:8px;padding:12px 14px;margin-bottom:14px;color:#1c4a42"></div>
+    <div class="sec-t">① 今日可埋伏标的（信号日 T 收盘价，按多规则共振排序）<span class="tag" id="ambCount">—</span></div>
+    <div style="font-size:11px;color:#8b93a1;margin-bottom:8px">入场口径：信号日收盘价埋伏（与宪法 v3 回测同口径，非次日追高）；持 3/20 交易日收盘结算，扣往返 0.31%。<b>实际能否成交以你的真实交易为准。</b></div>
+    <div id="ambToday"></div>
+    <div class="sec-t" style="margin-top:14px">② 逐月有效性（全历史 vs 近期，揭示策略周期性失效）</div>
+    <div id="ambMonths"></div>
+    <div class="sec-t" style="margin-top:14px">③ 每日信号与回填（近 40 个交易日）</div>
+    <div id="ambHistory"></div>
+    <details style="margin-top:16px"><summary>这块数据怎么来的（展开）</summary>
+      <p><b>信号</b>：每个交易日收盘后，用宪法 v3.0.0 的 9 条过六关规则扫全市场，命中即记一条——只用信号日及之前可观测特征（与回测面板同口径），绝不把未来结果写进条件。</p>
+      <p><b>入场</b>：以信号日收盘价埋伏（提前量），不取启动日追高。实战中启动当天追进去历史实测是亏的（-1.59%），钱在提前量。</p>
+      <p><b>结算</b>：持 3 / 20 交易日收盘卖出，扣往返 0.31%。是否启动（放量突破/涨停且排除一字板）、是否强势票（T+20 收益≥21.5%）都是<b>事后验证</b>，只用于观察规则是否真在富集强势票，绝不进 when、绝不当收益预测。</p>
+      <p><b>为什么要逐月看</b>：全历史平均 +1.28% 会被早期好月份拉高，近期可能连续亏损（如 2026-09~11 月 T+20 为负）。这是策略周期性失效，不是数据错，也不是规则被永久证伪——必须靠活体池逐日监控、动态修正。</p>
+    </details>
+  </div>
+
   <div class="foot">数据来源：公开行情 · 每日收盘后更新<br>仅供信息整理与研究参考，不构成投资建议</div>
 </div>
 
-<script src="echarts.min.js?v=202611271618&sharecode=EPDR6ET2KO"></script>
+<script src="echarts.min.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
 <!-- 实时行情与三态阶段判定：主站与超跌页共用同一套口径，保证「新发」数量一致 -->
-<script src="data-service.js?v=202611271618&sharecode=EPDR6ET2KO"></script>
-<script src="fundflow.js?v=202611271618&sharecode=EPDR6ET2KO"></script>
-<script src="state-phase.js?v=202611271618&sharecode=EPDR6ET2KO"></script>
-<script src="evolve_report.js?v=202611271618&sharecode=EPDR6ET2KO"></script>
-<script src="freelab_report.js?v=202611271618&sharecode=EPDR6ET2KO"></script>
+<script src="data-service.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="fundflow.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="state-phase.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="evolve_report.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="freelab_report.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="evolve_daily_log.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
+<script src="ambush_pool.js?v=202612051319&sharecode=EPDR6ET2KO"></script>
 <script>
 /* 三个数据文件优先从 GitHub Pages 读（云端每天 16:30 生成），失败回退本地快照。
    目的：超跌池不再依赖本机定时任务。 */
 var AB_CDN = 'https://yinzhonghe.github.io/san-tai-databuild/';
 /* 本地快照回退路径同样要带 sharecode，否则分享站点回「链接不完整」403 */
-var AB_LOCAL_V = '?v=202611271618&sharecode=EPDR6ET2KO';
+var AB_LOCAL_V = '?v=202612051319&sharecode=EPDR6ET2KO';
 var AB_FILES = ['learn_report.js', 'oversold_data.js', 'chan_pick_data.js', 'limitup_data.js'];
 /* 深链统一入口：分享站点对每个顶层导航都校验 ?sharecode=，
    少了就回 403「链接不完整」。从当前地址取（更通用），取不到再用固定兜底。
@@ -502,16 +583,20 @@ function abLoadAll(base, q) {
     return p.then(function () { return abLoad(base + f + q); });
   }, Promise.resolve());
 }
-function abBoot() {
-  var D = window.AB_OVERSOLD, C = window.AB_CHANPICK;
-  function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
-  // setHTML 只用于内部拼好的 HTML 片段（内容均已 esc 转义），不能用 set()/textContent 否则会显示源码文本
-  function setHTML(id, v) { var e = document.getElementById(id); if (e) e.innerHTML = v; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+/* 数据链硬超时：外链挂起时 9 秒后强制回退本地快照，避免 abBoot 永远不被调用（卡片数字一直「—」） */
+function abWithTimeout(p, ms) {
+  return Promise.race([p, new Promise(function (_, rej) {
+    setTimeout(function () { rej(new Error('数据加载超时 ' + ms + 'ms')); }, ms);
+  })]);
+}
+/* 卡片导航必须立即绑定：原来放在 abBoot() 内部，而 abBoot 挂在云端数据加载链尾部，
+   外链一旦挂起/超时，整页 7 个模块就全部点不动。核心交互绝不依赖异步数据。 */
+(function abInitNav() {
   function show(page) {
+    var el = document.getElementById(page);
+    if (!el) return;
     document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('on'); });
-    document.getElementById(page).classList.add('on');
+    el.classList.add('on');
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('.entry').forEach(function (e) {
@@ -523,6 +608,15 @@ function abBoot() {
       window.scrollTo(0, 0);
     });
   });
+})();
+
+function abBoot() {
+  var D = window.AB_OVERSOLD, C = window.AB_CHANPICK;
+  function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+  // setHTML 只用于内部拼好的 HTML 片段（内容均已 esc 转义），不能用 set()/textContent 否则会显示源码文本
+  function setHTML(id, v) { var e = document.getElementById(id); if (e) e.innerHTML = v; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   if (D && D.items) {
     set('en1', D.count + ' 只观察标的');
@@ -959,8 +1053,8 @@ function abBoot() {
       var items = R.items || [];
       var html = '<div class="rk-note">' + note + '</div>';
       if (items.length) {
-        html += '<table><thead><tr><th>条件</th><th>样本</th><th>涨停率</th><th>Wilson下界</th><th>相对基线</th><th>置信</th></tr></thead><tbody>';
-        items.slice(0, 10).forEach(function (it) {
+        html += '<table class="js-sort" data-limit="10"><thead><tr><th>条件</th><th>样本</th><th>涨停率</th><th>Wilson下界</th><th>相对基线</th><th>置信</th></tr></thead><tbody>';
+        items.forEach(function (it) {
           var sign = it.kind === 'positive' ? 'pos' : 'neg';
           html += '<tr><td>' + esc(it.label) + '</td><td>' + it.n + '</td>'
             + '<td class="' + sign + '">' + it.t5 + '%</td><td>' + it.low + '%</td>'
@@ -972,6 +1066,7 @@ function abBoot() {
         html += '<div style="color:#8b93a1;margin-top:5px">还没有条件达到 ' + (R.minN || 15) + ' 条样本门槛，不给任何条件胜率。</div>';
       }
       body.innerHTML = html;
+      if (typeof abEnhanceTables === 'function') abEnhanceTables();
     }
     // 四口径
     var CRI = R.criteria || {}, criEl = document.getElementById('luCriteria');
@@ -1635,7 +1730,14 @@ function abBoot() {
       box('evWinRate', '<div class="card" style="color:#a08b00">积累中：<b>启用 0 条</b>——所有候选未过「净收益&gt;0 + t≥3 + 覆盖率 + 跑赢基准」四关，不报胜率提升百分比（避免小样本与多重检验自欺）。'
         + (best ? '<br>当前最接近：净收益 ' + fmt(best.netRet3, 3) + '%、t=' + fmt(best.tStat) + '（t 未达 3，仍不准启用）。' : '') + '</div>');
     } else {
+      /* v3.0.0 防御：hasActive=true 但报告快照的 improvements 前12条可能不含 active，
+         top 会是 undefined —— 一旦读 top.netRet3 抛错，整段脚本中断，导致所有卡片点击和数据链全部失效。 */
       var top = imps.filter(function (x) { return x.status === 'active'; })[0];
+      if (!top) {
+        box('evWinRate', '<div class="card" style="line-height:1.9;color:#a08b00">'
+          + '已有 ' + ((R.population || {}).active || 0) + ' 条过六关规则，但当前报告快照未含其明细；'
+          + '下次报告刷新后显示净收益/Wilson/t 明细。板块⑦白话日志已含最新结果。</div>');
+      } else {
       box('evWinRate', '<div class="card" style="line-height:1.9">'
         + '最佳启用规则净收益 <b style="color:#0f7b4f">' + fmt(top.netRet3, 3) + '%</b> · '
         + 'baseline <b style="color:#c62828">' + fmt(b.signalRet3, 3) + '%</b> · '
@@ -1643,6 +1745,7 @@ function abBoot() {
         + '<br>Wilson 胜率下界 <b>' + fmt(top.wilson) + '%</b> · t <b>' + fmt(top.tStat) + '</b> · '
         + '跑赢持有基准 <b>' + (top.excessOverHold == null ? '—' : fmt(top.excessOverHold, 3) + 'pp') + '</b></div>'
         + '<div style="font-size:11px;color:#8b93a1;margin-top:5px">口径：信号级历史回测 + kernel 裁判，已扣成本、含幸存者偏差，非实盘前瞻收益。</div></div>');
+      }
     }
     var hb2 = R.heartbeat || {};
     var dh = R.dailyHistory || [];
@@ -1685,8 +1788,9 @@ function abBoot() {
     : '<div class="card" style="color:#8b93a1">等待样本积累与模型触发。</div>');
 })();
 
-/* ===== 板块⑤：自由推演实验室 汇报渲染（与④独立，读 freelab_report.js） ===== */
-(function renderFreeLab() {
+/* ===== 板块⑤：自由推演实验室 汇报渲染（与④独立，读 freelab_report.js） =====
+   命名函数：初始渲染一次，云端 freelab_report.js 覆盖后再渲染一次（支持云端更新无需本地重发）。 */
+function renderFreeLab() {
   var R = window.AB_FREELAB_REPORT;
   var box = function (id, html) { var e = document.getElementById(id); if (e) e.innerHTML = html; };
   var fmt = function (v, d) { return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d == null ? 3 : d) : '—'; };
@@ -1708,7 +1812,18 @@ function abBoot() {
   box('flDate', '报告 ' + esc(R.at) + ' · 数据基准 ' + esc(dLabel)
     + (stale != null && stale > 1 ? ' <span style="color:#c62828">（滞后 ' + stale + ' 天）</span>' : ''));
   var en5 = document.getElementById('en5');
-  if (en5) en5.textContent = (R.verified ? R.verified.modelCount : 0) + ' 个模型 · 跑出 ' + (R.verified ? R.verified.passedCount : 0);
+  if (en5) {
+    var bt = R.breakthrough || {};
+    var primary = bt.passedCount || 0;
+    var rawN = R.verified ? R.verified.modelCount : 0;
+    var rawPass = R.verified ? (R.verified.passedCount || 0) : 0;
+    var dims = R.dimensions || [];
+    var dimPass = dims.map(function (d) { return (d.key || '') + ' ' + (d.passedCount || 0); }).join('/');
+    en5.textContent = rawN + ' 个模型 · 四维度跑出 ' + primary
+      + (bt.eliteCount ? '（含极低频特批 ' + bt.eliteCount + '）' : '')
+      + (dimPass ? ' [' + dimPass + ']' : '')
+      + (rawPass !== primary ? ' · T+3口径 ' + rawPass : '');
+  }
 
   // 一眼看懂：和④完全同构的四行摘要
   box('flSummary', '<div style="font-weight:700;color:#00695c;margin-bottom:6px;letter-spacing:.3px">一眼看懂：自由推演现在到底怎么样了</div>'
@@ -1754,7 +1869,7 @@ function abBoot() {
       var reason = '<div style="font-size:11px;color:#8b93a1;margin-top:3px">' + esc(m.reason || '') + '</div>';
       var fals = m.falsifier ? '<div style="font-size:11px;color:#6b7484;margin-top:3px">证伪条件：' + esc(m.falsifier) + '</div>' : '';
       var needs = (m.dataNeeds && m.dataNeeds.length) ? '<div style="font-size:11px;color:#a1621a;margin-top:3px">待补数据：' + esc(m.dataNeeds.join('、')) + '</div>' : '';
-      return '<div class="card" style="margin-bottom:8px;' + bd + '">' + headline + thesis + metrics + reason + fals + needs + '</div>';
+      return '<div class="card" data-sort-v="' + (x.netRet3 == null ? -9999 : x.netRet3) + '" style="margin-bottom:8px;' + bd + '">' + headline + thesis + metrics + reason + fals + needs + '</div>';
     }).join(''));
   }
 
@@ -1789,14 +1904,67 @@ function abBoot() {
       dimHtml2 += '<div class="card" style="margin-bottom:8px;border-left:3px solid ' + (d.key === 'month' ? '#3949ab' : d.key === 'week' ? '#00897b' : d.key === 'day' ? '#6a1b9a' : '#e08a1e') + '">'
         + head + base + mlist + empty + '</div>';
     });
+    // 跨年滚动稳健性：跑出模型是否跨年稳定，还是只靠某一年侥幸
+    var rolling = (R.breakthrough || {}).rolling;
+    if (rolling && rolling.models && rolling.models.length) {
+      dimHtml2 += '<div class="card" style="margin-top:10px;border-left:3px solid #3949ab">'
+        + '<div style="font-size:12.5px;font-weight:700;margin-bottom:5px">跨年稳健性 · ' + esc(rolling.years) + ' 年逐年独立结算</div>'
+        + '<div style="font-size:11px;color:#6b7484;margin-bottom:6px">看模型是跨年稳定还是只靠某一年侥幸。逐年样本小、t≥3 难达标，"跑出年数"少属正常；关键看"正超额年数"——多数年份跑赢当年基准即方向稳健。</div>'
+        + rolling.models.map(function (s) {
+          var ratio = s.yearsSeen ? (s.positiveExcessYears / s.yearsSeen) : 0;
+          var col = ratio >= 0.8 ? '#c62828' : (ratio >= 0.6 ? '#a1621a' : '#8b93a1');
+          return '<div style="font-size:11px;padding:3px 0;border-top:1px dashed #e3e9ee">'
+            + esc(s.id) + ' · 跑出 <b>' + s.passedYears + '/' + s.yearsSeen + '</b> 年 · 正超额 <b style="color:' + col + '">'
+            + s.positiveExcessYears + '/' + s.yearsSeen + '</b> 年 · 平均净 <b style="color:' + ((s.avgNet || 0) > 0 ? '#c62828' : '#0f7b4f') + '">' + fmt(s.avgNet) + '%</b></div>';
+        }).join('')
+        + '</div>';
+    }
     if (R.horizonDisclaimer) dimHtml2 += '<div style="font-size:11px;color:#8b93a1;margin-top:6px">' + esc(R.horizonDisclaimer) + '</div>';
     box('flDimensions', dimHtml2);
+  }
+
+  // ③b 真前瞻活体池：T日入场→T+N真实收益回填，战绩/分月/退役复核
+  var LP = R.livePool;
+  if (!LP) {
+    box('flLivePool', '<div class="card" style="color:#8b93a1">活体池尚未建立。运行 <code>node tools/evolve/freelab/live_pool.js --scan --settle --status</code> 生成。</div>');
+  } else {
+    var lpH = '<div class="card" style="border-left:3px solid #00695c">'
+      + '<div style="font-size:12px;line-height:1.8">'
+      + '信号 <b>' + esc((LP.totalSignals || 0).toLocaleString()) + '</b> · 已结算 <b style="color:#c62828">' + esc((LP.totalSettled || 0).toLocaleString()) + '</b>'
+      + ' · 待结算 <b style="color:#a1621a">' + esc((LP.totalPending || 0).toLocaleString()) + '</b>'
+      + ' · 数据基准 ' + esc(LP.dataAsOf || '—') + ' · 报告 ' + esc(LP.at || '—') + '</div>'
+      + '<div style="font-size:11px;color:#6b7484;margin-top:4px">'
+      + '每个信号只用 T 日及之前数据入场（记录当时特征与入场价），等 T+N 真实 bar 到位后回填收益、与同期全市场基准比对。'
+      + '同一信号持有窗口内只记一次入场（冷却期），一字板剔除、扣0.31%成本。与历史回测是完全不同的考核。</div>'
+      + (LP.windowNote ? '<div style="font-size:11px;color:#a1621a;margin-top:6px;line-height:1.7">' + esc(LP.windowNote) + '</div>' : '')
+      + '</div>';
+    (LP.models || []).forEach(function (m) {
+      var nc = (m.avgNet || 0) > 0 ? '#c62828' : '#0f7b4f';   // 中国习惯：正红负绿
+      var badge = m.retireCandidate ? '<span class="tag" style="background:#b423181a;color:#b42318">建议复核</span>'
+        : '<span class="tag" style="background:#0f7b4f1a;color:#0f7b4f">在池</span>';
+      var elite = m.elite ? ' <span style="color:#6a1b9a;font-size:10px">特批</span>' : '';
+      lpH += '<div class="card" style="margin-bottom:8px;border-left:3px solid ' + (m.horizon === 'month' ? '#3949ab' : m.horizon === 'week' ? '#00897b' : m.horizon === 'day' ? '#6a1b9a' : '#e08a1e') + '">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+        + '<b style="font-size:12.5px">' + esc(m.name || m.mid) + elite + '</b>' + badge + '</div>'
+        + '<div style="font-size:11.5px;line-height:1.8;margin-top:3px">'
+        + '已结算 <b>' + esc((m.settled || 0).toLocaleString()) + '/' + esc((m.total || 0).toLocaleString()) + '</b>'
+        + ' · 胜率 <b>' + pct1(m.winRate) + '</b>'
+        + ' · 平均净 <b style="color:' + nc + '">' + fmt(m.avgNet) + '%</b>'
+        + ' · 跑赢基准 <b>' + pct1(m.excessRate) + '</b>'
+        + ' · 连亏 <b>' + esc(m.loseStreak || 0) + '</b></div>'
+        + ((m.byMonth || []).length ? '<div style="font-size:10.5px;color:#8b93a1;margin-top:4px">分月净收益：'
+          + m.byMonth.map(function (x) { return esc(x.month.slice(5)) + '月 <b style="color:' + ((x.avgNet || 0) > 0 ? '#c62828' : '#0f7b4f') + '">' + fmt(x.avgNet) + '%</b>(' + x.n + ')'; }).join(' · ')
+          + '</div>' : '')
+        + '</div>';
+    });
+    lpH += '<div style="font-size:11px;color:#8b93a1;margin-top:6px">' + esc(LP.disclaimer || '') + '</div>';
+    box('flLivePool', lpH);
   }
 
   // 画像亮点：每个特征分档的极差（数据里真实存在的结构）
   var hi = R.portraitHighlights || [];
   box('flFeatures', hi.length ? hi.map(function (h) {
-    return '<div class="card" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between"><b style="font-size:12.5px">' + esc(h.label) + ' <span style="color:#8b93a1;font-weight:400">(' + esc(h.key) + ')</span></b>'
+    return '<div class="card" data-sort-v="' + (h.spread == null ? -9999 : h.spread) + '" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between"><b style="font-size:12.5px">' + esc(h.label) + ' <span style="color:#8b93a1;font-weight:400">(' + esc(h.key) + ')</span></b>'
       + '<span class="tag">分档极差 ' + fmt(h.spread) + 'pp</span></div>'
       + '<div style="font-size:11.5px;color:#6b7484;margin-top:4px">最好第 ' + esc(h.bestBucket) + ' 档净收益 <b style="color:#c62828">' + fmt(h.bestNet) + '%</b>'
       + ' · 最差第 ' + esc(h.worstBucket) + ' 档 <b style="color:#0f7b4f">' + fmt(h.worstNet) + '%</b>'
@@ -1860,15 +2028,724 @@ function abBoot() {
   }
 
   box('flNext', '<div class="card" style="line-height:1.9;font-size:12.5px">' + esc(S.direction || '') + '</div>');
+  abEnhanceTables();
+  abEnhanceCardLists();
+}
+
+/* ===== 全模块通用：表格点击排序 + 展开查看全部 =====
+   对所有带 .js-sort 的表格生效：表头可点排序（优先用 td[data-v]，否则解析文本数字）；
+   行超过 data-limit 时先折叠，点「展开全部」看全量。每次渲染后调用，DOM 重建后重新绑定。 */
+function abEnhanceTables() {
+  var tables = document.querySelectorAll('table.js-sort');
+  Array.prototype.forEach.call(tables, function (tbl) {
+    if (tbl.__abEnhanced) return;
+    tbl.__abEnhanced = true;
+    var thead = tbl.querySelector('thead tr');
+    if (!thead) return;
+    var ths = thead.querySelectorAll('th');
+    Array.prototype.forEach.call(ths, function (th, ci) { th.classList.add('sortable'); });
+
+    // 折叠：超过 data-limit 行先只显示前 N 行
+    var tbody = tbl.querySelector('tbody');
+    var wrap = tbl.parentNode;
+    var limit = parseInt(tbl.getAttribute('data-limit') || '0', 10);
+    var rows = tbody ? Array.prototype.slice.call(tbody.querySelectorAll('tr')) : [];
+    var expanded = false;
+    function applyVisibility() {
+      rows.forEach(function (tr, i) { tr.style.display = (!expanded && limit > 0 && i >= limit) ? 'none' : ''; });
+    }
+    if (limit > 0 && rows.length > limit) {
+      applyVisibility();
+      var btn = document.createElement('div');
+      btn.className = 'tbl-more';
+      btn.textContent = '展开全部 ' + rows.length + ' 行 ▾';
+      btn.addEventListener('click', function () {
+        expanded = !expanded;
+        applyVisibility();
+        btn.textContent = expanded ? '收起（只看前 ' + limit + ' 行）▴' : '展开全部 ' + rows.length + ' 行 ▾';
+      });
+      if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(btn, wrap.nextSibling);
+    }
+
+    // 排序：点击表头，按 data-v / 文本解析值升降序切换；首次点击=降序（大值在前）
+    // 实时涨跌幅列 td 带 data-v（纯数值），避免从「价格<br>涨跌幅」文本里误取到价格
+    var sortCol = -1, sortDir = -1;
+    function cellVal(tr, ci) {
+      var td = tr.querySelectorAll('td')[ci];
+      if (!td) return null;
+      var v = td.getAttribute('data-v');
+      if (v != null && v !== '') { var nv = parseFloat(v); return isFinite(nv) ? nv : v; }
+      var txt = (td.textContent || '').trim().replace(/[%×,只条]/g, '');
+      var n = parseFloat(txt);
+      return isFinite(n) ? n : txt;
+    }
+    function applySort(ci, dir) {
+      Array.prototype.forEach.call(ths, function (t) { t.classList.remove('asc', 'desc'); });
+      if (ths[ci]) ths[ci].classList.add(dir === 1 ? 'asc' : 'desc');
+      var trs = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      trs.sort(function (a, b) {
+        var va = cellVal(a, ci), vb = cellVal(b, ci);
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+        return String(va).localeCompare(String(vb), 'zh') * dir;
+      });
+      trs.forEach(function (tr) { tbody.appendChild(tr); });
+      rows = trs; // 更新行顺序
+      applyVisibility();
+    }
+    function doSort(ci) {
+      if (sortCol === ci) sortDir = -sortDir; else { sortCol = ci; sortDir = -1; }
+      applySort(ci, sortDir);
+    }
+    // 行情异步回填后重排（若用户已点过某列排序）
+    tbl.__abResort = function () { if (sortCol >= 0) applySort(sortCol, sortDir); };
+    Array.prototype.forEach.call(ths, function (th, ci) {
+      th.classList.add('sortable');
+      th.addEventListener('click', function () { doSort(ci); });
+    });
+  });
+}
+
+/* ===== 全模块通用：卡片列表排序 + 展开全部 =====
+   对 #flModels / #flFeatures 这类 .card 卡片流生效：加排序工具条（按卡内 data-sort-v 值），
+   超过 data-limit 张先折叠。卡片渲染时把排序值写在 data-sort-v 上。 */
+function abEnhanceCardLists() {
+  [['flModels', 8], ['flFeatures', 8]].forEach(function (cfg) {
+    var host = document.getElementById(cfg[0]);
+    if (!host || host.__abEnhanced) return;
+    var cards = Array.prototype.slice.call(host.querySelectorAll(':scope > .card'));
+    if (cards.length < 2) return;
+    host.__abEnhanced = true;
+    var limit = cfg[1];
+    var expanded = false;
+    var sorted = cards.slice();
+    var toolbar = document.createElement('div');
+    toolbar.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap';
+    toolbar.innerHTML = '<span style="font-size:10.5px;color:#aab2be">排序</span>'
+      + '<button type="button" class="tbl-more" data-k="default" style="margin:0;padding:3px 10px">默认</button>'
+      + '<button type="button" class="tbl-more" data-k="net" style="margin:0;padding:3px 10px">按净收益↓</button>'
+      + '<button type="button" class="tbl-more" data-k="spread" style="margin:0;padding:3px 10px">按极差↓</button>';
+    var more = document.createElement('div');
+    more.className = 'tbl-more';
+    function apply() {
+      sorted.forEach(function (c, i) { host.appendChild(c); c.style.display = (!expanded && i >= limit) ? 'none' : ''; });
+      more.style.display = sorted.length > limit ? '' : 'none';
+      more.textContent = expanded ? '收起（只看前 ' + limit + ' 项）▴' : '展开全部 ' + sorted.length + ' 项 ▾';
+    }
+    more.addEventListener('click', function () { expanded = !expanded; apply(); });
+    toolbar.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-k]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'default') sorted = cards.slice();
+      else sorted = cards.slice().sort(function (a, c) {
+        var va = parseFloat(a.getAttribute('data-sort-v') || '-9999');
+        var vc = parseFloat(c.getAttribute('data-sort-v') || '-9999');
+        return vc - va;
+      });
+      apply();
+    });
+    host.insertBefore(toolbar, host.firstChild);
+    host.appendChild(more);
+    apply();
+  });
+}
+
+/* ===== 板块⑥：每日触发标的 · 实时行情批量拉取（腾讯 qt.gtimg.cn，script 标签绕过 CORS） =====
+   仅取当前价与涨跌幅（字段3=现价、字段32=涨跌幅%）；30 只一次请求，失败静默留「—」。 */
+var DS_RT = (function () {
+  var cache = {};          // code -> {price, chg}
+  // 在途状态：cbs=待回调；requested=已发起请求的代码（去重）；left=未完成批次数。
+  // 关键：第二次 fetch 的新代码不能丢弃，必须追加成新批次，否则可介入榜实时列永远「—」。
+  var pending = null;
+  function sym(code) {
+    var bare = String(code || '').split('.')[0];
+    if (/\.SH$/i.test(code)) return 'sh' + bare;
+    if (/\.BJ$/i.test(code)) return 'bj' + bare;
+    return 'sz' + bare;
+  }
+  function fetch(codes, done) {
+    var need = codes.filter(function (c) { return c && !(c in cache); });
+    if (!pending) pending = { cbs: [], requested: {}, left: 0 };
+    pending.cbs.push(done);
+    // 只请求尚未在途、也不在缓存里的代码
+    var fresh = need.filter(function (c) { return !(c in pending.requested); });
+    fresh.forEach(function (c) { pending.requested[c] = 1; });
+    if (!fresh.length) {
+      if (!pending.left) flush();   // 已在途：等最后一批回来统一回调
+      return;
+    }
+    // 分批：每批 30 只，避免全量 800+ 只时 URL 过长被截断
+    var BATCH = 30, batches = [];
+    for (var i = 0; i < fresh.length; i += BATCH) batches.push(fresh.slice(i, i + BATCH));
+    pending.left += batches.length;
+    batches.forEach(function (batch) {
+      var syms = batch.map(sym);
+      var url = 'https://qt.gtimg.cn/q=' + syms.join(',');
+      var batchDone = false;
+      function finish() {
+        if (batchDone) return; batchDone = true;
+        syms.forEach(function (s) {
+          var v = window['v_' + s];
+          if (typeof v !== 'string' || v.length < 40) return;
+          var a = v.split('~');
+          var price = parseFloat(a[3]), chg = parseFloat(a[32]);
+          var idx = syms.indexOf(s);
+          if (idx >= 0) cache[batch[idx]] = {
+            price: isFinite(price) && price > 0 ? +price.toFixed(3) : null,
+            chg: isFinite(chg) ? chg : null,
+            time: a[30] || ''
+          };
+          try { delete window['v_' + s]; } catch (e) { }
+        });
+        if (--pending.left <= 0) flush();
+      }
+      var sc = document.createElement('script');
+      sc.src = url; sc.charset = 'gbk';
+      sc.onload = finish; sc.onerror = finish;
+      setTimeout(finish, 9000);
+      document.head.appendChild(sc);
+    });
+  }
+  function flush() {
+    var q = pending; pending = null;
+    if (!q) return;
+    q.cbs.forEach(function (f) { try { f(cache); } catch (e) { } });
+  }
+  return { fetch: fetch, cache: cache };
 })();
+function dsApplyRealtime() {
+  var cells = document.querySelectorAll('[data-rt-code]');
+  if (!cells.length) return;
+  var codes = [];
+  cells.forEach(function (el) {
+    var c = el.getAttribute('data-rt-code');
+    if (c && codes.indexOf(c) < 0) codes.push(c);
+  });
+  DS_RT.fetch(codes, function () {
+    cells.forEach(function (el) {
+      var c = el.getAttribute('data-rt-code');
+      var q = DS_RT.cache[c];
+      if (!q) return;
+      var price = q.price == null ? '—' : Number(q.price).toFixed(3);
+      var chg = q.chg == null ? '—' : ((q.chg > 0 ? '+' : '') + Number(q.chg).toFixed(2) + '%');
+      var color = q.chg == null ? '#8b93a1' : (q.chg > 0 ? '#c62828' : (q.chg < 0 ? '#0f7b4f' : '#8b93a1'));
+      el.innerHTML = price + '<br><b style="color:' + color + '">' + chg + '</b>';
+      // 排序取值：写纯涨跌幅到 data-v，避免排序函数把「价格」当成涨跌幅
+      el.setAttribute('data-v', q.chg == null ? '' : String(q.chg));
+    });
+    // 行情晚到：若用户已点过排序，按新值重排一次
+    Array.prototype.forEach.call(document.querySelectorAll('table.js-sort'), function (t) {
+      if (typeof t.__abResort === 'function') t.__abResort();
+    });
+  });
+}
+
+/* ===== 板块⑥-0：强势规律因子榜（优先展示） =====
+   从"事后最强势的票"反推其【信号日已知特征】的富集档位。
+   强势票只是标签，规律本身不含未来信息；富集 lift=强势组该档占比÷全池同档占比。
+   这是下一轮模型搜索的线索，须经真实结算验证才升级，不是已验证规则。 */
+function renderStrengthMine(D) {
+  var box = function (id, html) { var e = document.getElementById(id); if (e) e.innerHTML = html; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var col = function (v) { return (typeof v === 'number' && v > 0) ? '#c62828' : ((typeof v === 'number' && v < 0) ? '#0f7b4f' : '#8b93a1'); };
+  var SF = D && D.strengthFactors;
+  if (!SF || !SF.byHorizon || !SF.byHorizon.length) { box('dsMine', ''); return; }
+  var html = '<div class="card" style="margin-bottom:14px;border-left:3px solid #00838f">'
+    + '<div style="font-size:13px;font-weight:700;color:#00695c;margin-bottom:4px">强势规律因子 · 从最强势的票反推「信号日就看得见」的共性（优先展示）</div>'
+    + '<div style="font-size:10.5px;color:#6b7484;line-height:1.6;margin-bottom:9px">'
+    + '拿每池走势最强的票当标签，回看它们在<b>信号日当天</b>的特征档位，找出显著扎堆的区间。'
+    + '<b>富集倍数</b>=强势组该档占比÷全池同档占比，越大说明该档越容易出强势票。'
+    + '只用信号日已知特征，<b>不含未来收益</b>；这是模型搜索线索，须经真实结算验证才升级。'
+    + (SF.generatedOn ? ' 挖于 ' + esc(SF.generatedOn) : '') + '。表头可点排序。</div>';
+  SF.byHorizon.forEach(function (b) {
+    if (!b.factors || !b.factors.length) return;
+    var hColor = b.key === 'month' ? '#6a1b9a' : (b.key === 'week' ? '#1565c0' : '#2e7d32');
+    html += '<details class="card" style="margin-bottom:8px" open>'
+      + '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center">'
+      + '<span style="color:' + hColor + '">' + esc(b.name) + ' <span style="color:#8b93a1;font-weight:400">· 强势 TOP ' + (b.strongCount || 0) + ' / 全池 ' + (b.poolCount || 0).toLocaleString() + ' 只</span></span>'
+      + '<span style="font-size:11px;font-weight:400;color:#8b93a1">点表头排序</span></summary>'
+      + '<div style="margin-top:8px;overflow-x:auto"><table class="bartable js-sort" style="font-size:11.5px" data-limit="8">'
+      + '<thead><tr><th>#</th><th>规律因子（信号日已知）</th><th>强势区间</th><th>富集倍数</th><th>强势组占比</th><th>全池占比</th><th>强势样本</th><th>该档平均净收益</th></tr></thead><tbody>';
+    b.factors.forEach(function (f, i) {
+      html += '<tr>'
+        + '<td class="num" style="color:#8b93a1">' + (i + 1) + '</td>'
+        + '<td><b>' + esc(f.label || f.feature) + '</b></td>'
+        + '<td class="num" style="font-size:10.5px;color:#37474f">[' + esc(f.lo) + ', ' + esc(f.hi) + ']</td>'
+        + '<td class="num" style="font-weight:700;color:#00695c;font-size:13px" data-v="' + (f.lift || 0) + '">' + esc(f.lift) + '×</td>'
+        + '<td class="num" style="font-weight:600" data-v="' + (f.strongPct || 0) + '">' + esc(f.strongPct) + '%</td>'
+        + '<td class="num" style="color:#8b93a1" data-v="' + (f.basePct || 0) + '">' + esc(f.basePct) + '%</td>'
+        + '<td class="num" data-v="' + (f.strongN || 0) + '">' + esc(f.strongN) + ' 只</td>'
+        + '<td class="num" style="color:' + col(f.avgNet) + '" data-v="' + (f.avgNet == null ? -9999 : f.avgNet) + '">' + (f.avgNet == null ? '—' : (f.avgNet > 0 ? '+' : '') + esc(f.avgNet) + '%') + '</td>'
+        + '</tr>';
+    });
+    html += '</tbody></table></div></details>';
+  });
+  html += '</div>';
+  box('dsMine', html);
+}
+
+/* ===== 板块⑥-A：强势票榜（全池按信号后真实走势排序，事后验证分） ===== */
+function renderStrength(D) {
+  var box = function (id, html) { var e = document.getElementById(id); if (e) e.innerHTML = html; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var col = function (v) { return (typeof v === 'number' && v > 0) ? '#c62828' : ((typeof v === 'number' && v < 0) ? '#0f7b4f' : '#8b93a1'); };
+  var fmt = function (v, d) { return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d == null ? 2 : d) : '—'; };
+  var SB = D && D.strengthBoards;
+  if (!SB || !SB.length) { box('dsStrength', ''); return; }
+  var html = '<div class="card" style="margin-bottom:12px;border-left:3px solid #6a1b9a">'
+    + '<div style="font-size:13px;font-weight:700;color:#6a1b9a;margin-bottom:4px">强势票榜 · 各池按信号后真实走势重排（TOP10）</div>'
+    + '<div style="font-size:10.5px;color:#6b7484;line-height:1.6;margin-bottom:9px">'
+    + esc(D.strengthNote || '') + ' 强度=池内净收益分位×50% + 超额分位×50%；<b>满期</b>标注 T+N 完整窗口，未满期按窗口折扣。与下方「可介入」榜（前瞻预期分）口径不同，勿混用。</div>';
+  SB.forEach(function (b) {
+    if (!b.count) return;
+    var hColor = b.horizon === 'month' ? '#6a1b9a' : (b.horizon === 'week' ? '#1565c0' : '#2e7d32');
+    html += '<details class="card" style="margin-bottom:8px" open>'
+      + '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center">'
+      + '<span style="color:' + hColor + '">' + esc(b.horizonCn) + ' <span style="color:#8b93a1;font-weight:400">· 全池 ' + b.count.toLocaleString() + ' 只 · 强势 TOP ' + b.signals.length + '</span></span>'
+      + '<span style="font-size:11px;font-weight:400;color:#8b93a1">按强势分降序</span></summary>'
+      + '<div style="margin-top:8px;overflow-x:auto"><table class="bartable js-sort" style="font-size:11.5px" data-limit="10">'
+      + '<thead><tr><th>#</th><th>标的</th><th>强势分</th><th>信号后净收益</th><th>超额(vs全市场)</th><th>信号日→退出</th><th>触发模型</th><th>实时价/涨跌幅</th></tr></thead><tbody>';
+    (b.signals || []).forEach(function (s, i) {
+      var full = s.fullWindow ? '<span style="color:#0f7b4f">满期</span>' : '<span style="color:#a1621a">未满 ' + (s.completeness == null ? '—' : Math.round(s.completeness * 100) + '%') + '</span>';
+      html += '<tr>'
+        + '<td class="num" style="color:#8b93a1">' + (i + 1) + '</td>'
+        + '<td><b>' + esc(s.name) + '</b><br><span style="color:#8b93a1;font-size:10px">' + esc(s.code) + '</span></td>'
+        + '<td class="num" style="font-weight:700;color:#6a1b9a;font-size:13px">' + (s.strength == null ? '—' : s.strength) + '</td>'
+        + '<td class="num" style="color:' + col(s.netRet) + ';font-weight:600">' + (s.netRet > 0 ? '+' : '') + fmt(s.netRet, 2) + '%</td>'
+        + '<td class="num" style="color:' + col(s.excess) + '">' + (s.excess == null ? '—' : (s.excess > 0 ? '+' : '') + fmt(s.excess, 2) + '%') + '</td>'
+        + '<td class="num" style="font-size:10.5px;color:#5a6b7d" data-v="' + esc((s.date || '').replace(/-/g, '')) + '">' + esc(s.date) + '→' + esc(s.exitDate || '—')
+        + '<br>' + (s.holdDays || 0) + '日 · ' + full + '</td>'
+        + '<td style="max-width:190px;font-size:10.5px;color:#37474f">' + esc(s.model)
+        + (s.midWinRate == null ? '' : '<br><span style="color:#8b93a1">胜率 ' + fmt(s.midWinRate * 100, 0) + '%</span>') + '</td>'
+        + '<td class="num" data-rt-code="' + esc(s.code) + '" style="color:#8b93a1">—</td>'
+        + '</tr>';
+    });
+    html += '</tbody></table></div></details>';
+  });
+  html += '</div>';
+  box('dsStrength', html);
+  dsApplyRealtime();
+}
+
+/* ===== 板块⑥：每日触发标的清单（活体池真前瞻，读 freelab_report.js 的 dailySignals） ===== */
+function renderDailySignals() {
+  var R = window.AB_FREELAB_REPORT;
+  var box = function (id, html) { var e = document.getElementById(id); if (e) e.innerHTML = html; };
+  var fmt = function (v, d) { return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d == null ? 2 : d) : '—'; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var col = function (v) { return (typeof v === 'number' && v > 0) ? '#c62828' : ((typeof v === 'number' && v < 0) ? '#0f7b4f' : '#8b93a1'); }; // 中国习惯：正红负绿
+  var D = R && R.dailySignals;
+  var en6 = document.getElementById('en6');
+  if (!D) {
+    if (en6) en6.textContent = '— 未生成';
+    box('dsMeta', '未生成');
+    box('dsDays', '<div class="card" style="color:#8b93a1">每日标的清单未生成。运行 <code>node tools/evolve/freelab/live_pool.js --daily</code> 后重建报告。</div>');
+    return;
+  }
+  if (en6) {
+    var nBoards = (D.boards || []).reduce(function (a, b) { return a + b.count; }, 0);
+    en6.textContent = (D.window ? D.window.join('/') : '—') + ' 可介入 ' + nBoards + ' 只 · 展开看全部';
+  }
+  box('dsMeta', '数据基准 ' + esc(D.dataAsOf || '—') + ' · 报告 ' + esc(D.at || '—') + ' · 累计 ' + (D.totalSignals || 0).toLocaleString() + ' 信号 · 已结算 ' + (D.totalSettled || 0).toLocaleString());
+  box('dsNote', esc(D.windowNote || D.note || ''));
+
+  // ===== 强势规律榜（优先展示）+ 强势票榜（与可介入榜独立） =====
+  renderStrengthMine(D);
+  renderStrength(D);
+
+  // ===== 新版：可介入三榜（月/周/日）+ 历史折叠摘要 =====
+  if (D.boards) {
+    var html = '<div style="font-size:11px;color:#6b7484;line-height:1.7;margin-bottom:10px">'
+      + '按<b>预期结算分</b>降序（kNN 历史相似信号 × 0.7 + 模型前瞻战绩 × 0.3）。'
+      + esc((D.scoring && D.scoring.note) || '') + '</div>';
+    (D.boards || []).forEach(function (b) {
+      if (!b.count) return;
+      var hColor = b.horizon === 'month' ? '#6a1b9a' : (b.horizon === 'week' ? '#1565c0' : '#2e7d32');
+      html += '<details class="card" style="margin-bottom:10px" open>'
+        + '<summary style="cursor:pointer;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center">'
+        + '<span style="color:' + hColor + '">' + esc(b.horizonCn) + ' <span style="color:#8b93a1;font-weight:400">· 可介入 ' + b.count + ' 只 · 默认前 10 · 可展开看全部</span></span>'
+        + '<span style="font-size:11px;font-weight:400;color:#8b93a1">点表头排序（首次=降序）</span>'
+        + '</summary>'
+        + '<div style="margin-top:9px;overflow-x:auto"><table class="bartable js-sort" style="font-size:11.5px" data-limit="10">'
+        + '<thead><tr><th>#</th><th>标的</th><th>信号日 / 可介入状态</th><th>预期结算分</th><th>相似历史（净收益/条数/均值）</th><th>模型战绩</th><th>入场价</th><th>实时价/涨跌幅</th><th>触发原因（信号日已知）</th></tr></thead><tbody>';
+      var sigs = (b.allSignals && b.allSignals.length ? b.allSignals : b.signals) || [];
+      sigs.forEach(function (s, i) {
+        var sc = s.score || {};
+        var elite = s.elite ? ' <span style="color:#6a1b9a;font-size:10px">特批</span>' : '';
+        var inWin = (D.window || []).indexOf(s.date) >= 0;
+        var dayGap = '';
+        if (s.date && D.dataAsOf) {
+          var dd = Math.round((new Date(D.dataAsOf.replace(/-/g,'/')) - new Date(s.date.replace(/-/g,'/'))) / 86400000);
+          dayGap = dd > 0 ? ' · 距今 ' + dd + ' 天' : (dd === 0 ? ' · 今日' : '');
+        }
+        var sigCell = '<td class="num" style="font-size:10.5px;color:#37474f" data-v="' + esc((s.date || '').replace(/-/g, '')) + '">'
+          + esc(s.date || '—') + '<br><span style="color:' + (inWin ? '#0f7b4f' : '#a1621a') + '">'
+          + (inWin ? '窗口内·可介入' : '已过窗口·仅跟踪') + '</span>' + esc(dayGap) + '</td>';
+        html += '<tr>'
+          + '<td class="num" style="color:#8b93a1">' + (i + 1) + '</td>'
+          + '<td><b>' + esc(s.name) + '</b><br><span style="color:#8b93a1;font-size:10px">' + esc(s.code) + '</span></td>'
+          + sigCell
+          + '<td class="num" style="color:' + col(sc.score) + ';font-weight:700;font-size:13px">' + (sc.score > 0 ? '+' : '') + fmt(sc.score, 3) + '%</td>'
+          + '<td class="num" style="font-size:10.5px;color:#5a6b7d" data-v="' + (isFinite(sc.knnMean) ? sc.knnMean : '') + '">'
+          + '净 <b style="color:' + col(sc.knnNet) + '">' + (sc.knnNet > 0 ? '+' : '') + fmt(sc.knnNet, 2) + '%</b>'
+          + '<br>' + (sc.knnCount || 0) + ' 条 · 均 <b style="color:' + col(sc.knnMean) + '">' + (sc.knnMean > 0 ? '+' : '') + fmt(sc.knnMean, 2) + '%</b></td>'
+          + '<td class="num" style="font-size:10.5px;color:#5a6b7d" data-v="' + (isFinite(sc.modelAvgNet) ? sc.modelAvgNet : '') + '">胜率 ' + (sc.modelWinRate == null ? '—' : fmt(sc.modelWinRate * 100, 0) + '%')
+          + '<br>均净 <b style="color:' + col(sc.modelAvgNet) + '">' + (sc.modelAvgNet > 0 ? '+' : '') + fmt(sc.modelAvgNet, 2) + '%</b></td>'
+          + '<td class="num">' + fmt(s.entryPrice, 3) + '</td>'
+          + '<td class="num" data-rt-code="' + esc(s.code) + '" style="color:#8b93a1">—</td>'
+          + '<td style="max-width:320px;color:#37474f">' + esc(s.model) + elite + '<br>' + esc(s.why) + '</td>'
+          + '</tr>';
+      });
+      html += '</tbody></table></div></details>';
+    });
+    // 历史折叠摘要
+    var H = D.history || {};
+    html += '<details class="card" style="margin-bottom:8px">'
+      + '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:#8b93a1">历史跟踪区（折叠）· 窗口外待结算 ' + (H.totalPending || 0).toLocaleString() + ' 条 — 已无法按信号日价格介入，仅供战绩跟踪</summary>'
+      + '<div style="margin-top:9px;overflow-x:auto"><table class="bartable js-sort" style="font-size:11px" data-limit="10">'
+      + '<thead><tr><th>模型</th><th>维度</th><th>待结算</th><th>已结算</th><th>前瞻胜率</th><th>平均净收益</th></tr></thead><tbody>';
+    (H.byModel || []).forEach(function (m) {
+      html += '<tr>'
+        + '<td>' + esc(m.name) + '</td>'
+        + '<td>' + esc(m.horizon) + '</td>'
+        + '<td class="num" style="color:#a1621a">' + (m.pending || 0).toLocaleString() + '</td>'
+        + '<td class="num">' + (m.settled || 0).toLocaleString() + '</td>'
+        + '<td class="num">' + (m.winRate == null ? '—' : fmt(m.winRate * 100, 1) + '%') + '</td>'
+        + '<td class="num" style="color:' + col(m.avgNet) + '">' + (m.avgNet == null ? '—' : (m.avgNet > 0 ? '+' : '') + fmt(m.avgNet, 2) + '%') + '</td>'
+        + '</tr>';
+    });
+    html += '</tbody></table></div></details>';
+    html += '<div style="font-size:10.5px;color:#8b93a1;line-height:1.7;margin-top:8px">' + esc(D.disclaimer || '') + '</div>';
+    box('dsDays', html);
+    dsApplyRealtime();
+    abEnhanceTables();
+    return;
+  }
+
+  // ===== 兼容旧版 days 结构 =====
+  box('dsNote', esc(D.note || ''));
+  var oldHtml = '';
+  (D.days || []).forEach(function (day, di) {
+    var pending = day.pending || 0;
+    oldHtml += '<details class="card" style="margin-bottom:8px"' + (di === 0 ? ' open' : '') + '>'
+      + '<summary style="cursor:pointer;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center">'
+      + '<span>' + esc(day.date) + ' <span style="color:#8b93a1;font-weight:400">· ' + day.count + ' 只</span></span>'
+      + '<span style="font-size:11px;font-weight:400">待结算 <b style="color:#a1621a">' + pending + '</b> · 已结算 <b style="color:#c62828">' + (day.count - pending) + '</b></span>'
+      + '</summary>'
+      + '<div style="margin-top:9px;overflow-x:auto"><table class="bartable js-sort" style="font-size:11.5px" data-limit="10">'
+      + '<thead><tr><th>标的</th><th>触发模型</th><th>入场价</th><th>实时价/涨跌幅</th><th>触发原因</th><th>状态</th><th>净收益</th></tr></thead><tbody>';
+    (day.signals || []).forEach(function (s) {
+      var isPend = s.status === 'pending';
+      oldHtml += '<tr><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.model) + '</td>'
+        + '<td class="num">' + fmt(s.entryPrice, 3) + '</td>'
+        + '<td class="num" data-rt-code="' + esc(s.code) + '" style="color:#8b93a1">—</td><td>' + esc(s.why) + '</td>'
+        + '<td>' + (isPend ? '待结算' : '已结算') + '</td>'
+        + '<td class="num" style="color:' + (isPend ? '#8b93a1' : col(s.netRet)) + '">' + (isPend ? '—' : fmt(s.netRet) + '%') + '</td></tr>';
+    });
+    oldHtml += '</tbody></table></div></details>';
+  });
+  box('dsDays', oldHtml);
+  dsApplyRealtime();
+  abEnhanceTables();
+}
+
+/* 初始渲染（用内联快照，保证离线也能看到内容） */
+/* ===== 板块⑦：每日进化日志（白话版） =====
+   只读两份已有报告：AB_EVOLVE_REPORT.dailyHistory（证据包）+ AB_FREELAB_REPORT.plainLog（自由推演）。
+   云端报告覆盖后再次调用 window.abRenderEvoLog() 即可刷新，不重新推理、不编造。 */
+window.abRenderEvoLog = function () {
+  var E = window.AB_EVOLVE_REPORT || {};
+  var F = window.AB_FREELAB_REPORT || {};
+  var box = function (id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var bjDay = function (s) {
+    if (!s) return '';
+    var m = String(s).match(/(\d{4}-\d{2}-\d{2})/);
+    if (m) return m[1];
+    var t = Date.parse(s);
+    return isFinite(t) ? new Date(t + 8 * 3600000).toISOString().slice(0, 10) : '';
+  };
+  var num = function (v) { return (typeof v === 'number' && isFinite(v)) ? v.toLocaleString() : '—'; };
+  var D = window.AB_EVOLVE_DAILY;   // 云端小文件（约5KB）优先；没有就用内联大报告现算
+  var items = [];
+
+  if (D && D.days && D.days.length) {
+    D.days.forEach(function (day) {
+      (day.items || []).forEach(function (it) {
+        items.push({ date: day.date, system: it.system || '日志', text: it.text || '', tone: it.tone || 'info' });
+      });
+    });
+  } else {
+  // ① 证据包自进化：报告里已有的逐代日志
+  (E.dailyHistory || []).forEach(function (x) {
+    var d = bjDay(x.at);
+    if (!d) return;
+    items.push({ date: d, system: '证据包自进化', tone: x.active > 0 ? 'good' : 'info',
+      text: '跑到第 ' + (x.gen || 0) + ' 代，评估 ' + num(x.evaluated) + ' 条规则，启用 ' + num(x.active)
+        + ' 条；其余留在影子区继续观察，不冒充战果。' });
+  });
+
+  // ② 自由推演：报告里已压好的白话短句
+  var flDays = F.plainLog || [];
+  flDays.forEach(function (day) {
+    (day.items || []).forEach(function (it) {
+      items.push({ date: day.date, system: it.system || '自由推演', text: it.text || '', tone: it.tone || 'info' });
+    });
+  });
+  // 旧报告没有 plainLog 时，至少显示活体池已知状态，不白屏
+  if (!flDays.length && F.livePool) {
+    var lp0 = F.livePool;
+    items.push({ date: bjDay(lp0.at), system: '活体池', tone: 'info',
+      text: '累计 ' + num(lp0.totalSignals) + ' 条信号，' + num(lp0.totalSettled) + ' 条已结算，'
+        + num(lp0.totalPending) + ' 条待结算（旧版报告，逐日日志待更新）。' });
+  }
+  }
+  items.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  var dates = {}, latest = '';
+  items.forEach(function (x) { dates[x.date] = 1; });
+  var allDates = Object.keys(dates).sort().reverse();
+  if (allDates.length) latest = allDates[0];
+  box('en7', allDates.length + ' 天流水');
+
+  // 顶部：两套系统的大白话现状
+  var pop = E.population || {};
+  var dims = F.dimensions || [];
+  var passed = 0, byDim = [];
+  dims.forEach(function (d) {
+    var n = d.passedCount || 0;
+    passed += n;
+    byDim.push(({ month: '月', week: '周', day: '日', intradayT0: '日内' })[d.key] + n);
+  });
+  var lp = F.livePool || {};
+  var modelCount = (F.verified && F.verified.modelCount) || 0;
+  var evoNext = E.llmOneLine || (E.nextSteps && E.nextSteps[0]) || '继续积累样本，没过五关就不启用。';
+  var flNext = F.oneLine || (F.fundflow && F.fundflow.joinRate
+    ? '资金流已接入 ' + (F.fundflow.joinRate * 100).toFixed(1) + '% 样本，继续补覆盖并把强势规律回验成模型。'
+    : '继续补新数据与新特征，叙事假设先工程化再验。');
+  // 云端小日志带摘要时直接用它，避免「流水是新的、卡片还是旧快照」
+  var evaluated = (E.heartbeat && E.heartbeat.evaluated) || pop.total;
+  if (D && D.summary) {
+    var S = D.summary;
+    pop = { generation: S.evidence.generation, active: S.evidence.active, trialTotal: S.evidence.trialTotal };
+    evaluated = S.evidence.evaluated;
+    evoNext = S.evidence.next;
+    passed = S.freelab.passed;
+    byDim = String(S.freelab.byDim || '').split(/\s*\/\s*/).filter(Boolean);
+    lp = { totalPending: S.freelab.pending, totalSettled: S.freelab.settled };
+    modelCount = S.freelab.modelCount;
+    flNext = S.freelab.next;
+  }
+  var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  var age = latest ? Math.round((Date.parse(today + 'T00:00:00+08:00') - Date.parse(latest + 'T00:00:00+08:00')) / 86400000) : null;
+  var stamp = !latest ? '暂无数据' : latest === today ? '今天有更新' : '数据截至 ' + latest + (age > 1 ? '（' + age + ' 天前）' : '');
+  box('elMeta', stamp);
+  box('elToday', '<div style="font-weight:700;margin-bottom:5px">今天不用翻原始日志 — 两套进化一句话</div>'
+    + '<div style="margin-bottom:5px"><b style="color:#7a6313">证据包自进化</b>：第 ' + num(pop.generation) + ' 代，评估 '
+    + num(evaluated) + ' 条规则，启用 <b>' + num(pop.active) + '</b> 条。'
+    + (pop.active > 0 ? '有规则过了五关。' : '没有一条够格，全是影子记录 — 这是诚实结论，不是没跑。') + '</div>'
+    + '<div><b style="color:#00695c">自由推演实验室</b>：大模型提了 '
+    + num(modelCount) + ' 个模型，四维度历史回测跑出 <b>' + passed + '</b> 个（'
+    + esc(byDim.join(' / ')) + '）；活体池 ' + num(lp.totalPending) + ' 条真前瞻信号待结算。</div>'
+    + (D && D.caliber ? '<div style="font-size:11px;color:#5b6472;margin-top:6px">口径：' + esc(D.caliber.label)
+      + '。' + esc(D.caliber.earlyVsChase) + '。</div>' : '')
+    + '<div style="font-size:11px;color:#8b7fa0;margin-top:6px">' + esc(stamp)
+    + '。历史回测不是实盘收益，强势分只是事后验证，都不构成投资建议。</div>');
+
+  box('elCards', '<div class="card" style="margin-bottom:9px">'
+    + '<div style="font-weight:700;color:#7a6313;margin-bottom:4px">① 证据包自进化 · 走到哪了</div>'
+    + '<div style="font-size:12px;line-height:1.85">'
+    + '<b>进化了什么</b>：六派理论当种子，自动变异到第 ' + num(pop.generation) + ' 代，累计试验 ' + num(pop.trialTotal) + ' 次。</div>'
+    + '<div style="font-size:12px;line-height:1.85"><b>改进了什么</b>：'
+    + (pop.active > 0 ? '启用 ' + num(pop.active) + ' 条过五关规则。'
+      : '五关全过才准启用：净收益 &gt; 0、t≥3、Wilson 下界、覆盖率、跑赢持有；本轮 0 条达标，高收益但样本太少/覆盖率太低的候选被挡下。')
+    + (D && D.caliber ? '<div style="font-size:11px;color:#8b7fa0;margin-top:4px">' + esc(D.caliber.note) + '</div>' : '')
+    + '</div><div style="font-size:12px;line-height:1.85"><b>新方向</b>：' + esc(evoNext) + '</div></div>'
+    + '<div class="card">'
+    + '<div style="font-weight:700;color:#00695c;margin-bottom:4px">② 自由推演实验室 · 走到哪了</div>'
+    + '<div style="font-size:12px;line-height:1.85"><b>进化了什么</b>：大模型读市场画像自由提模型，按 '
+    + esc(dims.map(function (d) { return d.name; }).join(' / ') || '四维度') + ' 各自结算，不混用尺子。</div>'
+    + '<div style="font-size:12px;line-height:1.85"><b>改进了什么</b>：历史回测跑出 ' + passed + ' 个过五关模型（'
+    + esc(byDim.join(' / ')) + '）；活体池逐日记录 T 日入场 → T+N 真实收益，已结算 '
+    + num(lp.totalSettled) + ' 条。强势票规律只作线索，与 kNN 前瞻分隔离。</div>'
+    + '<div style="font-size:12px;line-height:1.85"><b>新方向</b>：' + esc(flNext) + '</div></div>');
+
+  // ③ 逐日流水：一天一段，只看最近 21 天
+  var groups = {};
+  items.forEach(function (x) {
+    if (!x.date) return;
+    (groups[x.date] = groups[x.date] || []).push(x);
+  });
+  var showDates = allDates.slice(0, 21);
+  box('elDays', !showDates.length
+    ? '<div class="card" style="color:#8b93a1">暂无可读取的进化日志。请先运行 tools/evolve/report.js 与 tools/evolve/freelab/report.js 生成报告。</div>'
+    : showDates.map(function (d) {
+      var toneColor = function (t) { return t === 'good' ? '#0f7b4f' : t === 'warn' ? '#c62828' : '#5b6472'; };
+      return '<div class="card" style="margin-bottom:9px">'
+        + '<div style="font-weight:700;color:#452a63;margin-bottom:5px">' + esc(d)
+        + ' <span style="font-size:11px;color:#8b93a1;font-weight:400">' + groups[d].length + ' 条记录</span></div>'
+        + groups[d].map(function (it) {
+          return '<div style="font-size:12px;line-height:1.75;margin-bottom:3px">'
+            + '<span style="display:inline-block;min-width:76px;color:' + toneColor(it.tone) + '">[' + esc(it.system) + ']</span>'
+            + esc(it.text) + '</div>';
+        }).join('') + '</div>';
+    }).join(''));
+};
+window.abRenderEvoLog();
+
+/* ===== 板块⑧：埋伏活体池（独立渲染，单独 try/catch，绝不让本板块异常中断其他交互） ===== */
+window.abRenderAmbush = function () {
+  try {
+    var A = window.AB_AMBUSH_POOL;
+    var box = function (id, html) { var e = document.getElementById(id); if (e) e.innerHTML = html; };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+    var fmt = function (v, d) { return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d == null ? 2 : d) : '—'; };
+    var pct = function (v) { return (typeof v === 'number' && isFinite(v)) ? (v * 100).toFixed(1) + '%' : '—'; };
+    var col = function (v) { return (typeof v === 'number' && v > 0) ? '#c62828' : (typeof v === 'number' && v < 0 ? '#0f7b4f' : '#8b93a1'); };
+    if (!A || !A.today) {
+      box('ambSummary', '<span style="color:#a08b00">埋伏活体池数据未加载。请先运行 node tools/evolve/ambush_pool.js 生成，再重建发布。</span>');
+      return;
+    }
+    var st = A.settledStats || {}, all = A.stats || {};
+    var en8 = document.getElementById('en8');
+    if (en8) en8.textContent = A.today.length + ' 只可埋伏';
+    box('ambSummary', '<div style="font-weight:700;color:#00695c;margin-bottom:5px">数据基准 ' + esc(A.T) + ' · 报告 ' + esc(A.at) + '</div>'
+      + '<div>今日可埋伏 <b>' + A.today.length + '</b> 只。全历史已结算 <b>' + (all.settled || 0).toLocaleString() + '</b> 条：'
+      + 'T+20 平均 <b style="color:' + col(st.avgRet20) + '">' + fmt(st.avgRet20, 3) + '%</b>、胜率 ' + pct(st.win20)
+      + '、启动命中率 ' + pct(st.hitRate) + '、事后强势票率 ' + pct(st.eliteRate) + '。</div>'
+      + '<div style="margin-top:5px;color:#b42318"><b>注意</b>：全历史平均被早期好月份拉高，近月（2026-09~12）T+20 连续为负，属策略周期性失效。'
+      + '务必看下方逐月表，别把长期平均当近期收益承诺。</div>');
+
+    var th = '<table class="bartable js-sort" style="font-size:11.5px"><thead><tr>'
+      + '<th>标的</th><th>行业</th><th>共振族</th><th>命中规则</th><th>回测lift</th><th>信号日收盘</th>'
+      + '<th>rsSlope20</th><th>maGap60</th><th>浅回踩</th><th>amtTrend</th></tr></thead><tbody>';
+    (A.today || []).forEach(function (s) {
+      var f = s.f || {};
+      th += '<tr><td><b>' + esc(s.name) + '</b><br><span style="color:#8b93a1">' + esc(s.code) + '</span></td>'
+        + '<td>' + esc(s.ind) + '</td>'
+        + '<td class="num"><b style="color:#c62828">' + (s.familyCount || 0) + '</b>/3</td>'
+        + '<td>' + (s.matchCount || 0) + ' 条</td>'
+        + '<td class="num">' + fmt(s.lift, 2) + '</td>'
+        + '<td class="num">' + fmt(s.sigClose, 3) + '</td>'
+        + '<td class="num">' + fmt(f.rsSlope20, 2) + '</td>'
+        + '<td class="num">' + fmt(f.maGap60, 2) + '</td>'
+        + '<td class="num">' + fmt(f.pullback20, 2) + '</td>'
+        + '<td class="num">' + fmt(f.amtTrend, 2) + '</td></tr>';
+    });
+    box('ambToday', '<div style="overflow-x:auto">' + th + '</tbody></table></div>');
+    var cnt = document.getElementById('ambCount');
+    if (cnt) cnt.textContent = A.today.length + ' 只';
+
+    var mh = '<table class="bartable" style="font-size:11.5px"><thead><tr><th>月份</th><th>信号数</th>'
+      + '<th>T+3 平均</th><th>T+20 平均</th><th>启动命中率</th><th>强势票率</th></tr></thead><tbody>';
+    (A.byMonth || []).forEach(function (m) {
+      mh += '<tr><td>' + esc(m.month) + '</td><td class="num">' + m.n.toLocaleString() + '</td>'
+        + '<td class="num" style="color:' + col(m.avgRet3) + '">' + fmt(m.avgRet3, 3) + '%</td>'
+        + '<td class="num" style="color:' + col(m.avgRet20) + '">' + fmt(m.avgRet20, 3) + '%</td>'
+        + '<td class="num">' + pct(m.hitRate) + '</td><td class="num">' + pct(m.eliteRate) + '</td></tr>';
+    });
+    box('ambMonths', '<div style="overflow-x:auto">' + mh + '</tbody></table></div>');
+
+    var hh = '<table class="bartable" style="font-size:11.5px"><thead><tr><th>信号日</th><th>信号数</th>'
+      + '<th>已结算(T+3)</th><th>T+3 平均</th><th>T+20 平均</th><th>启动命中率</th><th>强势票率</th></tr></thead><tbody>';
+    (A.history || []).forEach(function (h) {
+      hh += '<tr><td>' + esc(h.date) + '</td><td class="num">' + h.signals + '</td>'
+        + '<td class="num">' + h.settled + '</td>'
+        + '<td class="num" style="color:' + col(h.avgRet3) + '">' + fmt(h.avgRet3, 3) + '%</td>'
+        + '<td class="num" style="color:' + col(h.avgRet20) + '">' + fmt(h.avgRet20, 3) + '%</td>'
+        + '<td class="num">' + pct(h.hitRate) + '</td><td class="num">' + pct(h.eliteRate) + '</td></tr>';
+    });
+    box('ambHistory', '<div style="overflow-x:auto">' + hh + '</tbody></table></div>');
+  } catch (e) {
+    console.warn('[埋伏活体池] 渲染失败：' + (e && e.message));
+  }
+};
+window.abRenderAmbush();
+
+/* 暂存内联快照的强势榜：云端 freelab_report.js 若尚未升级（无 strengthBoards），覆盖后回退保留，避免空白 */
+var AB_STRENGTH_FALLBACK = (function () {
+  var d = window.AB_FREELAB_REPORT && window.AB_FREELAB_REPORT.dailySignals;
+  if (!d) return null;
+  return { boards: d.strengthBoards, note: d.strengthNote || '',
+    factors: d.strengthFactors,
+    allSignals: (d.boards || []).map(function (b) { return { horizon: b.horizon, allSignals: b.allSignals }; }) };
+})();
+/* 白话日志同样要有回退：云端旧报告没有 plainLog 时，保留本地快照的逐日短句 */
+var AB_PLAINLOG_FALLBACK = (window.AB_FREELAB_REPORT || {}).plainLog || null;
+renderFreeLab();
+renderDailySignals();
 
 /* 先试云端（带时间戳绕开 CDN 缓存），失败再退本地快照 */
-abLoadAll(AB_CDN, '?t=' + Date.now())
+abWithTimeout(abLoadAll(AB_CDN, '?t=' + Date.now()), 9000)
   .then(abBoot)
   .catch(function (e) {
     console.warn('[超跌页] 云端数据不可用，回退本地快照：' + (e && e.message));
-    abLoadAll('', AB_LOCAL_V).then(abBoot).catch(abBoot);
+    abWithTimeout(abLoadAll('', AB_LOCAL_V), 9000).then(abBoot).catch(abBoot);
   });
+
+/* 活体池报告（板块⑤⑥）单独从 GitHub Pages 拉取：云端每天 16:20 算出并推到 data 分支，
+   加载成功后覆盖 window.AB_FREELAB_REPORT 并重渲染。失败时保留内联快照，不影响其他板块。
+   注：freelab_report.js 约 3MB，单独加载避免拖慢主数据链。 */
+abLoad(AB_CDN + 'freelab_report.js?t=' + Date.now())
+  .then(function () {
+    /* 云端 data 分支曾出现 0 字节 freelab_report.js：script 会「加载成功」但没写全局对象。
+       这里先验内容再覆盖，否则整页数据会被空文件冲掉。 */
+    var R0 = window.AB_FREELAB_REPORT;
+    if (!R0 || !R0.summary || !R0.dailySignals) throw new Error('云端报告为空或缺字段，保留本地快照');
+    // 云端报告若缺强势榜（workflow 未升级），用内联快照补齐，避免强势票榜被冲掉
+    var d = R0.dailySignals;
+    if (AB_PLAINLOG_FALLBACK && !R0.plainLog) R0.plainLog = AB_PLAINLOG_FALLBACK;
+    if (AB_STRENGTH_FALLBACK && d) {
+      if (!d.strengthBoards && AB_STRENGTH_FALLBACK.boards) {
+        d.strengthBoards = AB_STRENGTH_FALLBACK.boards;
+        d.strengthNote = AB_STRENGTH_FALLBACK.note;
+      }
+      if (!d.strengthFactors && AB_STRENGTH_FALLBACK.factors) {
+        d.strengthFactors = AB_STRENGTH_FALLBACK.factors;
+      }
+      // 云端旧报告若无 allSignals（本地已升级、云端 workflow 未重跑），用内联快照补齐「展开全部」
+      if (d.boards && AB_STRENGTH_FALLBACK.allSignals) {
+        AB_STRENGTH_FALLBACK.allSignals.forEach(function (fb) {
+          (d.boards || []).forEach(function (b) {
+            if (b.horizon === fb.horizon && (!b.allSignals || !b.allSignals.length) && fb.allSignals) {
+              b.allSignals = fb.allSignals;
+            }
+          });
+        });
+      }
+    }
+    renderFreeLab(); renderDailySignals();
+    if (window.abRenderEvoLog) window.abRenderEvoLog();
+    console.log('[超跌页] 活体池报告已从云端刷新');
+  })
+  .catch(function (e) { console.warn('[超跌页] 活体池报告云端拉取失败，用内联快照：' + (e && e.message)); });
+
+/* 板块⑦专属：GitHub data 分支上的白话日志只有 ~5KB，走 jsDelivr 每天拿最新。
+   GitHub Pages 这个仓库没启用，不能用 AB_CDN；失败就保留发布时的内联快照。 */
+abLoad('https://cdn.jsdelivr.net/gh/yinzhonghe/san-tai-databuild@data/evolve_daily_log.js?t=' + Date.now())
+  .then(function () {
+    var L = window.AB_EVOLVE_DAILY;
+    if (!L || !L.days || !L.summary) throw new Error('云端白话日志缺字段');
+    if (window.abRenderEvoLog) window.abRenderEvoLog();
+    console.log('[超跌页] 每日进化日志已从云端刷新');
+  })
+  .catch(function (e) { console.warn('[超跌页] 白话日志云端拉取失败，用内联快照：' + (e && e.message)); });
+
+/* 板块⑧埋伏活体池：同样走 jsDelivr data 分支每日刷新，失败保留发布时内联快照 */
+abLoad('https://cdn.jsdelivr.net/gh/yinzhonghe/san-tai-databuild@data/ambush_pool.js?t=' + Date.now())
+  .then(function () {
+    var A = window.AB_AMBUSH_POOL;
+    if (!A || !A.today || !A.stats) throw new Error('云端埋伏池缺字段');
+    if (window.abRenderAmbush) window.abRenderAmbush();
+    console.log('[超跌页] 埋伏活体池已从云端刷新');
+  })
+  .catch(function (e) { console.warn('[超跌页] 埋伏池云端拉取失败，用内联快照：' + (e && e.message)); });
 </script>
 </body>
 </html>
