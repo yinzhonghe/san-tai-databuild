@@ -33,6 +33,7 @@ var LI = ARGS.indexOf('--lookback');
 var LOOKBACK = LI >= 0 ? (parseInt(ARGS[LI + 1], 10) || 400) : 400;  // 默认全历史（与回测口径一致）；账本只留近60日明细
 var AI = ARGS.indexOf('--asof');
 var ASOF_OVERRIDE = AI >= 0 ? ARGS[AI + 1] : null;
+var RESET = ARGS.indexOf('--reset-ledger') >= 0;  // v3.3 改口径：旧账本备份后按新门槛重扫
 
 function num(v) { return typeof v === 'number' && isFinite(v); }
 function med(a) { if (!a.length) return null; a.sort(function (x, y) { return x - y; }); return a[Math.floor(a.length / 2)]; }
@@ -138,9 +139,20 @@ function run() {
   console.log('[ambush] 最新交易日 T=' + T + ' · 标的 ' + codes.length);
 
   var pop = JSON.parse(fs.readFileSync(path.join(ROOT, 'learn/evolve/population.json'), 'utf8'));
-  var rules = pop.rules.filter(function (r) { return r.status === 'active'; });
-  if (!rules.length) throw new Error('无 active 规则（宪法 v3 过六关规则）');
-  console.log('[ambush] active 规则 ' + rules.length);
+  var cons = JSON.parse(fs.readFileSync(path.join(ROOT, 'learn/evolve/constitution.json'), 'utf8'));
+  var cap = ((cons.target || {}).hardGate || {}).maxCoveragePct;
+  var pf = (cons.target || {}).portfolio || {};
+  var minClusters = pf.enabled ? (pf.minDistinctClusters || 3) : 1;
+  /* v3.3：只扫覆盖≤上限的低覆盖 active 规则；语义簇=when 的(f,op)签名，同草图不同阈值算同簇。 */
+  var rules = pop.rules.filter(function (r) {
+    if (r.status !== 'active') return false;
+    var cov = (r.lastMetrics || {}).coverage;
+    return cap == null || (num(cov) && cov <= cap);
+  });
+  if (!rules.length) throw new Error('无低覆盖 active 规则（宪法 v3.3 过六关且 coverage≤' + cap + '%）');
+  function clusterOf(r) { return (r.when || []).map(function (c) { return (c.f || '') + ':' + (c.op || ''); }).sort().join('|'); }
+  var clusters = rules.map(clusterOf);
+  console.log('[ambush] v3.3 低覆盖 active ' + rules.length + ' 条（上限' + cap + '%）· 共振≥' + minClusters + '簇');
 
   // 收集最近 LOOKBACK+1 个交易日（含 T）
   var allDates = {};
@@ -173,9 +185,13 @@ function run() {
         industryRet20: (rs && num(rs.r20)) ? rs.r20 : null };
       var f = FEAT.compute(b, ctx, i);
       var row = { code: c, f: f };
-      var matched = [];
-      rules.forEach(function (r) { if (RULES.evalRule(r, row) === 'match') matched.push(r); });
+      var matched = [], cs = {};
+      rules.forEach(function (r, ri) {
+        if (RULES.evalRule(r, row) === 'match') { matched.push(r); cs[clusters[ri]] = 1; }
+      });
       if (!matched.length) return;
+      var clusterCount = Object.keys(cs).length;
+      if (clusterCount < minClusters) return;  // 近亲变体数量共振不算，必须语义结构不同
       var best = matched.slice().sort(function (a, b2) { return (b2.lastMetrics.eliteLift || 0) - (a.lastMetrics.eliteLift || 0); })[0];
       var fam = {};
       matched.forEach(function (r) { var key = (r.id.match(/^(v3sk_[a-z0-9]+)/) || [null, r.id])[1]; fam[key] = 1; });
@@ -185,7 +201,7 @@ function run() {
         rule: best.id, ruleDesc: (best.desc || '').slice(0, 90),
         lift: best.lastMetrics.eliteLift || null,
         backtestNet: best.lastMetrics.netRet3 || null,
-        matchCount: matched.length, familyCount: Object.keys(fam).length,
+        matchCount: matched.length, familyCount: Object.keys(fam).length, clusterCount: clusterCount,
         allRules: matched.map(function (r) { return r.id; }),
         sigClose: +b[i].c.toFixed(4),
         f: { rsSlope20: num(f.rsSlope20) ? +f.rsSlope20.toFixed(3) : null,
@@ -200,13 +216,13 @@ function run() {
       if (S === T) todaySigs.push(sig);
     });
   });
-  console.log('[ambush] 回扫信号 ' + allSigs.length + ' 条 · 今日(T=' + T + ')可埋伏 ' + todaySigs.length + ' 只');
+  console.log('[ambush] 共振后回扫 ' + allSigs.length + ' 条 · 今日(T=' + T + ')可埋伏 ' + todaySigs.length + ' 只');
 
   // 载入账本，合并（同 sigId 保留最早的原始记录）
   var ledger = { version: '1.0', createdAt: bjToday(), updatedAt: bjToday(),
-    source: '宪法v3.0.0·9条过六关规则', costPct: COST, lookback: LOOKBACK, signals: [] };
+    source: '宪法v3.3.0·低覆盖' + cap + '%·≥' + minClusters + '语义簇共振', costPct: COST, lookback: LOOKBACK, signals: [] };
   var known = {};
-  if (fs.existsSync(LEDGER)) {
+  if (fs.existsSync(LEDGER) && !RESET) {
     fs.readFileSync(LEDGER, 'utf8').split('\n').forEach(function (line) {
       if (!line.trim()) return;
       try { var o = JSON.parse(line); known[o.sigId] = o; } catch (e) { /* 跳过损坏行 */ }
@@ -248,20 +264,20 @@ function run() {
     var lab = PANEL.labelOf(b, si, 9.8);
     s.hit = lab ? !!lab.hit : null;
     s.hitDate = lab && lab.hit && lab.day ? b[si + lab.day].d : null;
-    /* v3.1.0 强势票事后验证：与宪法 eliteV4 的「连续上涨+回撤控制」核心一致。
-       从信号日 T 起 10 日内：上涨≥4天 且 单日最大跌幅≤3%（用户观察：强势票每天跌最多3个点）。
-       rank(涨幅全市场前2%)在实盘池无法逐日全市场分位，此处不做，故称「近似v4」，页面标注。
+    /* v3.2.0 强势票事后验证（近似）：宪法 y.eliteV5 = 真新发→新发健康继续连涨3~10天
+       + 单日跌幅≤3% + 涨幅靠前。活体池没有 stateDays/全市场逐日分位，
+       这里只做可复现的近似：信号日起10日内最长连续上涨≥3天且单日跌幅≤3%，页面明确标注「近似」。
        这只做事后验证、绝不进规则。 */
     if (si + 10 < b.length) {
-      var upDays = 0, maxDn = 0;
+      var streak = 0, best = 0, maxDn = 0;
       for (var j = si + 1; j <= si + 10; j++) {
         if (!num(b[j].c) || !num(b[j - 1].c) || b[j - 1].c <= 0) break;
         var ch = (b[j].c / b[j - 1].c - 1) * 100;
         maxDn = Math.min(maxDn, ch);
-        if (ch > 0) upDays++;
-        if (ch < -3) break;
+        if (ch > 0) { streak++; if (streak > best) best = streak; }
+        else streak = 0;
       }
-      s.eliteAfter = (upDays >= 4 && maxDn >= -3);
+      s.eliteAfter = (best >= 3 && maxDn >= -3);
     } else s.eliteAfter = null;
     if (s.eliteAfter === true) eliteSeen++;
     /* T+3 与 T+20 分开结算：回扫窗口内 T+20 多数还没走满，
@@ -304,9 +320,11 @@ function run() {
   var settledArr = ledger.signals.filter(function (s) { return s.status === 'settled'; });
   function avg(a) { return a.length ? +(a.reduce(function (s, x) { return s + x; }, 0) / a.length).toFixed(3) : null; }
   var report = {
-    at: bjToday(), T: T, version: 'v3.0.0·埋伏活体池', lookback: LOOKBACK,
-    disclaimer: '真前瞻活体池(v3.1)：信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。强势票事后验证=连涨≥4天且单日跌幅≤3%（近似v4口径，未含涨幅全市场分位），不进规则、不构成投资建议。',
-    entryRule: '信号日 S 收盘扫描 → S 日收盘价埋伏买入（与宪法 v3 回测同口径，非 T+1 追高）→ 持 3/20 交易日收盘卖，扣往返 ' + COST + '%',
+    at: bjToday(), T: T, version: 'v3.3.0·低覆盖共振埋伏池', lookback: LOOKBACK,
+    disclaimer: '真前瞻活体池(v3.3)：单条规则覆盖≤' + cap + '%且标的要求≥' + minClusters + '个不同语义簇共振（同草图不同阈值算同簇），信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。强势票事后验证≈10日内连续上涨≥3天且单日跌幅≤3%（近似v5跨阶段口径），不进规则、不构成投资建议。',
+    entryRule: '信号日 S 收盘扫描 → 只保留≥' + minClusters + '簇共振 → S 日收盘价埋伏买入（与宪法 v3 回测同口径，非 T+1 追高）→ 持 3/20 交易日收盘卖，扣往返 ' + COST + '%',
+    resonance: { minClusters: minClusters, maxCoveragePct: cap, eligibleRules: rules.length,
+      clusterDef: 'when 条件的(特征名,运算符)集合签名，忽略阈值；同草图不同阈值算同簇' },
     costPct: COST, stats: ledger.stats,
     settledStats: {
       n: settledArr.length,
@@ -355,7 +373,7 @@ function run() {
     console.log('[ambush] 已写 ' + path.basename(LEDGER) + ' + ' + path.basename(OUT));
   } else {
     console.log('[ambush] DRY 今日TOP8：' + rankedToday.slice(0, 8).map(function (s) {
-      return s.name + '(' + s.familyCount + '族/lift' + (s.lift || 0).toFixed(2) + ')';
+      return s.name + '(' + s.clusterCount + '簇/lift' + (s.lift || 0).toFixed(2) + ')';
     }).join('、'));
   }
 }
