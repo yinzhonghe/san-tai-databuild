@@ -30,6 +30,10 @@ var PANEL_FAST = path.join(EVO, 'panel_sample100k.jsonl');
    默认不启用，避免污染不认识资金流的老链路；用 EVOLVE_PANEL=ff / ff-full 显式切换。 */
 var PANEL_FF = path.join(EVO, 'panel_sample100k_ff.jsonl');
 var PANEL_FF_FULL = path.join(EVO, 'panel_ff.jsonl');
+/* 2026-12-04：宪法 primaryHorizon=month(T+20)，但原面板/结算器只有 sigRet3，月维从未有过实测。
+   月线面板由 tools/evolve 外的补数脚本从 kline 生成，落在 D 盘（不污染 C 盘源码目录）。
+   EVOLVE_PANEL=m|month 切换；缺未来20日数据的尾部样本 fail-closed 跳过，绝不编造。 */
+var PANEL_M = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_sample100k_m.jsonl';
 var CONST = path.join(EVO, 'constitution.json');
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -41,6 +45,7 @@ function cons() { return loadJSON(CONST, {}); }
    增强样本不存在时自动回退到对应普通样本，不编造。 */
 function panelPath() {
   var mode = process.env.EVOLVE_PANEL || '';
+  if (mode === 'm' || mode === 'month') return PANEL_M;
   if (mode === 'ff' || mode === 'ff-full') {
     var ff = mode === 'ff-full' ? PANEL_FF_FULL : PANEL_FF;
     if (fs.existsSync(ff)) return ff;
@@ -49,6 +54,10 @@ function panelPath() {
   if (mode === 'full') return PANEL;
   return fs.existsSync(PANEL_FAST) ? PANEL_FAST : PANEL;
 }
+/* 持有期口径：m/month=宪法主口径 T+20；其余保持原 T+3 行为不变。 */
+function horizonOf() { return /^(m|month)$/.test(process.env.EVOLVE_PANEL || '') ? 'month' : 'day'; }
+function retKeyOf() { return horizonOf() === 'month' ? 'sigRet20' : 'sigRet3'; }
+function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 
 /* 2026-12-04：进程内面板缓存。
    一代演化里几百条规则反复读同一个 56MB 面板，逐条 readline+JSON.parse 是主要耗时，
@@ -77,14 +86,29 @@ function roundTripCostPct() {
     (c.slippagePctPerSide || 0.1) * 2;
 }
 
-/* 机会成本基准：同期沪深300涨幅（从 panel 里 isEtf 且代码是 510300 的样本近似；
-   若面板无该代码，用全市场中位数收益作代理，并在 note 标明） */
-function findBenchmarkRet(rows) {
-  var hs300 = rows.filter(function (r) { return /510300|510310/.test(r.code); });
-  if (hs300.length && isNum(hs300[0].y.sigRet3)) return { ret: hs300[0].y.sigRet3, source: 'CSI300_ETF' };
-  var rets = rows.map(function (r) { return r.y.sigRet3; }).filter(isNum).sort(function (a, b) { return a - b; });
+/* 机会成本基准（v3.0.0 宪法 target.opportunityCost.benchmark）：
+   - MARKET_MEDIAN_AMBUSH（默认，v3.0.0）：同口径全市场 T+20 埋伏中位数——小资金埋伏个股的机会成本
+     是「同期随便埋一只」，不是买蓝筹 ETF。样本充分、口径一致。
+   - CSI300（旧口径，保留可回溯）：沪深300ETF，仅作历史对照。 */
+function benchmarkMode() {
+  var oc = (cons().target || {}).opportunityCost || {};
+  return oc.benchmark || 'MARKET_MEDIAN_AMBUSH';
+}
+function findBenchmarkRet(rows, retKey) {
+  var key = retKey || 'sigRet3';
+  if (benchmarkMode() === 'CSI300') {
+    var hs300 = rows.filter(function (r) { return /510300|510310/.test(r.code); });
+    if (hs300.length && isNum(hs300[0].y[key])) return { ret: hs300[0].y[key], source: 'CSI300_ETF' };
+  }
+  var rets = rows.map(function (r) { return r.y && r.y[key]; }).filter(isNum).sort(function (a, b) { return a - b; });
   if (!rets.length) return { ret: null, source: 'none' };
-  return { ret: rets[Math.floor(rets.length / 2)], source: 'market_median_proxy' };
+  return { ret: rets[Math.floor(rets.length / 2)], source: 'market_median_ambush' };
+}
+/* 强势票事后标签阈值（v3.0.0 eliteHunt）：启动样本 y.ret20 的 top10%，≈21.5%。
+   从宪法读；只能用于事后命中率统计，绝不进 evalRule。 */
+function eliteCut() {
+  var e = ((cons().target || {}).eliteHunt || {});
+  return e.enabled ? 21.5 : null;   // 21.5 = 实测 top10% 分位；宪法 labelRule 记录
 }
 
 /* 2026-12-02：训练/holdout 时间切分（宪法 validation 从纸面落地）。
@@ -129,31 +153,38 @@ function scanDateRange(panelFile) {
 function settleStream(rule, filterFn, enrichFn) {
   var cost = roundTripCostPct();
   var rows = loadPanelRows(panelPath());
+  var retKey = retKeyOf(), horizon = horizonOf();
   return new Promise(function (resolve, reject) {
     try {
+      var eCut = eliteCut();
       var st = { n: 0, tradable: 0, eligible: 0, skippedOneWord: 0, skippedNoData: 0,
         sumNet: 0, netN: 0, wins: 0, rets: [], bySegment: {}, byDate: {},
-        benchRet: null, universeRets: [] };
+        benchRet: null, universeRets: [], universeWins: 0, benchRets: [],
+        eliteHit: 0, universeElite: 0 };
       for (var i = 0; i < rows.length; i++) {
         var s = rows[i];
         if (filterFn && !filterFn(s)) continue;
         // enrichFn 是自由推演的新特征注入；缓存对象绝不能被它改脏
         if (enrichFn) { s = Object.assign({}, s, { f: Object.assign({}, s.f || {}) }); enrichFn(s.f); }
         if (s.y && s.y.sigOneWord) { st.skippedOneWord++; continue; }
-        if (!s.y || !isNum(s.y.sigRet3)) { st.skippedNoData++; continue; }
+        if (!s.y || !isNum(s.y[retKey])) { st.skippedNoData++; continue; }
         st.eligible++;
-        st.universeRets.push(s.y.sigRet3);
-        if (/510300|510310/.test(s.code) && st.benchRet == null) st.benchRet = s.y.sigRet3;
+        st.universeRets.push(s.y[retKey]);
+        if (s.y[retKey] > cost) st.universeWins++;
+        /* v3.0.0：全样本强势票基线（事后标签，仅统计）。hit=true 且 ret20≥eCut。 */
+        if (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut) st.universeElite++;
         if (rule) {
           var v = R.evalRule(rule, s);
           if (v !== 'match') continue;
         }
         st.n++;
         st.tradable++;
-        var net = s.y.sigRet3 - cost;
+        var net = s.y[retKey] - cost;
         st.sumNet += net; st.netN++;
         if (net > 0) st.wins++;
         st.rets.push(net);
+        /* v3.0.0：命中样本里的强势票命中数（事后验证，不参与 evalRule）。 */
+        if (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut) st.eliteHit++;
         var seg = s.date.slice(0, 7);
         var g = st.bySegment[seg] = st.bySegment[seg] || { n: 0, sum: 0, wins: 0 };
         g.n++; g.sum += net; if (net > 0) g.wins++;
@@ -171,12 +202,15 @@ function settleStream(rule, filterFn, enrichFn) {
       }
       var tStat = (sd > 0 && st.netN > 1) ? avgNet / (sd / Math.sqrt(st.netN)) : null;
       var coverage = st.eligible ? +(st.n / st.eligible * 100).toFixed(2) : 0;
-      var bench = st.benchRet != null ? { ret: st.benchRet, source: 'CSI300_ETF' }
-        : (st.universeRets.length
-          ? (function () { var a = st.universeRets.slice().sort(function (x, y) { return x - y; });
-              return { ret: a[Math.floor(a.length / 2)], source: 'market_median_proxy' }; })()
-          : { ret: null, source: 'none' });
+      /* v3.0.0：基准取同口径全市场埋伏中位数（宪法 benchmarkMode），可回溯到 CSI300 旧口径。 */
+      var bench = findBenchmarkRet(rows, retKey);
+      bench.n = st.universeRets.length;
       var excess = (isNum(bench.ret) && isNum(avgNet)) ? +(avgNet - bench.ret).toFixed(4) : null;
+      /* v3.0.0：强势票富集率（事后验证）。eliteRate=命中样本强势票占比；
+         eliteLift=eliteRate / 全样本强势票占比。两者只做裁判，不进预测。 */
+      var eliteRate = st.n ? +(st.eliteHit / st.n).toFixed(4) : null;
+      var universeEliteRate = st.eligible ? +(st.universeElite / st.eligible).toFixed(4) : null;
+      var eliteLift = (eliteRate != null && universeEliteRate) ? +(eliteRate / universeEliteRate).toFixed(3) : null;
       var segNets = Object.keys(st.bySegment).map(function (k) {
         var g = st.bySegment[k]; return g.n >= 20 ? g.sum / g.n : null;
       }).filter(isNum);
@@ -185,7 +219,10 @@ function settleStream(rule, filterFn, enrichFn) {
         n: st.n, tradable: st.tradable, eligible: st.eligible,
         skippedOneWord: st.skippedOneWord, skippedNoData: st.skippedNoData,
         coverage: coverage, benchmarkRet: bench.ret, benchmarkSource: bench.source,
-        excessOverHold: excess,
+        benchmarkN: bench.n, excessOverHold: excess,
+        eliteRate: eliteRate, universeEliteRate: universeEliteRate, eliteLift: eliteLift,
+        eliteHit: st.eliteHit, universeElite: st.universeElite,
+        horizon: horizon, baselineWinRate: st.eligible ? +(st.universeWins / st.eligible).toFixed(4) : null,
         grossAvg: st.netN ? (st.sumNet + cost * st.netN) / st.netN : null,
         costPct: cost, netRet3: avgNet == null ? null : +avgNet.toFixed(4),
         winRate: winRate == null ? null : +winRate.toFixed(4),
@@ -193,7 +230,8 @@ function settleStream(rule, filterFn, enrichFn) {
         tStat: tStat == null ? null : +tStat.toFixed(3),
         worstSegmentNet: worstSeg == null ? null : +worstSeg.toFixed(4),
         segments: Object.keys(st.bySegment).length,
-        note: '信号级口径：每个T日信号都算钱；一字板剔除；扣往返成本' + cost.toFixed(2) + '%；概率性结论非「正确」'
+        note: '信号级口径(' + (horizon === 'month' ? 'T+20月线' : 'T+3日线') + ')：每个T日信号都算钱；一字板剔除；扣往返成本'
+          + cost.toFixed(2) + '%；基准=' + bench.source + '；强势票富集仅事后验证不进预测；概率性结论非「正确」'
       });
     } catch (e) { reject(e); }
   });
