@@ -129,17 +129,33 @@ def build_facts(pop, cons, hb, gaps, hunter):
             'id': r.get('id'), 'desc': r.get('desc'), 'status': r.get('status'),
             'when': r.get('when'), 'expect': r.get('expect'),
             'netRet3': m.get('netRet3'), 'winRate': m.get('winRate'),
+            'eliteLift': m.get('eliteLift'), 'eliteRate': m.get('eliteRate'),
+            'benchmarkSource': m.get('benchmarkSource'),
             'tStat': m.get('tStat'), 'worstSegment': m.get('worstSegmentNet'),
             'hardGate': r.get('hardGate'), 'softJudge': r.get('softJudge'),
             'elo': r.get('elo'), 'lineage': r.get('lineage')
         })
     # 只给模型看真实统计（netRet3 为负说明亏钱），不喂未验证数字
     base = (cons.get('baseline') or {})
+    # 2026-12-04：月线(T+20)标签已补齐，此前账本里「month 零条实测」是基础设施缺口，不是方向错。
+    # 把实测月线基线喂给模型，避免它继续在提示词里反复宣称 month 无数据。
+    month_base = None
+    _mb_path = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/month_baseline.json'
+    if os.path.exists(_mb_path):
+        try:
+            with open(_mb_path, encoding='utf-8') as _f:
+                month_base = json.load(_f)
+        except Exception:
+            month_base = None
+    target = cons.get('target') or {}
     return {
         'constitution': {
-            'goal': cons.get('goal'), 'hardGate': (cons.get('target') or {}).get('hardGate'),
+            'goal': cons.get('goal'), 'hardGate': target.get('hardGate'),
+            'horizonGates': target.get('horizonGates'), 'eliteTrack': target.get('eliteTrack'),
+            'eliteHunt': target.get('eliteHunt'), 'opportunityCost': target.get('opportunityCost'),
             'costPct': (cons.get('costModel') or {}).get('totalRoundTripPct'),
             'baseline': {k: base.get(k) for k in ('signalRet3', 'winRate', 'n', 'note')},
+            'monthMeasured': month_base,
             'minTStat': (cons.get('multipleTesting') or {}).get('minTStat')
         },
         'population': {
@@ -167,9 +183,34 @@ def system_prompt():
     return (
         '你是 A 股短线量化研究助理，为种群演化自进化系统产出【候选策略草图】。\n'
         '硬约束：\n'
-        '- 2026-12-02 口径调整：主攻按月(T+20,month)——该维度基线净收益实为正；T+3(day)降为次级观察。'
-        '草图请优先声明 horizon=month 的持有逻辑（靠 when 条件表达中期结构，不写死持有期）；'
-        '目标是跑赢对应维度真实基准（超额>0），不是把负基线转正。\n'
+        '- 【v3.0.0 已封印宪法，2026-12-05 改口径】目标=提前埋伏「启动新发里的最强势票」。'
+        '主攻口径按月(T+20,month)：T日收盘买入持20天，用 sigRet20 结算（钱在启动前，不在追板）。'
+        '基准已改为同口径全市场 T+20 埋伏中位数(-0.30%,97340条)，不再是沪深300蓝筹(+1.739%,仅17条不可靠)；'
+        '超额>0 指跑赢这个埋伏中位数。T+3(day)降为次级观察。\n'
+        '- 【新增第六关·强势票富集】规则必须真的提前富集强势票，不能靠捡便宜普通股把净收益做正。'
+        '强势票事后定义=启动样本(y.hit=true)中 ret20 排 top10%(≥21.5%)；'
+        'eliteLift=命中样本强势票占比/全样本强势票占比(基线0.47%)，须≥1.3 且命中率≥0.6%。'
+        '六关全过：净>0、t≥3、Wilson≥基线+2pp、覆盖≥0.5%、超额>0、eliteLift≥1.3。'
+        '实测既有规则有6条达标(eliteLift 1.35~1.44)，可行但必须真找强势票共性。\n'
+        '- 【铁律·未来函数】强势标签(hit/sigRet20/elite/entry/未来收益)只允许做事后验证，'
+        '绝对禁止写进 when/unless 条件——硬验证层会直接 FATAL 拒绝。when 只能用 f 里 T 日当时可观测的特征'
+        '(如 ret5/ret20/ret60/maGap20/maGap60/amtTrend/volSqueeze60/rsSlope20 等历史价量)。'
+        '注意 f.ret20 是合法的「过去20日涨幅」特征，禁止的是 y 里的「未来收益」。\n'
+        '- 裁判按已封印宪法 v3.0.0 执行：Wilson 门槛=基线胜率+2pp（不是绝对0.5），覆盖率门槛0.5%，'
+        '另设极低频特批轨（唯一不过覆盖率但 t≥8/净≥1%/Wilson≥基线+3pp/超额≥0.5pp 可放行，但仍须过 elite 关）。'
+        '定向改进按这些真实门槛写理由。\n'
+        '- 【v3.0.0 核心实测·强势票提前埋伏】启动新发样本4748条，事后最强10%(ret20≥21.5%,474条)：'
+        '若【提前】在 T 日埋伏持20天，平均 +59.6%、扣成本胜率100%、t=48.9；普通启动票埋伏仅 +4.0%；'
+        '而【启动日追进去】持有20天 -1.59%、胜率36.7%。钱全在「提前量+选中强势票」，追板必亏。'
+        '草图必须是 T 日当时可观测、能提前区分「谁会成为强势启动票」的中期强势/位置形态；'
+        '禁止把「已经涨停/已放量启动/强势追高」写进 when，那既违规又实测亏钱。\n'
+        '- 【强势票 T 日共性实测·AUC，0.5=抛硬币】在启动样本内区分「最强10% vs 普通」：'
+        'maGap60 0.583、ret60 0.578、maGap20 0.572、ret20 0.571、rsSlope20 0.567、amtTrend 0.564、'
+        'volSqueeze60 0.556；breakout20 0.543、closePos 偏弱。强势票的共性是【启动前已处中期强势+均线多头排列+温和放量】'
+        '(maGap60 均值14.5 vs 普通7.0、ret60 均值29.1 vs 15.9、amtTrend 15.3 vs 11.1)。'
+        '优先围绕「maGap60/ret60 中期强势 + amtTrend 温和放量 + volSqueeze60 波动收敛」组合提草图，'
+        '目标是把命中样本里强势票占比从0.47%提到≥0.61%(lift≥1.3)。低AUC形态别重复试。'
+        'AUC 只是选题依据不是收益承诺，草图仍须自给阈值占位符经真实验证。\n'
         '- 定向改进：事实包 recentRules 里给了上轮每条草图的 netRet3/winRate/tStat/hardGate/softJudge。'
         '必须针对失败原因改进而非重复同类假设：卡覆盖率→放宽条件换高频特征；卡Wilson→收紧条件提胜率稳定性；'
         '卡t值→增大样本降噪；卡净收益→换month正基线维度。每条草图在 basis 里写明改进了上轮哪条。\n'
