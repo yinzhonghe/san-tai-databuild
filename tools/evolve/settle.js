@@ -34,6 +34,9 @@ var PANEL_FF_FULL = path.join(EVO, 'panel_ff.jsonl');
    月线面板由 tools/evolve 外的补数脚本从 kline 生成，落在 D 盘（不污染 C 盘源码目录）。
    EVOLVE_PANEL=m|month 切换；缺未来20日数据的尾部样本 fail-closed 跳过，绝不编造。 */
 var PANEL_M = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_sample100k_m.jsonl';
+/* 2026-12-05 v3.1.0：v4 面板带真强势标签 y.eliteV4（真新发+涨幅前2%+连涨≥4天+回撤≤3%）。
+   m 模式优先用它；缺则回退旧月线面板（ Elite 统计会退化为旧 ret20 top10 口径，但不会崩）。 */
+var PANEL_V4 = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_v4.jsonl';
 var CONST = path.join(EVO, 'constitution.json');
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -45,7 +48,7 @@ function cons() { return loadJSON(CONST, {}); }
    增强样本不存在时自动回退到对应普通样本，不编造。 */
 function panelPath() {
   var mode = process.env.EVOLVE_PANEL || '';
-  if (mode === 'm' || mode === 'month') return PANEL_M;
+  if (mode === 'm' || mode === 'month') return fs.existsSync(PANEL_V4) ? PANEL_V4 : PANEL_M;
   if (mode === 'ff' || mode === 'ff-full') {
     var ff = mode === 'ff-full' ? PANEL_FF_FULL : PANEL_FF;
     if (fs.existsSync(ff)) return ff;
@@ -104,12 +107,14 @@ function findBenchmarkRet(rows, retKey) {
   if (!rets.length) return { ret: null, source: 'none' };
   return { ret: rets[Math.floor(rets.length / 2)], source: 'market_median_ambush' };
 }
-/* 强势票事后标签阈值（v3.0.0 eliteHunt）：启动样本 y.ret20 的 top10%，≈21.5%。
-   从宪法读；只能用于事后命中率统计，绝不进 evalRule。 */
+/* 强势票事后标签（v3.1.0 eliteHunt）：由 panel.js labelV4 预计算的 y.eliteV4 布尔字段
+   （真新发+涨幅前2%+连涨≥4天+回撤≤3%），只读不写，绝不进 evalRule。
+   v4 面板缺失 eliteV4 字段时返回 null → fail-closed 不统计，绝不把旧 ret20 口径冒充新强势。 */
 function eliteCut() {
   var e = ((cons().target || {}).eliteHunt || {});
-  return e.enabled ? 21.5 : null;   // 21.5 = 实测 top10% 分位；宪法 labelRule 记录
+  return e.enabled ? 'v4' : null;   // 'v4' = 用 y.eliteV4 布尔标签
 }
+function isElite(s) { return !!(s && s.y && s.y.eliteV4 === true); }
 
 /* 2026-12-02：训练/holdout 时间切分（宪法 validation 从纸面落地）。
    口径：按 panel 样本日期，取最后 holdoutDays 个自然日为 holdout，之前为 train。
@@ -172,7 +177,7 @@ function settleStream(rule, filterFn, enrichFn) {
         st.universeRets.push(s.y[retKey]);
         if (s.y[retKey] > cost) st.universeWins++;
         /* v3.0.0：全样本强势票基线（事后标签，仅统计）。hit=true 且 ret20≥eCut。 */
-        if (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut) st.universeElite++;
+        if (eCut === 'v4' ? isElite(s) : (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut)) st.universeElite++;
         if (rule) {
           var v = R.evalRule(rule, s);
           if (v !== 'match') continue;
@@ -184,7 +189,7 @@ function settleStream(rule, filterFn, enrichFn) {
         if (net > 0) st.wins++;
         st.rets.push(net);
         /* v3.0.0：命中样本里的强势票命中数（事后验证，不参与 evalRule）。 */
-        if (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut) st.eliteHit++;
+        if (eCut === 'v4' ? isElite(s) : (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut)) st.eliteHit++;
         var seg = s.date.slice(0, 7);
         var g = st.bySegment[seg] = st.bySegment[seg] || { n: 0, sum: 0, wins: 0 };
         g.n++; g.sum += net; if (net > 0) g.wins++;
