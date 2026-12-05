@@ -37,10 +37,24 @@ var PANEL_M = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_sample100k_m
 /* 2026-12-05 v3.1.0：v4 面板带真强势标签 y.eliteV4（真新发+涨幅前2%+连涨≥4天+回撤≤3%）。
    m 模式优先用它；缺则回退旧月线面板（ Elite 统计会退化为旧 ret20 top10 口径，但不会崩）。 */
 var PANEL_V4 = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_v4.jsonl';
+/* 2026-12-05 v3.2.0：v5 面板把强势标签改成跨阶段口径——真新发→新发健康(d3~8)继续连涨3~10天，
+   每天跌幅≤3% 且上涨段至少2天全市场涨幅前2%（严格版每天前2%另存 eliteV5s 仅供参考）。 */
+var PANEL_V5 = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_v5.jsonl';
 var CONST = path.join(EVO, 'constitution.json');
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
-function cons() { return loadJSON(CONST, {}); }
+/* 2026-12-05 性能修复：旧版 cons() 每次都读宪法文件，而 isElite() 在样本循环里
+   每条样本都调它——3500规则×10万样本=3.5亿次磁盘读取，一代跑不完。
+   这里按 mtime 缓存宪法；循环内也不再调用 eliteCut()。 */
+var _consCache = null, _consMtimeMs = -1;
+function cons() {
+  var st = null;
+  try { st = fs.statSync(CONST); } catch (e) { /* 缺文件返回空对象 */ }
+  if (_consCache && st && st.mtimeMs === _consMtimeMs) return _consCache;
+  _consCache = loadJSON(CONST, {});
+  _consMtimeMs = st ? st.mtimeMs : -1;
+  return _consCache;
+}
 /* 多轨：
    - 默认 fast = 10万采样（秒级）；
    - EVOLVE_PANEL=full 全样本（精确）；
@@ -48,7 +62,10 @@ function cons() { return loadJSON(CONST, {}); }
    增强样本不存在时自动回退到对应普通样本，不编造。 */
 function panelPath() {
   var mode = process.env.EVOLVE_PANEL || '';
-  if (mode === 'm' || mode === 'month') return fs.existsSync(PANEL_V4) ? PANEL_V4 : PANEL_M;
+  if (mode === 'm' || mode === 'month') {
+    if (fs.existsSync(PANEL_V5)) return PANEL_V5;
+    return fs.existsSync(PANEL_V4) ? PANEL_V4 : PANEL_M;
+  }
   if (mode === 'ff' || mode === 'ff-full') {
     var ff = mode === 'ff-full' ? PANEL_FF_FULL : PANEL_FF;
     if (fs.existsSync(ff)) return ff;
@@ -97,24 +114,38 @@ function benchmarkMode() {
   var oc = (cons().target || {}).opportunityCost || {};
   return oc.benchmark || 'MARKET_MEDIAN_AMBUSH';
 }
+/* 基准中位数与样本集无关，整代只算一次；旧版每条规则都重排9.7万个数，是第二大耗时源。 */
+var _benchCache = {};
 function findBenchmarkRet(rows, retKey) {
   var key = retKey || 'sigRet3';
+  var ck = panelPath() + '|' + key + '|' + benchmarkMode();
+  if (Object.prototype.hasOwnProperty.call(_benchCache, ck)) return _benchCache[ck];
+  var out;
   if (benchmarkMode() === 'CSI300') {
     var hs300 = rows.filter(function (r) { return /510300|510310/.test(r.code); });
-    if (hs300.length && isNum(hs300[0].y[key])) return { ret: hs300[0].y[key], source: 'CSI300_ETF' };
+    out = (hs300.length && isNum(hs300[0].y[key]))
+      ? { ret: hs300[0].y[key], source: 'CSI300_ETF' }
+      : { ret: null, source: 'none' };
+  } else {
+    var rets = rows.map(function (r) { return r.y && r.y[key]; }).filter(isNum).sort(function (a, b) { return a - b; });
+    out = rets.length ? { ret: rets[Math.floor(rets.length / 2)], source: 'market_median_ambush' }
+      : { ret: null, source: 'none' };
   }
-  var rets = rows.map(function (r) { return r.y && r.y[key]; }).filter(isNum).sort(function (a, b) { return a - b; });
-  if (!rets.length) return { ret: null, source: 'none' };
-  return { ret: rets[Math.floor(rets.length / 2)], source: 'market_median_ambush' };
+  _benchCache[ck] = out;
+  return out;
 }
-/* 强势票事后标签（v3.1.0 eliteHunt）：由 panel.js labelV4 预计算的 y.eliteV4 布尔字段
-   （真新发+涨幅前2%+连涨≥4天+回撤≤3%），只读不写，绝不进 evalRule。
-   v4 面板缺失 eliteV4 字段时返回 null → fail-closed 不统计，绝不把旧 ret20 口径冒充新强势。 */
+/* 强势票事后标签（v3.2.0 eliteHunt）：v5 面板 y.eliteV5 = 真新发→新发健康继续连涨3~10天
+   + 每日跌幅≤3% + 上涨段至少2天涨幅前2%。只读不写，绝不进 evalRule。
+   面板缺字段时 eliteHit 恒 0 → fail-closed，绝不把旧 ret20 口径冒充新强势。 */
 function eliteCut() {
   var e = ((cons().target || {}).eliteHunt || {});
-  return e.enabled ? 'v4' : null;   // 'v4' = 用 y.eliteV4 布尔标签
+  if (!e.enabled) return null;
+  return fs.existsSync(PANEL_V5) ? 'v5' : 'v4';
 }
-function isElite(s) { return !!(s && s.y && s.y.eliteV4 === true); }
+function isElite(s) {
+  if (!s || !s.y) return false;
+  return eliteCut() === 'v5' ? s.y.eliteV5 === true : s.y.eliteV4 === true;
+}
 
 /* 2026-12-02：训练/holdout 时间切分（宪法 validation 从纸面落地）。
    口径：按 panel 样本日期，取最后 holdoutDays 个自然日为 holdout，之前为 train。
@@ -162,10 +193,15 @@ function settleStream(rule, filterFn, enrichFn) {
   return new Promise(function (resolve, reject) {
     try {
       var eCut = eliteCut();
+      var hitElite = eCut === 'v5'
+        ? function (s) { return !!(s && s.y && s.y.eliteV5 === true); }
+        : (eCut === 'v4'
+          ? function (s) { return !!(s && s.y && s.y.eliteV4 === true); }
+          : function () { return false; });
       var st = { n: 0, tradable: 0, eligible: 0, skippedOneWord: 0, skippedNoData: 0,
         sumNet: 0, netN: 0, wins: 0, rets: [], bySegment: {}, byDate: {},
         benchRet: null, universeRets: [], universeWins: 0, benchRets: [],
-        eliteHit: 0, universeElite: 0 };
+        eliteHit: 0, universeElite: 0, eliteSumNet: 0, eliteWins: 0 };
       for (var i = 0; i < rows.length; i++) {
         var s = rows[i];
         if (filterFn && !filterFn(s)) continue;
@@ -177,7 +213,7 @@ function settleStream(rule, filterFn, enrichFn) {
         st.universeRets.push(s.y[retKey]);
         if (s.y[retKey] > cost) st.universeWins++;
         /* v3.0.0：全样本强势票基线（事后标签，仅统计）。hit=true 且 ret20≥eCut。 */
-        if (eCut === 'v4' ? isElite(s) : (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut)) st.universeElite++;
+        if (hitElite(s)) st.universeElite++;
         if (rule) {
           var v = R.evalRule(rule, s);
           if (v !== 'match') continue;
@@ -189,7 +225,7 @@ function settleStream(rule, filterFn, enrichFn) {
         if (net > 0) st.wins++;
         st.rets.push(net);
         /* v3.0.0：命中样本里的强势票命中数（事后验证，不参与 evalRule）。 */
-        if (eCut === 'v4' ? isElite(s) : (eCut != null && s.y.hit && isNum(s.y.ret20) && s.y.ret20 >= eCut)) st.eliteHit++;
+        if (hitElite(s)) { st.eliteHit++; st.eliteSumNet += net; if (net > 0) st.eliteWins++; }
         var seg = s.date.slice(0, 7);
         var g = st.bySegment[seg] = st.bySegment[seg] || { n: 0, sum: 0, wins: 0 };
         g.n++; g.sum += net; if (net > 0) g.wins++;
@@ -227,6 +263,8 @@ function settleStream(rule, filterFn, enrichFn) {
         benchmarkN: bench.n, excessOverHold: excess,
         eliteRate: eliteRate, universeEliteRate: universeEliteRate, eliteLift: eliteLift,
         eliteHit: st.eliteHit, universeElite: st.universeElite,
+        eliteAvgNet: st.eliteHit ? +(st.eliteSumNet / st.eliteHit).toFixed(4) : null,
+        eliteWinRate: st.eliteHit ? +(st.eliteWins / st.eliteHit).toFixed(4) : null,
         horizon: horizon, baselineWinRate: st.eligible ? +(st.universeWins / st.eligible).toFixed(4) : null,
         grossAvg: st.netN ? (st.sumNet + cost * st.netN) / st.netN : null,
         costPct: cost, netRet3: avgNet == null ? null : +avgNet.toFixed(4),
@@ -314,5 +352,5 @@ function main() {
 }
 if (require.main === module) main();
 module.exports = { settleStream: settleStream, ablate: ablate, withOpportunityCost: withOpportunityCost,
-  roundTripCostPct: roundTripCostPct, findBenchmarkRet: findBenchmarkRet,
+  panelPath: panelPath, roundTripCostPct: roundTripCostPct, findBenchmarkRet: findBenchmarkRet,
   splitFilter: splitFilter, scanDateRange: scanDateRange };
