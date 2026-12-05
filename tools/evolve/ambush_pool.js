@@ -92,24 +92,26 @@ function loadBars() {
   return bars;
 }
 
-// 行业RS：按日期分组、同行业 ret20 中位数（与 panel.js 同口径，逐日截面）
+// 行业RS：按日期分组、同行业 ret10 / ret20 中位数（与 panel.js 同口径，逐日截面）
+// 2026-12-05 修复：rsSlope 需要 industryRet10，旧版只算 r20 导致 rsSlope 恒 null、用它的 active 规则全 skip。
 function buildIndRS(codes, meta, bars, dates) {
   var want = {}; dates.forEach(function (d) { want[d] = 1; });
-  var bucket = {};
+  var bucket10 = {}, bucket20 = {};
   codes.forEach(function (c) {
     var m = meta[c];
     if (!m.ind || m.isEtf) return;
-    var b = bars[c];
+    var b = bars[c], closes = b.map(function (x) { return x.c; });
     for (var i = 61; i < b.length; i++) {
       if (!want[b[i].d]) continue;
-      var r20 = FEAT.ret(b.map(function (x) { return x.c; }), i, 20);
-      if (r20 == null) continue;
+      var r10 = FEAT.ret(closes, i, 10), r20 = FEAT.ret(closes, i, 20);
+      if (r10 == null || r20 == null) continue;
       var k = b[i].d + '|' + m.ind;
-      (bucket[k] = bucket[k] || []).push(r20);
+      (bucket10[k] = bucket10[k] || []).push(r10);
+      (bucket20[k] = bucket20[k] || []).push(r20);
     }
   });
   var out = {};
-  Object.keys(bucket).forEach(function (k) { out[k] = med(bucket[k]); });
+  Object.keys(bucket20).forEach(function (k) { out[k] = { r10: med(bucket10[k]), r20: med(bucket20[k]) }; });
   return out;
 }
 
@@ -165,7 +167,10 @@ function run() {
       var i = idxOf(c, S);
       if (i < 61 || i >= b.length) return;
       var rs = m.ind ? indRS[S + '|' + m.ind] : null;
-      var ctx = { limitPct: 9.8, industryRet20: num(rs) ? rs : null };
+      // rsSlope 需要 industryRet10、rsSlope20 需要 industryRet20（与 panel.js compute 同口径）
+      var ctx = { limitPct: 9.8,
+        industryRet10: (rs && num(rs.r10)) ? rs.r10 : null,
+        industryRet20: (rs && num(rs.r20)) ? rs.r20 : null };
       var f = FEAT.compute(b, ctx, i);
       var row = { code: c, f: f };
       var matched = [];
@@ -243,7 +248,21 @@ function run() {
     var lab = PANEL.labelOf(b, si, 9.8);
     s.hit = lab ? !!lab.hit : null;
     s.hitDate = lab && lab.hit && lab.day ? b[si + lab.day].d : null;
-    s.eliteAfter = (num(s.ret20) && s.ret20 >= 21.5 - COST) ? true : (s.ret20 == null ? null : false);
+    /* v3.1.0 强势票事后验证：与宪法 eliteV4 的「连续上涨+回撤控制」核心一致。
+       从信号日 T 起 10 日内：上涨≥4天 且 单日最大跌幅≤3%（用户观察：强势票每天跌最多3个点）。
+       rank(涨幅全市场前2%)在实盘池无法逐日全市场分位，此处不做，故称「近似v4」，页面标注。
+       这只做事后验证、绝不进规则。 */
+    if (si + 10 < b.length) {
+      var upDays = 0, maxDn = 0;
+      for (var j = si + 1; j <= si + 10; j++) {
+        if (!num(b[j].c) || !num(b[j - 1].c) || b[j - 1].c <= 0) break;
+        var ch = (b[j].c / b[j - 1].c - 1) * 100;
+        maxDn = Math.min(maxDn, ch);
+        if (ch > 0) upDays++;
+        if (ch < -3) break;
+      }
+      s.eliteAfter = (upDays >= 4 && maxDn >= -3);
+    } else s.eliteAfter = null;
     if (s.eliteAfter === true) eliteSeen++;
     /* T+3 与 T+20 分开结算：回扫窗口内 T+20 多数还没走满，
        若要求两者都有才算 settled，会导致历史跟踪长期显示 0，无法修正模型。 */
@@ -286,7 +305,7 @@ function run() {
   function avg(a) { return a.length ? +(a.reduce(function (s, x) { return s + x; }, 0) / a.length).toFixed(3) : null; }
   var report = {
     at: bjToday(), T: T, version: 'v3.0.0·埋伏活体池', lookback: LOOKBACK,
-    disclaimer: '真前瞻活体池：信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。强势票为事后验证字段，不进规则、不构成投资建议。',
+    disclaimer: '真前瞻活体池(v3.1)：信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。强势票事后验证=连涨≥4天且单日跌幅≤3%（近似v4口径，未含涨幅全市场分位），不进规则、不构成投资建议。',
     entryRule: '信号日 S 收盘扫描 → S 日收盘价埋伏买入（与宪法 v3 回测同口径，非 T+1 追高）→ 持 3/20 交易日收盘卖，扣往返 ' + COST + '%',
     costPct: COST, stats: ledger.stats,
     settledStats: {
