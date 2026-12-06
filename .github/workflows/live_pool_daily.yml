@@ -99,6 +99,33 @@ jobs:
           node tools/evolve/daily_log.js 2>&1 || echo "::warning::白话日志生成失败，保留上一版"
           [ -s evolve_daily_log.js ] && node -e "global.window={};require('./evolve_daily_log.js');if(!window.AB_EVOLVE_DAILY||!window.AB_EVOLVE_DAILY.days)process.exit(1)" || echo "::warning::白话日志无效，本轮不推送"
 
+      - name: 4c/5 生成埋伏活体池（板块⑧：9条过六关规则扫描+回填）
+        run: |
+          # 账本沿用 data 分支上一版（近60日明细），保证跨日累积不丢
+          [ -f /tmp/lp_state/learn/evolve/ambush_ledger.jsonl ] && cp /tmp/lp_state/learn/evolve/ambush_ledger.jsonl learn/evolve/ || echo "无历史账本，从首次生成开始"
+          node tools/evolve/ambush_pool.js 2>&1 | tail -10 || echo "::warning::埋伏池生成失败，保留上一版"
+          if [ -s ambush_pool.js ] && node -e "global.window={};require('./ambush_pool.js');if(!window.AB_AMBUSH_POOL||!window.AB_AMBUSH_POOL.today)process.exit(1)"; then
+            echo "埋伏池报告有效：今日可埋伏 $(node -e "global.window={};require('./ambush_pool.js');process.stdout.write(String(window.AB_AMBUSH_POOL.today.length))") 只"
+          else
+            echo "::warning::埋伏池报告无效，本轮不推送"
+            rm -f ambush_pool.js
+          fi
+
+      - name: 4d/5 埋伏池次日验证（用户点名：浙江世宝未涨停而别家涨停要归因）
+        run: |
+          # 候选名单固化在仓库(19只共振票含被市值筛掉的)，脚本拉真实行情判断涨停并归因。
+          # 只读候选、只写 verify_result.js；不进规则/不改宪法/不回写账本。
+          if [ -f learn/evolve/candidates_20261204.json ]; then
+            node tools/evolve/verify_signal_day.js 2>&1 | tail -8 || echo "::warning::次日验证失败，保留上一版"
+            if [ -s verify_result.js ]; then
+              node -e "global.window={};require('./verify_result.js');if(!window.AB_SIGNAL_VERIFY||!window.AB_SIGNAL_VERIFY.summary)process.exit(1)" \
+                && echo "次日验证有效：$(node -e "global.window={};require('./verify_result.js');process.stdout.write(window.AB_SIGNAL_VERIFY.summary.verdict)")" \
+                || { echo "::warning::验证产物无效，本轮不推送"; rm -f verify_result.js; }
+            fi
+          else
+            echo "::warning::缺候选名单 candidates_20261204.json，跳过次日验证"
+          fi
+
       - name: 5/5 产物推回 data 分支（GitHub Pages 提供页面远程拉取）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -119,6 +146,20 @@ jobs:
             cp "$W/evolve_daily_log.js" ./ && echo "已更新 evolve_daily_log.js"
           else
             echo "::warning::白话日志无效，保留 data 分支上一版"
+          fi
+          # 埋伏活体池（板块⑧，约170KB）+ 近60日账本
+          if [ -s "$W/ambush_pool.js" ] && node -e "global.window={};require('$W/ambush_pool.js');if(!window.AB_AMBUSH_POOL||!window.AB_AMBUSH_POOL.today)process.exit(1)"; then
+            cp "$W/ambush_pool.js" ./ && echo "已更新 ambush_pool.js"
+            mkdir -p learn/evolve
+            [ -f "$W/learn/evolve/ambush_ledger.jsonl" ] && cp "$W/learn/evolve/ambush_ledger.jsonl" learn/evolve/ && echo "已更新 ambush_ledger.jsonl"
+          else
+            echo "::warning::埋伏池报告无效，保留 data 分支上一版"
+          fi
+          # 次日验证结果（板块⑧归因表，约5KB）
+          if [ -s "$W/verify_result.js" ] && node -e "global.window={};require('$W/verify_result.js');if(!window.AB_SIGNAL_VERIFY||!window.AB_SIGNAL_VERIFY.summary)process.exit(1)"; then
+            cp "$W/verify_result.js" ./ && echo "已更新 verify_result.js"
+          else
+            echo "::warning::次日验证无效，保留 data 分支上一版"
           fi
           # 活体池状态 + 今日标的
           mkdir -p learn/evolve/freelab
