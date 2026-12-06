@@ -126,6 +126,28 @@ jobs:
             echo "::warning::缺候选名单 candidates_20261204.json，跳过次日验证"
           fi
 
+      - name: 4e/5 每日模型复盘（新发强势票归因 + 优化建议，用户点名）
+        run: |
+          # 1) 用当日最新 K 线重建新发启动台账（约 65 秒，K线已在 1/5 增量更新）
+          if [ -f kline/index.json ]; then
+            node tools/evolve/build_newphase_ledger.js 2>&1 | tail -3 || echo "::warning::台账重建失败，沿用上版"
+          else
+            echo "::warning::缺 kline/index.json，跳过台账重建"
+          fi
+          # 2) 用强势票(连板3~5)对现有模型做归因复盘；只写报告+账本，不改规则/宪法/门槛
+          if [ -f learn/newphase_track.jsonl ] && [ -f learn/evolve/ambush_ledger.jsonl ]; then
+            # 复盘账本从 data 分支继承，保证跨日累积不丢
+            [ -f /tmp/lp_state/learn/evolve/review_ledger.jsonl ] && cp /tmp/lp_state/learn/evolve/review_ledger.jsonl learn/evolve/ || true
+            node tools/evolve/daily_review.js 2>&1 | tail -3 || echo "::warning::复盘失败，保留上一版"
+            if [ -s review_report.js ]; then
+              node -e "global.window={};require('./review_report.js');if(!window.AB_MODEL_REVIEW||!window.AB_MODEL_REVIEW.summary)process.exit(1)" \
+                && echo "复盘有效：强势 $(node -e "global.window={};require('./review_report.js');process.stdout.write(String(window.AB_MODEL_REVIEW.summary.totalStrong))") 条 / 抓到 $(node -e "global.window={};require('./review_report.js');process.stdout.write(String(window.AB_MODEL_REVIEW.summary.caught))") 条" \
+                || { echo "::warning::复盘产物无效，本轮不推送"; rm -f review_report.js; }
+            fi
+          else
+            echo "::warning::缺台账或账本，跳过模型复盘"
+          fi
+
       - name: 5/5 产物推回 data 分支（GitHub Pages 提供页面远程拉取）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -161,6 +183,19 @@ jobs:
           else
             echo "::warning::次日验证无效，保留 data 分支上一版"
           fi
+          # 每日模型复盘（板块⑧监控面板）+ 复盘账本（跨日累积）
+          if [ -s "$W/review_report.js" ] && node -e "global.window={};require('$W/review_report.js');if(!window.AB_MODEL_REVIEW||!window.AB_MODEL_REVIEW.summary)process.exit(1)"; then
+            cp "$W/review_report.js" ./ && echo "已更新 review_report.js"
+          else
+            echo "::warning::模型复盘无效，保留 data 分支上一版"
+          fi
+          if [ -s "$W/learn/evolve/review_ledger.jsonl" ]; then
+            mkdir -p learn/evolve && cp "$W/learn/evolve/review_ledger.jsonl" learn/evolve/ && echo "已更新 review_ledger.jsonl"
+          fi
+          # 新发启动台账（复盘基准，供页面板块③逐日查询 + 每日复盘）
+          for f in newphase_track.jsonl newphase_daily.jsonl; do
+            [ -s "$W/learn/$f" ] && cp "$W/learn/$f" learn/ && echo "已更新 $f"
+          done
           # 活体池状态 + 今日标的
           mkdir -p learn/evolve/freelab
           for f in live_pool.jsonl live_pool_state.json live_pool_daily.json \
