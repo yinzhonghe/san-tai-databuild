@@ -1,0 +1,472 @@
+{
+  "signalDate": "2026-12-04",
+  "generatedAt": "2026-12-06T09:11:15.971Z",
+  "filter": {
+    "min": 80,
+    "max": 300
+  },
+  "funnel": {
+    "resonance": 19,
+    "kept": 1,
+    "excluded": 18,
+    "reason": "19只全部3簇共振、同一代表规则；唯一区别是流通市值"
+  },
+  "candidates": [
+    {
+      "code": "600839.SH",
+      "name": "四川长虹",
+      "ind": "消费电子设备",
+      "nmc": 305.97,
+      "kept": false,
+      "reason": ">=300亿大盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 7.059,
+      "f": {
+        "rsSlope20": 44.997,
+        "maGap60": 16.066,
+        "pullback20": -8.205,
+        "amtTrend": 22.567,
+        "closePos": 1,
+        "ret20": 37.602,
+        "volRamp": 3.4876
+      }
+    },
+    {
+      "code": "002703.SZ",
+      "name": "浙江世宝",
+      "ind": "汽车零部件",
+      "nmc": 82.57,
+      "kept": true,
+      "reason": "80~300亿(保留)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 15.88,
+      "f": {
+        "rsSlope20": 26.11,
+        "maGap60": 6.192,
+        "pullback20": -11.186,
+        "amtTrend": 13.295,
+        "closePos": 0.2541,
+        "ret20": 17.109,
+        "volRamp": 1.0465
+      }
+    },
+    {
+      "code": "688696.SH",
+      "name": "极米科技",
+      "ind": "消费电子设备",
+      "nmc": 73.47,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 118.4704,
+      "f": {
+        "rsSlope20": 30.545,
+        "maGap60": 26.848,
+        "pullback20": -6.016,
+        "amtTrend": 877.617,
+        "closePos": 0.3268,
+        "ret20": 23.15,
+        "volRamp": 67.7276
+      }
+    },
+    {
+      "code": "600510.SH",
+      "name": "黑牡丹",
+      "ind": "房地产开发",
+      "nmc": 71.11,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 7.74,
+      "f": {
+        "rsSlope20": 20.466,
+        "maGap60": 15.494,
+        "pullback20": -10.52,
+        "amtTrend": 14.022,
+        "closePos": 0.2295,
+        "ret20": 11.527,
+        "volRamp": 1.1366
+      }
+    },
+    {
+      "code": "301209.SZ",
+      "name": "联合化学",
+      "ind": "其他化学原料",
+      "nmc": 66.2,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 69.2184,
+      "f": {
+        "rsSlope20": 86.821,
+        "maGap60": 30.747,
+        "pullback20": -5.922,
+        "amtTrend": 42.886,
+        "closePos": 0.6704,
+        "ret20": 79.975,
+        "volRamp": 1.0705
+      }
+    },
+    {
+      "code": "603496.SH",
+      "name": "恒为科技",
+      "ind": "通信传输设备",
+      "nmc": 60.42,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 23.9637,
+      "f": {
+        "rsSlope20": 30.458,
+        "maGap60": 13.507,
+        "pullback20": -7.892,
+        "amtTrend": 72.162,
+        "closePos": 0.4086,
+        "ret20": 24.941,
+        "volRamp": 2.6733
+      }
+    },
+    {
+      "code": "600775.SH",
+      "name": "南京熊猫",
+      "ind": "其他软件服务",
+      "nmc": 57.31,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 9.4559,
+      "f": {
+        "rsSlope20": 8.289,
+        "maGap60": 2.311,
+        "pullback20": -5.274,
+        "amtTrend": 10.63,
+        "closePos": 0.0196,
+        "ret20": 5.3,
+        "volRamp": 0.9793
+      }
+    },
+    {
+      "code": "300983.SZ",
+      "name": "尤安设计",
+      "ind": "建筑装饰设计",
+      "nmc": 49.97,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 35.45,
+      "f": {
+        "rsSlope20": 16.046,
+        "maGap60": 0.988,
+        "pullback20": -5.968,
+        "amtTrend": 10.577,
+        "closePos": 0.1346,
+        "ret20": 6.042,
+        "volRamp": 1.2577
+      }
+    },
+    {
+      "code": "301421.SZ",
+      "name": "波长光电",
+      "ind": "光学元件",
+      "nmc": 46.01,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 84.5526,
+      "f": {
+        "rsSlope20": 58.471,
+        "maGap60": 24.586,
+        "pullback20": -7.975,
+        "amtTrend": 12.761,
+        "closePos": 0.6322,
+        "ret20": 49.81,
+        "volRamp": 1.1023
+      }
+    },
+    {
+      "code": "301717.SZ",
+      "name": "超纯应材",
+      "ind": "半导体材料",
+      "nmc": 45.21,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 316.4249,
+      "f": {
+        "rsSlope20": 20.356,
+        "maGap60": 1.868,
+        "pullback20": -8.029,
+        "amtTrend": 23.897,
+        "closePos": 0.1992,
+        "ret20": 16.324,
+        "volRamp": 1.0875
+      }
+    },
+    {
+      "code": "300310.SZ",
+      "name": "宜通世纪",
+      "ind": "通信配套服务",
+      "nmc": 36.38,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 5.1438,
+      "f": {
+        "rsSlope20": 20.305,
+        "maGap60": 17.108,
+        "pullback20": -7.72,
+        "amtTrend": 16.484,
+        "closePos": 0.4617,
+        "ret20": 18.248,
+        "volRamp": 1.173
+      }
+    },
+    {
+      "code": "002889.SZ",
+      "name": "东方嘉盛",
+      "ind": "物流",
+      "nmc": 32.79,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 16.2324,
+      "f": {
+        "rsSlope20": 12.715,
+        "maGap60": 22.185,
+        "pullback20": -10.02,
+        "amtTrend": 24.552,
+        "closePos": 1,
+        "ret20": 8.869,
+        "volRamp": 1.0068
+      }
+    },
+    {
+      "code": "603500.SH",
+      "name": "祥和实业",
+      "ind": "铁路专用设备及器材",
+      "nmc": 31.71,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 11.54,
+      "f": {
+        "rsSlope20": 15.554,
+        "maGap60": 14.382,
+        "pullback20": -10.195,
+        "amtTrend": 29.245,
+        "closePos": 0.0775,
+        "ret20": 10.749,
+        "volRamp": 1.3866
+      }
+    },
+    {
+      "code": "603080.SH",
+      "name": "新疆火炬",
+      "ind": "燃气",
+      "nmc": 23.97,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 19.74,
+      "f": {
+        "rsSlope20": 15.507,
+        "maGap60": 4.751,
+        "pullback20": -11.48,
+        "amtTrend": 24.18,
+        "closePos": 0.0229,
+        "ret20": 10.837,
+        "volRamp": 1.4629
+      }
+    },
+    {
+      "code": "300270.SZ",
+      "name": "中威电子",
+      "ind": "电子设备制造",
+      "nmc": 22.83,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 8.6454,
+      "f": {
+        "rsSlope20": 12.053,
+        "maGap60": -5.82,
+        "pullback20": -13.79,
+        "amtTrend": 42.089,
+        "closePos": 0.0416,
+        "ret20": 5.047,
+        "volRamp": 2.8709
+      }
+    },
+    {
+      "code": "688367.SH",
+      "name": "工大高科",
+      "ind": "其他铁路设备",
+      "nmc": 22.79,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 28.9323,
+      "f": {
+        "rsSlope20": 0,
+        "maGap60": 1.125,
+        "pullback20": -8.915,
+        "amtTrend": 11.234,
+        "closePos": 0.2723,
+        "ret20": 6.565,
+        "volRamp": 0.9999
+      }
+    },
+    {
+      "code": "301395.SZ",
+      "name": "仁信新材",
+      "ind": "其他化学原料",
+      "nmc": 22.36,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 22.7,
+      "f": {
+        "rsSlope20": 92.456,
+        "maGap60": 64.11,
+        "pullback20": -9.2,
+        "amtTrend": 39.384,
+        "closePos": 0.0417,
+        "ret20": 85.609,
+        "volRamp": 1.2587
+      }
+    },
+    {
+      "code": "301077.SZ",
+      "name": "星华新材",
+      "ind": "化学新材料",
+      "nmc": 18.98,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 21.67,
+      "f": {
+        "rsSlope20": 20.121,
+        "maGap60": 5.223,
+        "pullback20": -12.444,
+        "amtTrend": 11.415,
+        "closePos": 0.12,
+        "ret20": 10.392,
+        "volRamp": 1.2525
+      }
+    },
+    {
+      "code": "301062.SZ",
+      "name": "上海艾录",
+      "ind": "包装印刷",
+      "nmc": 14.81,
+      "kept": false,
+      "reason": "<80亿小盘(剔除)",
+      "clusterCount": 3,
+      "allRules": [
+        "v37_grid_amt10_deep",
+        "v37_grid_ret20_w18",
+        "v37_grid_squeeze_c3"
+      ],
+      "sigClose": 6.5487,
+      "f": {
+        "rsSlope20": 15.166,
+        "maGap60": 3.331,
+        "pullback20": -8.414,
+        "amtTrend": 46.904,
+        "closePos": 0.1643,
+        "ret20": 9.51,
+        "volRamp": 2.1592
+      }
+    }
+  ]
+}
