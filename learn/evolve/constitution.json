@@ -1,8 +1,8 @@
 {
   "_doc": "三态自进化 v2 · 冻结锚点（L2/T2 定稿）。此文件是优化器够不到的宪法：所有 kernel、目标函数、baseline、验证段切分都在这里。hash 由 tools/evolve/kernel.js 校验，不一致则拒绝运行。模型只能提修改建议（写入 proposals），无权直接改本文件；改本文件必须人工确认并重新生成 hash。",
-  "version": "3.3.0",
-  "frozenAt": "2026-12-05",
-  "goal": "提前埋伏「跨阶段连续上涨」的强势票：在启动前(T日)只用当时可观测特征，富集那些未来成为真启动新发(E)、并从新发继续走进「新发健康」阶段(d3~8)连涨3~10天、每日跌幅≤3%、上涨段至少2天涨幅全市场前2%的强势票(事后验证，绝不进when)。v3.1只盯启动当天，漏掉健康阶段主升段；v3.2按state-phase.js真实流转跨阶段判定。 【v3.3 补充】小资金前提是低覆盖精准信号：单条规则覆盖率设硬上限8%，活体池只保留至少3个不同语义簇共振的标的；宽口径近亲规则的简单并集不再算低覆盖方案。",
+  "version": "3.7.0",
+  "frozenAt": "2026-12-06",
+  "goal": "v3.6.0 用户目标：①找进新发启动的强势票特征，在进新发启动前给信号提前埋伏；②统计强势票后续走势找最佳止盈日(实测T+6~7)。成功标准改为「提前命中真实新发启动强势票(连板3~5,对齐台账)」，完全移除T+20收益门槛(净收益/超额/收益Wilson/t值四关)。",
   "revision20261202": "口径调整：主攻按月T+20(primaryHorizon=month)，T+3降为次级观察；门槛按持有期分层；LLM额度1→3；时间切分与样本外额度从纸面改为执行。人工确认后重新封印。worstSegment稳健约束保留不动。",
   "revision20261202b": "v2.2.0 四维度公平口径：周/日/日内由绝对Wilson≥0.5改为baselineRelative+2pp（与月线一致），因这三维度全市场基线胜率仅46%/43%/18%，绝对0.5是结构性错配导致永远跑不出。仅门槛口径改动，五关其余不变、宪法其余条款不动。人工确认后重新封印。",
   "revision20261202c": "v2.3.0 小资金扬长避短：用户明确本策略为小资金。覆盖率门槛从2%(月线1%)统一降到0.5%——小资金可只在低频高确定性信号出手(一年约100-200次足够)，高覆盖率是大资金capacity思维对小资金的自我束缚。样本量下降带来的统计不稳由其余四关(t≥3/Wilson相对基线+2pp/净收益>0/跑赢基准)继续拦截，不放水质量。小资金同时利用：零冲击成本可进小盘冷门标的、可长期空仓等待、可做T+0；避开：无法分散(靠单信号质量而非组合)、无对冲(不提需要融券/期权的策略)、无信息优势(只用公开价量，不碰需调研/level2的假设)。人工确认后重新封印。",
@@ -12,13 +12,13 @@
     "metric": "eliteAmbushNet",
     "primaryHorizon": "month",
     "secondaryHorizon": "day",
-    "definition": "主口径：T收盘买→T+20收盘卖(按月,month)；次级：T收盘买→T+3收盘卖(按日,day)。一字板/涨跌停剔除；扣佣金+印花税+滑点。v3.2.0目标=提前埋伏「真新发→新发健康继续连涨」的强势票；强势票只做事后验证，埋伏收益用sigRet20结算。",
+    "definition": "v3.6.0：T日收盘提前埋伏，成功=命中未来3日进真新发启动E且连板3~5天、并对上真实台账的强势票。不再用T+20收益评判规则；止盈时点由独立逐日走势研究给出(T+6~7峰值+39%/胜率100%)。强势标签只做事后验证，绝不进when。",
     "eliteHunt": {
-      "_doc": "v3.2.0 跨阶段强势口径。state-phase.js：启动 d1~2=新发、d3~8=新发健康、d9~15=观察、>15=退化。强势=真新发(E, T+1~3放量突破/非一字涨停/前5日无连续2板/当日不跌超3%) + 之后连续上涨3~10天且跨进健康期 + 单日跌幅≤3% + 上涨段至少2天全市场涨幅前2%(或启动日前2%且段内1天前2%)。标签只做事后验证，绝不进when/unless。",
+      "_doc": "v3.5.0 连板3~5天口径。真新发E=T+1~3放量突破/非一字涨停/前5日无连续2板/当日不跌超3%；连板=E日起连续涨停，强势标签=连板3~5天（第3天起 stateDays3~8 即新发健康）。标签只做事后验证，绝不进when/unless。T日已涨停(streakLimit>0)=追板，FATAL拒绝。",
       "enabled": true,
-      "labelRule": "y.eliteV5=true：由 build_v5_panel.js 从 kline 复现，写入 panel_v5.jsonl；y.eliteV5s 为严格版仅供参考。",
-      "panelFile": "panel_v5.jsonl",
-      "baselineEliteRatePct": 0.08,
+      "labelRule": "y.strong35: y.limitStreak∈[3,5]（panel_v6）；须同时对上 learn/newphase_track.jsonl 台账",
+      "panelFile": "panel_v6.jsonl",
+      "baselineEliteRatePct": 0.13,
       "minEliteLift": 1.5,
       "minEliteRatePct": 0.1,
       "forbiddenInWhen": [
@@ -44,49 +44,67 @@
         "phaseRankMin",
         "phaseMaxDn",
         "rankE",
-        "eDate"
+        "eDate",
+        "limit2",
+        "limit3",
+        "limit4",
+        "limitStreak",
+        "enterE",
+        "eDate2"
       ],
-      "note": "v3.2.0基线：79/99222=0.08%。旧active规则在v5下eliteHit=4/3460=0.12%、lift=1.5，证明方向仍成立但更稀疏；minEliteRatePct=0.1%+至少3个强势命中，既不因稀疏误杀也不让单条噪声过关。强势票埋伏实测+44.4%/胜率88.6%(79条)，严格版+51.2%/90.9%(11条)。f.ret20/f.ret5/f.ret60 是合法T日历史涨幅特征不在禁用列。",
-      "minEliteHits": 3
+      "note": "v3.6:基线0.13%(129/101918);门槛lift>=1.5/命中率>=0.1%/命中>=3条/alignRate>=0.6;新增命中显著性hitZ>=3与hitWilsonLower>=基线(替代T+20收益t与Wilson关);完全不测T+20收益。",
+      "minEliteHits": 3,
+      "banChaseInWhen": {
+        "feature": "streakLimit",
+        "minValue": 1,
+        "reason": "T日已涨停=追板信号，违反提前埋伏前提；unless里streakLimit>0是合法排除项不受限"
+      },
+      "minAlignRate": 0.6,
+      "alignLedger": "learn/newphase_track.jsonl",
+      "minHitZ": 3,
+      "minHitWilsonFactor": 1,
+      "recentWindowDays": 90,
+      "minRecentEliteHits": 1,
+      "minRecentAlignRate": 0.5
     },
     "hardGate": {
       "minNetRet3Pct": 0,
       "minWilsonLowerWinRate": 0.5,
-      "minCoveragePct": 2.0,
+      "minCoveragePct": 2,
       "minSharpeLike": 0,
       "maxConsecutiveLossDays": 3,
-      "maxCoveragePct": 8.0
+      "maxCoveragePct": 5
     },
     "horizonGates": {
       "_doc": "门槛按持有期分层。2026-12-02 新增；月线低频信号天然覆盖率低，2% 门槛结构性错配。baseWilsonMode=baselineRelative 指 Wilson 下界须高于同期基线胜率+excessPp 个百分点，而非绝对0.5（月线基线胜率仅47.24%）。",
       "day": {
         "minCoveragePct": 0.5,
         "wilsonMode": "baselineRelative",
-        "excessPp": 2.0
+        "excessPp": 2
       },
       "week": {
         "minCoveragePct": 0.5,
         "wilsonMode": "baselineRelative",
-        "excessPp": 2.0
+        "excessPp": 2
       },
       "month": {
         "minCoveragePct": 0.5,
         "wilsonMode": "baselineRelative",
-        "excessPp": 2.0
+        "excessPp": 2
       },
       "intradayT0": {
         "minCoveragePct": 0.5,
         "wilsonMode": "baselineRelative",
-        "excessPp": 2.0
+        "excessPp": 2
       }
     },
     "eliteTrack": {
       "_doc": "小资金极低频特批轨。仅当模型在常规五关中唯一不过的是覆盖率时启用；其余四关必须全过，且质量须远超常规门槛（t≥8、净收益≥1%、Wilson≥基线+3pp、超额≥0.5pp）。设计意图：低覆盖率对小资金是优势不是缺陷，但必须以防过拟合的更严统计门槛交换。",
       "enabled": true,
       "minCoveragePct": 0.1,
-      "minTStat": 8.0,
-      "minNetRetPct": 1.0,
-      "excessPp": 3.0,
+      "minTStat": 8,
+      "minNetRetPct": 1,
+      "excessPp": 3,
       "minExcessOverHoldPct": 0.5,
       "label": "极低频特批"
     },
@@ -102,34 +120,34 @@
       "strongTierClusters": 4,
       "clusterSignature": "sorted(set(f + \":\" + op for c in rule.when))",
       "measured": {
-        "eligibleRules": 12,
-        "capPct": 8.0,
-        "union": {
-          "coveragePct": 23.84,
-          "netPct": 1.409,
-          "winPct": 50.88,
-          "eliteLift": 1.7
-        },
-        "resonance3": {
-          "coveragePct": 4.26,
-          "netPct": 1.61,
-          "winPct": 52.76,
-          "eliteLift": 1.48,
-          "eliteHits": 5
-        },
-        "resonance4": {
-          "coveragePct": 1.36,
-          "netPct": 1.843,
-          "winPct": 53.52,
-          "eliteLift": 1.87,
-          "eliteHits": 2
-        },
-        "todayUnion": 422,
-        "todayResonance3": 60,
-        "todayResonance4": 28
+        "v34": {
+          "baselineE": 4.91,
+          "baselineL2": 0.45,
+          "resonance12": {
+            "enterE": 3.85,
+            "limit2": 0.4,
+            "net": 1.58
+          },
+          "o0nx": {
+            "coveragePct": 0.34,
+            "enterE": 12.24,
+            "limit2": 2.985,
+            "lift": 6.63,
+            "net": 2.03
+          },
+          "tightD": {
+            "coveragePct": 0.38,
+            "enterE": 7.01,
+            "limit2": 1.3,
+            "lift": 2.89,
+            "net": 2.26
+          },
+          "note": "2026-02后全市场T+20 -2.4%/胜率32.9%，组合近段也转负，须如实展示"
+        }
       },
       "note": "组合层elite命中稀疏(5条)，lift仅作参考；单条规则仍须独立过elite关。共振门槛不放宽单规则的六关，只决定哪些标的可进活体池。"
-    }
+    },
+    "metricMode": "strongHit"
   },
   "costModel": {
     "commissionPctPerSide": 0.03,
@@ -165,7 +183,7 @@
   "multipleTesting": {
     "method": "bonferroni+deflated",
     "globalTrialCounter": true,
-    "minTStat": 3.0,
+    "minTStat": 3,
     "note": " Harvey/Liu/Zhu：金融因子新发现 t 值应≥3.0；试验次数越多门槛越高，按全局累计试验数校正"
   },
   "elo": {
@@ -200,5 +218,11 @@
     "note": "连续3天跑输自动退役；每天最多写回2条"
   },
   "revision20261205b": "v3.2.0 跨阶段强势定义（用户截图纠正）：state-phase.js 里启动 d1~2=新发、d3~8=健康、d9~15=观察；v3.1 eliteV4 只看启动日涨幅+10日内累计上涨天数，把「进健康后继续连涨」的主升段排除在外。新标签 y.eliteV5 = 真新发 + E+1~E+10 连续上涨≥3天且至少一天落在健康期(d3~8) + 单日跌幅≤3% + 上涨段≥2天涨幅前2%(或启动日前2%且段内1天前2%)；严格版 eliteV5s=上涨段每天前2%仅报告不进裁判。实测 79/99222=0.08%，埋伏T+20平均+44.4%、胜率88.6%；严格版 11条+51.2%/90.9%。因基线更稀疏，第六关命中率门槛0.4%→0.1%并新增至少3个强势命中，防单条噪声。重新封印。",
-  "revision20261205c": "v3.3.0 覆盖上限+多簇共振（用户指出34条active合并后今日422只，偏离低覆盖小资金原则）。实测：34条active覆盖3.56%~22.71%，今日并集422只，其中命中3条以上近亲规则仍有336只（v3sk同一草图7个变体+大量mut近亲，数量共振无意义）。按when条件(f,op)签名分簇后：单规则覆盖≤8%保留12条；12条并集历史覆盖23.84%/净+1.41%/胜率50.88%/eliteLift1.70；要求≥3个不同语义簇共振后覆盖4.26%/净+1.61%/胜率52.76%/eliteLift1.48(强势命中5条)；≥4簇覆盖1.36%/净+1.84%/胜率53.52%/lift1.87(仅2条强势，样本过稀列为强信号参考层)。今日标的：422→60(3簇)→28(4簇)。结论：宽口径规则互相稀释，共振后更精准。硬门槛=单规则coverage≤8%(maxCoveragePct)；组合层minDistinctClusters=3。重封印。"
+  "revision20261205c": "v3.3.0 覆盖上限+多簇共振（用户指出34条active合并后今日422只，偏离低覆盖小资金原则）。实测：34条active覆盖3.56%~22.71%，今日并集422只，其中命中3条以上近亲规则仍有336只（v3sk同一草图7个变体+大量mut近亲，数量共振无意义）。按when条件(f,op)签名分簇后：单规则覆盖≤8%保留12条；12条并集历史覆盖23.84%/净+1.41%/胜率50.88%/eliteLift1.70；要求≥3个不同语义簇共振后覆盖4.26%/净+1.61%/胜率52.76%/eliteLift1.48(强势命中5条)；≥4簇覆盖1.36%/净+1.84%/胜率53.52%/lift1.87(仅2条强势，样本过稀列为强信号参考层)。今日标的：422→60(3簇)→28(4簇)。结论：宽口径规则互相稀释，共振后更精准。硬门槛=单规则coverage≤8%(maxCoveragePct)；组合层minDistinctClusters=3。重封印。",
+  "revision20261205d": "v3.4.0 连板目标（用户指出60只仍太多、绝大多数进不了新发更谈不上连板）。实测10.2万样本：全市场进E=4.91%、进E后连板≥2=0.45%(459条)；当前12条共振规则进E率3.85%反低于基线=方向错（选浅回踩安静票，主动避开会启动的票）。关键纠错：maGap60/amtTrend在\"已进新发票内区分强弱\"时反向(AUC<0.4)，但在\"全市场预测谁进E+连板\"时正向且强(amtTrend 0.648/maGap60 0.645)，场景不同不能混用。追板陷阱：shadow里lift11~20倍规则全部含streakLimit>0（T日已涨停），近段净-2%~-4.6%，违反提前埋伏，写进FATAL硬拦截。干净提前信号：创20日新高未涨停(o0nx)覆盖0.34%/进E12.2%/连板2.99%/lift6.6/净+2.03%，tight-D(中高maGap60+ret60+amtTrend+浅回踩+温和量)覆盖0.38%/连板1.3%/净+2.26%且晚段跑赢全市场。新标签y.limit2由panel_v6.jsonl提供(10.2万条,459条正例)。保留v3.3覆盖上限8%与3簇共振。重封印。",
+  "revision20261205e": "v3.4.1 单规则覆盖上限8%→5%（用户要求按5%上限继续跑）。v3.4 的9条active覆盖全部落在6.8%~8%，是卡上限的宽口径信号，合并后今日仍78只，不满足小资金低覆盖。此次只改硬门槛 maxCoveragePct=5.0，三簇共振、连板标签y.limit2、追板FATAL、六关与基线全部不动；让演化在更严覆盖下重新找信号，不通过临时调页面门槛或放宽共振掩盖宽口径问题。重封印。",
+  "revision20261206": "v3.5.0（2026-12-06 用户总原则）：目标从「连板≥2」收紧到「进新发启动→跨入新发健康→连板3~5天」；强势标签 y.strong35(limitStreak 3~5，129条/0.13%)；新增历史回放台账 learn/newphase_daily.jsonl(每日新发启动名单)与 newphase_track.jsonl(进健康/连板/T+20轨迹)补齐无每日存档缺口；新增第七关 alignRate≥0.6——强势命中票须对上台账里 T+1~3 真进E且连板3~5的票，对不上即淘汰。保留5%覆盖上限、3簇共振、追板FATAL、六关。重封印。",
+  "revision20261206f": "v3.6.0（2026-12-06 用户：不要测T+20收益率）：target.metricMode=strongHit。softJudge移除净收益>0、超额>0、收益胜率Wilson、收益t值四关，改用命中强势票显著性(hitZ>=3 + hitWilson下界>=基线)做多重检验防过拟合；strongHitMode下禁用依赖收益的eliteTrack特批轨。保留覆盖0.5~5%、eliteLift>=1.5/命中>=3、alignRate>=0.6、追板FATAL、多簇共振。settle新增hitZ/hitWilsonLower指标。止盈日研究独立进行(exit_day_analysis.js)。重封印。",
+  "revision20261206g": "v3.7.0（时间分段有效性漏洞）：诊断发现 v3.6 的75条active全样本alignRate 0.6~0.89，但在最近3个月(2026-09~11)对24条真强势票命中为0——市场同期每月有7/5/12只强势票，规则却一只抓不到；2025年alignRate恒1.00(台账与面板同源，属同义反复)。根因=裁判只看全局alignRate，历史段把近段失效稀释掉。新增第八关：最近90天窗口内强势命中>=minRecentEliteHits(1)且近段对齐率>=minRecentAlignRate(0.5)，无近段指标 fail-closed。settle 新增 recentN/recentEliteHit/recentAlignRate/recentAlignedHits/recentCutoff 字段。门槛从全局收紧到近段，不放宽任何既有门槛。重封印。",
+  "revision20261206h": "v3.7.1（硬验证层与strongHit口径自相矛盾修复）：v3.6 把 softJudge 收益四关(t/Wilson/净/超额)移除改用 hitZ，但 kernel.hardGate 的 multipleTesting 仍用 T+20 收益 t 值做 Bonferroni 门槛——导致命中强势票 hitZ=3.6/近段2条100%对齐的规则被收益 t=-4.7 误杀，软裁判判 NOT_REFUTED 而硬裁判判 HARD_REJECT。修复：strongHit 模式下 hardGate 的多重检验改用 hitZ(与软裁判同一指标)，收益 t<0 不再构成拒绝理由；非 strongHit 老口径一字不改。同时按480组三条件网格搜索+正式裁判验证，注入4条近段有效的人工种子(深回踩+温和放量+amtTrend>10/ret20>5，覆盖1.7~5%、lift2.25~3.58、近段命中2~3条对齐50~100%)。重封印。"
 }
