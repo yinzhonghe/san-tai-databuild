@@ -363,8 +363,12 @@ function run() {
     /* 2026-12-06 新增：中盘市值实盘筛选层。收紧项，不改宪法/历史回测口径。 */
     sizeFilter: { enabled: true, minNmcYi: SIZE_MIN, maxNmcYi: SIZE_MAX,
       todayBefore: todayAll.length, todayAfter: todaySigs.length,
+      /* v3.7.3：被剔除票保留完整特征/命中规则，供次日归因验证（信号票没涨停而剔除票涨停要能查原因）。 */
       excluded: todayAll.filter(function (s) { return !(num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX); })
-        .map(function (s) { return { name: s.name, nmc: s.nmc }; }),
+        .map(function (s) { return { date: s.date, code: s.code, name: s.name, ind: s.ind, nmc: s.nmc,
+          clusterCount: s.clusterCount, matchCount: s.matchCount, rule: s.rule,
+          allRules: s.allRules, sigClose: s.sigClose, f: s.f,
+          reason: !num(s.nmc) ? '市值缺失' : (s.nmc < SIZE_MIN ? '低于80亿(小盘)' : '超过300亿(大盘负富集)') }; }),
       basis: '离线10.2万样本：80~300亿连板lift3.07/净+3.91%/覆盖0.99%，>300亿负富集lift0.91，<80亿lift1.27；分年度2025/2026一致',
       limitation: 'nmc为2026-11-30快照非信号日历史市值（前视近似），仅作今日实盘选股约束，不进回测结算；历史账本保留全量未筛',
       note: '这是收紧筛选（剔除负富集蓝筹），不是放宽门槛凑数；规则六关与宪法封印均未改动' },
