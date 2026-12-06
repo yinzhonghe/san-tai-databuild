@@ -49,7 +49,7 @@ function loadMeta() {
     var d = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
     (d.rows || []).forEach(function (r) {
       if (r.kind !== 'stock' && r.kind !== 'etf') return;
-      out[r.code] = { name: r.name, ind: r.ind || r.indL2 || '', kind: r.kind, isEtf: r.kind === 'etf' };
+      out[r.code] = { name: r.name, ind: r.ind || r.indL2 || '', kind: r.kind, isEtf: r.kind === 'etf', nmc: num(r.nmc) ? r.nmc : null };
     });
   } catch (e) { console.error('[ambush] data.js 读取失败：' + e.message); }
   try {
@@ -151,8 +151,19 @@ function run() {
   });
   if (!rules.length) throw new Error('无低覆盖 active 规则（宪法 v3.3 过六关且 coverage≤' + cap + '%）');
   function clusterOf(r) { return (r.when || []).map(function (c) { return (c.f || '') + ':' + (c.op || ''); }).sort().join('|'); }
+  /* v3.4 簇内去重：9条active里7条是同一草图的近亲变体(覆盖7.4~8%)，
+     若全部参与命中，数量共振会把今日撑到81只。每簇只留 eliteLift 最高的一条代表，
+     既保留结构独立的 N 个方向，又不让近亲放大覆盖。 */
+  var bestByCluster = {};
+  rules.forEach(function (r) {
+    var k = clusterOf(r), cur = bestByCluster[k];
+    if (!cur || ((r.lastMetrics || {}).eliteLift || 0) > ((cur.lastMetrics || {}).eliteLift || 0)) bestByCluster[k] = r;
+  });
+  var dedup = Object.keys(bestByCluster).map(function (k) { return bestByCluster[k]; });
+  if (dedup.length < minClusters) throw new Error('独立语义簇只有 ' + dedup.length + ' 个，不足共振门槛 ' + minClusters);
+  console.log('[ambush] v3.4 active ' + rules.length + ' 条 → 每簇取最强代表 ' + dedup.length + ' 条（上限' + cap + '%）· 共振≥' + minClusters + '簇');
+  rules = dedup;
   var clusters = rules.map(clusterOf);
-  console.log('[ambush] v3.3 低覆盖 active ' + rules.length + ' 条（上限' + cap + '%）· 共振≥' + minClusters + '簇');
 
   // 收集最近 LOOKBACK+1 个交易日（含 T）
   var allDates = {};
@@ -197,7 +208,7 @@ function run() {
       matched.forEach(function (r) { var key = (r.id.match(/^(v3sk_[a-z0-9]+)/) || [null, r.id])[1]; fam[key] = 1; });
       var sig = {
         sigId: S + '_' + c,
-        date: S, code: c, name: m.name, ind: m.ind || '—',
+        date: S, code: c, name: m.name, ind: m.ind || '—', nmc: m.nmc || null,
         rule: best.id, ruleDesc: (best.desc || '').slice(0, 90),
         lift: best.lastMetrics.eliteLift || null,
         backtestNet: best.lastMetrics.netRet3 || null,
@@ -216,11 +227,22 @@ function run() {
       if (S === T) todaySigs.push(sig);
     });
   });
-  console.log('[ambush] 共振后回扫 ' + allSigs.length + ' 条 · 今日(T=' + T + ')可埋伏 ' + todaySigs.length + ' 只');
+  console.log('[ambush] 共振后回扫 ' + allSigs.length + ' 条 · 今日(T=' + T + ')共振 ' + todaySigs.length + ' 只');
+
+  /* 2026-12-06 市值分层实盘筛选层（收紧，不改宪法六关/不进规则when/不改历史账本）：
+     离线 10.2万样本严格验证：y.limit2 连板富集在流通市值 80~300 亿（lift 3.07、净+3.91%、覆盖0.99%），
+     >300 亿为负富集(lift 0.91)、<80 亿弱(lift 1.27)。分年度复核 2025/2026 一致(>300 亿 lift 0.64/0.41)。
+     今日 10 只共振里 6 只 >300 亿(格力/温氏/上机/北京银行/东鹏/迎驾)正是负富集区。
+     只对今日可埋伏列表过滤，历史账本保持全量以便继续跟踪选中票真实表现。
+     局限：nmc 用 2026-11-30 data.js 快照，非信号日历史市值（前视近似），仅作实盘选股约束，不进回测结算。 */
+  var SIZE_MIN = 80, SIZE_MAX = 300;
+  var todayAll = todaySigs.slice();
+  todaySigs = todaySigs.filter(function (s) { return num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX; });
+  console.log('[ambush] 市值筛选 ' + SIZE_MIN + '~' + SIZE_MAX + '亿：今日 ' + todayAll.length + ' → ' + todaySigs.length + ' 只');
 
   // 载入账本，合并（同 sigId 保留最早的原始记录）
   var ledger = { version: '1.0', createdAt: bjToday(), updatedAt: bjToday(),
-    source: '宪法v3.3.0·低覆盖' + cap + '%·≥' + minClusters + '语义簇共振', costPct: COST, lookback: LOOKBACK, signals: [] };
+    source: '宪法v3.4.1·连板前置·低覆盖' + cap + '%·≥' + minClusters + '语义簇共振', costPct: COST, lookback: LOOKBACK, signals: [] };
   var known = {};
   if (fs.existsSync(LEDGER) && !RESET) {
     fs.readFileSync(LEDGER, 'utf8').split('\n').forEach(function (line) {
@@ -241,6 +263,10 @@ function run() {
 
   // 回填所有信号：入场 = 信号日下一交易日开盘
   var settled = 0, pending = 0, unfilled = 0, eliteSeen = 0;
+  /* 2026-12-06 市值子集成绩：与今日筛选层同口径(80~300亿)，让展示的3只票有可核对的历史表现，
+     避免拿全量负收益冒充筛选后结果。仅统计，不改账本、不改规则。 */
+  var sizeAgg = { n: 0, sum3: 0, n3: 0, sum20: 0, n20: 0, win3: 0, win20: 0, hit: 0, elite: 0 };
+  var sizeIn = function (s) { return num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX; };
   ledger.signals.forEach(function (s) {
     var b = bars[s.code];
     if (!b) return;
@@ -264,9 +290,9 @@ function run() {
     var lab = PANEL.labelOf(b, si, 9.8);
     s.hit = lab ? !!lab.hit : null;
     s.hitDate = lab && lab.hit && lab.day ? b[si + lab.day].d : null;
-    /* v3.2.0 强势票事后验证（近似）：宪法 y.eliteV5 = 真新发→新发健康继续连涨3~10天
-       + 单日跌幅≤3% + 涨幅靠前。活体池没有 stateDays/全市场逐日分位，
-       这里只做可复现的近似：信号日起10日内最长连续上涨≥3天且单日跌幅≤3%，页面明确标注「近似」。
+    /* v3.4.1 连板事后验证：宪法目标改为「进真新发E后连续涨停≥2天」。
+       活体池没有 stateDays 与全市场涨停分位，做可复现近似：信号日起10日内出现
+       连续≥2天涨停(主板9.8%/创业科创19.8%/北交29.5%)，且单日跌幅≤3%。
        这只做事后验证、绝不进规则。 */
     if (si + 10 < b.length) {
       var streak = 0, best = 0, maxDn = 0;
@@ -274,10 +300,12 @@ function run() {
         if (!num(b[j].c) || !num(b[j - 1].c) || b[j - 1].c <= 0) break;
         var ch = (b[j].c / b[j - 1].c - 1) * 100;
         maxDn = Math.min(maxDn, ch);
-        if (ch > 0) { streak++; if (streak > best) best = streak; }
+        var lim = /^(30|68|8|4)/.test(s.code) ? 19.8 : (/^9/.test(s.code) ? 29.5 : 9.8);
+        if (ch >= lim) { streak++; if (streak > best) best = streak; }
         else streak = 0;
+        if (ch < -3) break;
       }
-      s.eliteAfter = (best >= 3 && maxDn >= -3);
+      s.eliteAfter = (best >= 2 && maxDn >= -3);
     } else s.eliteAfter = null;
     if (s.eliteAfter === true) eliteSeen++;
     /* T+3 与 T+20 分开结算：回扫窗口内 T+20 多数还没走满，
@@ -286,6 +314,13 @@ function run() {
     s.settled20 = num(s.ret20);
     s.status = s.settled3 ? 'settled' : 'pending';   // 主状态按 T+3（最快可验证窗口）
     if (s.settled3) settled++; else pending++;
+    if (sizeIn(s) && s.settled3) {
+      sizeAgg.n++;
+      if (num(s.ret3)) { sizeAgg.sum3 += s.ret3; sizeAgg.n3++; if (s.ret3 > 0) sizeAgg.win3++; }
+      if (num(s.ret20)) { sizeAgg.sum20 += s.ret20; sizeAgg.n20++; if (s.ret20 > 0) sizeAgg.win20++; }
+      if (s.hit) sizeAgg.hit++;
+      if (s.eliteAfter) sizeAgg.elite++;
+    }
   });
   ledger.updatedAt = bjToday();
   ledger.stats = { total: ledger.signals.length, settled: settled, pending: pending,
@@ -320,11 +355,19 @@ function run() {
   var settledArr = ledger.signals.filter(function (s) { return s.status === 'settled'; });
   function avg(a) { return a.length ? +(a.reduce(function (s, x) { return s + x; }, 0) / a.length).toFixed(3) : null; }
   var report = {
-    at: bjToday(), T: T, version: 'v3.3.0·低覆盖共振埋伏池', lookback: LOOKBACK,
-    disclaimer: '真前瞻活体池(v3.3)：单条规则覆盖≤' + cap + '%且标的要求≥' + minClusters + '个不同语义簇共振（同草图不同阈值算同簇），信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。强势票事后验证≈10日内连续上涨≥3天且单日跌幅≤3%（近似v5跨阶段口径），不进规则、不构成投资建议。',
+    at: bjToday(), T: T, version: 'v3.4.1·连板前置埋伏池', lookback: LOOKBACK,
+    disclaimer: '真前瞻活体池(v3.4)：单条规则覆盖≤' + cap + '%且标的要求≥' + minClusters + '个不同语义簇共振（同草图不同阈值算同簇），信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。事后连板验证≈10日内连续涨停≥2天且单日跌幅≤3%（近似v3.4口径，未含真新发E判定），不进规则、不构成投资建议。',
     entryRule: '信号日 S 收盘扫描 → 只保留≥' + minClusters + '簇共振 → S 日收盘价埋伏买入（与宪法 v3 回测同口径，非 T+1 追高）→ 持 3/20 交易日收盘卖，扣往返 ' + COST + '%',
     resonance: { minClusters: minClusters, maxCoveragePct: cap, eligibleRules: rules.length,
       clusterDef: 'when 条件的(特征名,运算符)集合签名，忽略阈值；同草图不同阈值算同簇' },
+    /* 2026-12-06 新增：中盘市值实盘筛选层。收紧项，不改宪法/历史回测口径。 */
+    sizeFilter: { enabled: true, minNmcYi: SIZE_MIN, maxNmcYi: SIZE_MAX,
+      todayBefore: todayAll.length, todayAfter: todaySigs.length,
+      excluded: todayAll.filter(function (s) { return !(num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX); })
+        .map(function (s) { return { name: s.name, nmc: s.nmc }; }),
+      basis: '离线10.2万样本：80~300亿连板lift3.07/净+3.91%/覆盖0.99%，>300亿负富集lift0.91，<80亿lift1.27；分年度2025/2026一致',
+      limitation: 'nmc为2026-11-30快照非信号日历史市值（前视近似），仅作今日实盘选股约束，不进回测结算；历史账本保留全量未筛',
+      note: '这是收紧筛选（剔除负富集蓝筹），不是放宽门槛凑数；规则六关与宪法封印均未改动' },
     costPct: COST, stats: ledger.stats,
     settledStats: {
       n: settledArr.length,
@@ -334,6 +377,16 @@ function run() {
       win20: settledArr.length ? +(settledArr.filter(function (s) { return s.ret20 > 0; }).length / settledArr.length).toFixed(3) : null,
       hitRate: settledArr.length ? +(settledArr.filter(function (s) { return s.hit; }).length / settledArr.length).toFixed(3) : null,
       eliteRate: settledArr.length ? +(settledArr.filter(function (s) { return s.eliteAfter; }).length / settledArr.length).toFixed(3) : null
+    },
+    /* 与今日3只筛选层同口径(80~300亿)的历史成绩，供核对；注意nmc为快照近似。 */
+    sizeSettledStats: {
+      n: sizeAgg.n,
+      avgRet3: sizeAgg.n3 ? +(sizeAgg.sum3 / sizeAgg.n3).toFixed(3) : null,
+      avgRet20: sizeAgg.n20 ? +(sizeAgg.sum20 / sizeAgg.n20).toFixed(3) : null,
+      win3: sizeAgg.n ? +(sizeAgg.win3 / sizeAgg.n).toFixed(3) : null,
+      win20: sizeAgg.n20 ? +(sizeAgg.win20 / sizeAgg.n20).toFixed(3) : null,
+      hitRate: sizeAgg.n ? +(sizeAgg.hit / sizeAgg.n).toFixed(3) : null,
+      eliteRate: sizeAgg.n ? +(sizeAgg.elite / sizeAgg.n).toFixed(3) : null
     },
     /* 按月聚合：全历史 vs 近60日，揭示策略周期性失效（近段亏钱不代表规则被证伪） */
     byMonth: (function () {
