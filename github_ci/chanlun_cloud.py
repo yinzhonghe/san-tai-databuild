@@ -258,6 +258,7 @@ def main():
                     code=code, name=NAMES.get(code, ''), sig_day=bd,
                     close=round(float(q[2]), 4),
                     chg=round((float(q[2]) / prev - 1) * 100, 3) if prev > 0 else None,
+                    bt=bt, bp=round(bp, 4),   # 2026-12-09：主表也走云端，需带买点类型/入场价
                     sell=selld,
                 ))
 
