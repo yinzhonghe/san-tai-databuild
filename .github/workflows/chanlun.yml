@@ -86,6 +86,8 @@ jobs:
             echo "无变更，跳过提交"
           else
             git commit -m "chanlun cloud $(date -u +%F) (${{ github.event.inputs.reason }})"
+            # data 分支可能被其他任务/本地同步并发更新，push 前先 rebase 避免 non-fast-forward 拒绝
+            git pull --rebase origin data || { echo "::error::rebase 失败"; exit 1; }
             git push
             echo "已推送到 data 分支"
           fi
