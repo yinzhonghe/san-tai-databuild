@@ -1,0 +1,91 @@
+name: 缠论候选池+卖点跟踪（云端·腾讯云SCF触发）
+
+# 触发：腾讯云 SCF santai-cron 每天 17:30 dispatch（北京时间，收盘后）
+# 数据：股票清单来自 data 分支 data.js（build.yml 每天更新）；日K用腾讯前复权接口自己抓。
+#       缠论 detect 在 github_ci/chanlun.py（随 main），纯日线无分钟共振。
+# 流程：checkout main → clone data 拿 data.js → python chanlun_cloud.py → 校验非空 → 推 data 分支。
+# 页面走 jsDelivr https://cdn.jsdelivr.net/gh/yinzhonghe/san-tai-databuild@data/chanlun_cloud_data.js 拉取。
+# 卖点每天更新：新出现的卖点自动补进台账。
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: '触发原因'
+        required: false
+        default: 'scf_daily'
+      max:
+        description: '只处理前N只（调试用，0=全量）'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chanlun-cloud
+  cancel-in-progress: false
+
+jobs:
+  chanlun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 同步 data.js（股票清单，data 分支）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 --branch data "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/cl_state 2>/dev/null
+          if [ -s /tmp/cl_state/data.js ]; then
+            cp /tmp/cl_state/data.js ./data.js
+            echo "已同步 data.js $(wc -c < data.js) bytes"
+          else
+            echo "data.js 同步失败，用 main 自带版本"
+          fi
+
+      - name: 跑缠论候选池+卖点跟踪（腾讯前复权日K，纯日线）
+        run: |
+          python github_ci/chanlun_cloud.py --threads 8 --max ${{ github.event.inputs.max || '0' }} 2>&1 | tail -40
+          echo "--- 产物 ---"
+          ls -lh chanlun_cloud_data.js
+
+      - name: 校验产物（非空 + 全局对象 + 字段）
+        run: |
+          test -s chanlun_cloud_data.js || { echo "::error::产物为空"; exit 1; }
+          python -c "
+import json
+s=open('chanlun_cloud_data.js',encoding='utf-8').read()
+d=json.loads(s[s.index('{'):s.rindex(';')])
+assert d.get('asOf') and d.get('candidates') is not None and d.get('stats',{}).get('overall',{}).get('n',0)>0, '字段缺失'
+print('校验通过 asOf=%s 候选=%d 已平仓=%d'%(d['asOf'],len(d['candidates']),d['nClosed']))
+"
+
+      - name: 推送产物到 data 分支
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/cl_state
+          git config user.name  "chanlun-bot"
+          git config user.email "chanlun-bot@users.noreply.github.com"
+          W="$GITHUB_WORKSPACE"
+          # 只推校验过的非空产物，绝不覆盖成 0 字节
+          if [ -s "$W/chanlun_cloud_data.js" ]; then
+            cp "$W/chanlun_cloud_data.js" ./
+            echo "已更新 chanlun_cloud_data.js"
+          fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无变更，跳过提交"
+          else
+            git commit -m "chanlun cloud $(date -u +%F) (${{ github.event.inputs.reason }})"
+            git push
+            echo "已推送到 data 分支"
+          fi
