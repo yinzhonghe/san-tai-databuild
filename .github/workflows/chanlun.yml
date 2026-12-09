@@ -60,13 +60,13 @@ jobs:
       - name: 校验产物（非空 + 全局对象 + 字段）
         run: |
           test -s chanlun_cloud_data.js || { echo "::error::产物为空"; exit 1; }
-          python -c "
-import json
-s=open('chanlun_cloud_data.js',encoding='utf-8').read()
-d=json.loads(s[s.index('{'):s.rindex(';')])
-assert d.get('asOf') and d.get('candidates') is not None and d.get('stats',{}).get('overall',{}).get('n',0)>0, '字段缺失'
-print('校验通过 asOf=%s 候选=%d 已平仓=%d'%(d['asOf'],len(d['candidates']),d['nClosed']))
-"
+          python - <<'PY'
+          import json
+          s = open('chanlun_cloud_data.js', encoding='utf-8').read()
+          d = json.loads(s[s.index('{'):s.rindex(';')])
+          assert d.get('asOf') and d.get('candidates') is not None and d.get('stats', {}).get('overall', {}).get('n', 0) > 0, '字段缺失'
+          print('校验通过 asOf=%s 候选=%d 已平仓=%d' % (d['asOf'], len(d['candidates']), d['nClosed']))
+          PY
 
       - name: 推送产物到 data 分支
         env:
