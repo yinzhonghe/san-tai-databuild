@@ -1,6 +1,8 @@
 name: 缠论候选池+卖点跟踪（云端·腾讯云SCF触发）
 
-# 触发：腾讯云 SCF santai-cron 每天 17:30 dispatch（北京时间，收盘后）
+# 触发：①腾讯云 SCF santai-cron 每天 17:30 dispatch（北京时间，收盘后）；
+#       ②GitHub schedule 每天 15:35（UTC 07:35）作为更早的兜底，避免用户下午看到旧数据。
+#       两条路都跑同一份幂等守卫：当天产物已存在就整条跳过，重复触发不会重算/重发。
 # 数据：股票清单来自 data 分支 data.js（build.yml 每天更新）；日K用腾讯前复权接口自己抓。
 #       缠论 detect 在 github_ci/chanlun.py（随 main），纯日线无分钟共振。
 # 流程：checkout main → clone data 拿 data.js → python chanlun_cloud.py → 校验非空 → 推 data 分支。
@@ -18,6 +20,9 @@ on:
         description: '只处理前N只（调试用，0=全量）'
         required: false
         default: '0'
+  schedule:
+    # 北京时间 15:35 = UTC 07:35；幂等守卫保证与 SCF 17:30 不重复计算。
+    - cron: '35 7 * * *'
 
 permissions:
   contents: write
@@ -51,13 +56,39 @@ jobs:
             echo "data.js 同步失败，用 main 自带版本"
           fi
 
+      # 幂等守卫：北京时间当天产物已存在就整条跳过，SCF 17:30 与 schedule 15:35 只跑一次。
+      - name: 当日产物已存在则跳过
+        id: fresh
+        run: |
+          TODAY=$(TZ=Asia/Shanghai date +%F)
+          ASOF=$(python - <<'PY'
+          import json, os
+          p = '/tmp/cl_state/chanlun_cloud_data.js'
+          if not os.path.exists(p):
+              print('')
+          else:
+              s = open(p, encoding='utf-8').read()
+              d = json.loads(s[s.index('{'):s.rindex(';')])
+              print(d.get('asOf', ''))
+          PY
+          )
+          echo "北京时间今天=$TODAY data分支产物asOf=$ASOF"
+          if [ "$ASOF" = "$TODAY" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "当天产物已生成，跳过重算与推送"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 跑缠论候选池+卖点跟踪（腾讯前复权日K，纯日线）
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           python github_ci/chanlun_cloud.py --threads 8 --max ${{ github.event.inputs.max || '0' }} 2>&1 | tail -40
           echo "--- 产物 ---"
           ls -lh chanlun_cloud_data.js
 
       - name: 校验产物（非空 + 全局对象 + 字段）
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           test -s chanlun_cloud_data.js || { echo "::error::产物为空"; exit 1; }
           python - <<'PY'
@@ -69,6 +100,7 @@ jobs:
           PY
 
       - name: 推送产物到 data 分支
+        if: steps.fresh.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
