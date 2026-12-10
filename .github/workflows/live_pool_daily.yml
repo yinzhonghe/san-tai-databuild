@@ -55,6 +55,15 @@ jobs:
           else
             echo "::error::data 分支缺 live_shards/，无法运行"; exit 1
           fi
+          # 2026-12-10 门禁：分片必须非空且 gzip 可解压，杜绝 0 字节分片被当正常数据
+          node -e "
+          const fs=require('fs'),z=require('zlib');
+          const bad=fs.readdirSync('.').filter(x=>/^ohlc_v2_p[0-7]\.json\.gz$/.test(x)).filter(f=>{
+            try { const b=fs.readFileSync(f); if(b.length<100000) return true; z.gunzipSync(b); return false; } catch(e){ return true; }
+          });
+          if(bad.length){ console.error('::error::分片损坏/0字节: '+bad.join(',')); process.exit(1); }
+          console.log('分片完整性校验通过');
+          " || exit 1
           # 快跑账本在 learn/evolve/ 根目录，板块⑦白话日志要读它
           [ -f "/tmp/lp_state/learn/evolve/fastlane_log.jsonl" ] && cp "/tmp/lp_state/learn/evolve/fastlane_log.jsonl" learn/evolve/ && echo "已同步 fastlane_log.jsonl"
           # 活体池状态 + 报告依赖（报告必须读到 facts/models/verified，否则生成空报告）
@@ -103,11 +112,21 @@ jobs:
         run: |
           # 账本沿用 data 分支上一版（近60日明细），保证跨日累积不丢
           [ -f /tmp/lp_state/learn/evolve/ambush_ledger.jsonl ] && cp /tmp/lp_state/learn/evolve/ambush_ledger.jsonl learn/evolve/ || echo "无历史账本，从首次生成开始"
-          node tools/evolve/ambush_pool.js 2>&1 | tail -10 || echo "::warning::埋伏池生成失败，保留上一版"
-          if [ -s ambush_pool.js ] && node -e "global.window={};require('./ambush_pool.js');if(!window.AB_AMBUSH_POOL||!window.AB_AMBUSH_POOL.today)process.exit(1)"; then
-            echo "埋伏池报告有效：今日可埋伏 $(node -e "global.window={};require('./ambush_pool.js');process.stdout.write(String(window.AB_AMBUSH_POOL.today.length))") 只"
+          node tools/evolve/ambush_pool.js 2>&1 | tail -20 || echo "::warning::埋伏池生成失败，保留上一版"
+          # 2026-12-10 门禁：产物 T 必须等于 data.js asOf（最新交易日），否则陈旧数据静默上线
+          if [ -s ambush_pool.js ] && node -e "
+          global.window={};require('./ambush_pool.js');
+          const A=window.AB_AMBUSH_POOL;
+          if(!A||!A.today) process.exit(2);
+          const ds=require('fs').readFileSync('data.js','utf8');
+          const m=ds.match(/\"asOf\"\s*:\s*\"(\d{4}-\d{2}-\d{2})\"/);
+          const asof=m&&m[1];
+          console.log('埋伏池 T='+A.T+' 展示信号日='+A.signalDate+' data.js asOf='+asof+' 今日共振='+A.today.filter(x=>x.date===A.T).length);
+          if(asof && A.T < asof){ console.error('::error::埋伏池 T('+A.T+') 落后 data.js asOf('+asof+')，本轮不推送'); process.exit(3); }
+          "; then
+            echo "埋伏池报告有效：展示 $(node -e "global.window={};require('./ambush_pool.js');process.stdout.write(String(window.AB_AMBUSH_POOL.today.length))") 只"
           else
-            echo "::warning::埋伏池报告无效，本轮不推送"
+            echo "::error::埋伏池报告无效或陈旧，本轮不推送（不伪造 success）"
             rm -f ambush_pool.js
           fi
 
