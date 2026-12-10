@@ -37,6 +37,43 @@ function maAt(a, e, k) {
   return s / k;
 }
 
+// 进入时间：逐日重放「超跌筛选」与「反弹≥5%」两个条件，取各自最近一段连续满足区间的起始日。
+// 全部只用截至当日的收盘价（无未来数据）；入池=同时满足 跌≥45% + 曾翻倍，满足入场=在池内且反弹≥5%。
+function entryDates(arr) {
+  const n = arr.length;
+  const dt = arr.map(function (b) { return b[0]; });
+  const cl = arr.map(function (b) { return b[1]; });
+  const inPool = new Array(n).fill(false);
+  const ready = new Array(n).fill(false);
+  for (let i = 249; i < n; i++) {
+    let hi = -Infinity, lo = Infinity;
+    for (let j = i - 249; j <= i; j++) { if (cl[j] > hi) hi = cl[j]; if (cl[j] < lo) lo = cl[j]; }
+    if (!(hi > 0) || !(lo > 0)) continue;
+    const drop = cl[i] / hi - 1;          // ≤ -45%
+    const surge = hi / lo - 1;           // ≥ +100%
+    if (drop > -0.45 || surge < 1) continue;
+    inPool[i] = true;
+    let lo20 = Infinity;
+    for (let j = Math.max(0, i - 19); j <= i; j++) if (cl[j] < lo20) lo20 = cl[j];
+    ready[i] = lo20 > 0 && cl[i] / lo20 - 1 >= ENTRY_REBOUND / 100;
+  }
+  function lastRunStart(flag) {
+    let end = -1;
+    for (let i = n - 1; i >= 0; i--) if (flag[i]) { end = i; break; }
+    if (end < 0) return -1;
+    let s = end;
+    while (s > 0 && flag[s - 1]) s--;
+    return s;
+  }
+  const ps = lastRunStart(inPool), rs = lastRunStart(ready);
+  return {
+    poolDate: ps >= 0 ? dt[ps] : '',
+    readyDate: rs >= 0 ? dt[rs] : '',
+    readyDays: rs >= 0 ? n - rs : 0,
+    poolDays: ps >= 0 ? n - ps : 0
+  };
+}
+
 const pool = [];
 Object.keys(H.bars).forEach(function (code) {
   const it = info[code] || {};
@@ -125,6 +162,8 @@ picked.forEach(function (x, i) {
     + x.stopPrice.toFixed(2).padStart(7) + '  ' + x.state);
 });
 
+picked.forEach(function (x) { x.entryDates = entryDates(H.bars[x.code] || []); });
+
 const ready = picked.filter(function (x) { return x.ready; });
 console.log('\n当前已满足入场信号（反弹≥5%）：%d 只', ready.length);
 console.log('尚在等待（反弹<5%）：%d 只', picked.length - ready.length);
@@ -143,7 +182,8 @@ var pageData = {
     dropMin: 45, surgeMin: 100, entryRebound: ENTRY_REBOUND,
     stop: STOP_PCT, hold: HOLD_DAYS, expect: 6.31, samples: 1300000
   },
-  items: picked.map(function (x) {
+    items: picked.map(function (x) {
+    var E = x.entryDates;
     return {
       code: x.code, name: x.name, ind: x.ind, state: x.state,
       px: +x.px.toFixed(2), drop: +x.drop.toFixed(1), surge: +x.surge.toFixed(0),
@@ -153,7 +193,10 @@ var pageData = {
       ma60: x.ma60 ? +x.ma60.toFixed(2) : null,
       entryTarget: +(x.lo20 * (1 + ENTRY_REBOUND / 100)).toFixed(2),  // 需涨到这个价才触发入场
       stopPrice: +x.stopPrice.toFixed(2),
-      stopFromEntry: +(x.lo20 * (1 + ENTRY_REBOUND / 100) * (1 - STOP_PCT / 100)).toFixed(2)
+      stopFromEntry: +(x.lo20 * (1 + ENTRY_REBOUND / 100) * (1 - STOP_PCT / 100)).toFixed(2),
+      // 进入时间：从历史日K逐日重放得出（无未来数据），供卡片显示「什么时候进入的」
+      poolDate: E.poolDate, readyDate: E.readyDate,
+      poolDays: E.poolDays, readyDays: E.readyDays
     };
   })
 };
