@@ -113,16 +113,28 @@ jobs:
                 || echo "data 分支暂无 $f，跳过"
             done
             # 精简行情分片（livepool 增量更新后推回），保持页面与本地更新数据源一致
+            # 2026-12-10 修复：分片约1.3MB，contents API 对 >1MB 返回空 content，
+            # base64.b64decode(空) 写出 0 字节文件再强推，把好分片覆盖成 0 字节
+            # （12-09 云端埋伏池扫描全报 unexpected end of file 的根因）。
+            # 改用 git blobs API：先取 SHA，再 blobs/{sha} 拉 base64（支持大文件）；落盘后校验非空+gzip 可解压。
             mkdir -p /tmp/pub/live_shards
             SHARDS=$(curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
               "https://api.github.com/repos/${{ github.repository }}/contents/live_shards?ref=data" \
               | python -c "import sys,json;d=json.load(sys.stdin);print(' '.join(x['name'] for x in d if x['name'].endswith('.json.gz')))" 2>/dev/null || echo "")
             for s in $SHARDS; do
-              curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              SHA=$(curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/live_shards/$s?ref=data" \
-                | python -c "import sys,json,base64;d=json.load(sys.stdin);open('/tmp/pub/live_shards/$s','wb').write(base64.b64decode(d['content']))" \
-                || echo "data 分支暂无分片 $s，跳过"
+                | python -c "import sys,json;print(json.load(sys.stdin).get('sha',''))" 2>/dev/null || echo "")
+              [ -n "$SHA" ] || { echo "::warning::分片 $s 无 SHA，跳过"; continue; }
+              curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${{ github.repository }}/git/blobs/$SHA" \
+                | python -c "import sys,json,base64,gzip;d=json.load(sys.stdin);b=base64.b64decode(d['content']);gzip.decompress(b);assert len(b)>100000,'too small';open('/tmp/pub/live_shards/$s','wb').write(b)" \
+                || { echo "::warning::分片 $s 拉取/校验失败，跳过（不写 0 字节）"; rm -f "/tmp/pub/live_shards/$s"; }
             done
+            BAD=$(find /tmp/pub/live_shards -name '*.json.gz' -size -100k | wc -l)
+            [ "$BAD" -eq 0 ] || echo "::error::仍有 $BAD 个分片小于100KB，终止发布避免覆盖好数据"; [ "$BAD" -eq 0 ] || exit 1
+            echo "已保留有效分片：$(ls -lh /tmp/pub/live_shards/*.json.gz 2>/dev/null | wc -l) 个"
             ls -lh /tmp/pub/ | head -30
             cd /tmp/pub
             git init -q
