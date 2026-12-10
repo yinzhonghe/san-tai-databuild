@@ -1,5 +1,5 @@
 window.AB_SIGNAL_VERIFY = {
-  "verifyDate": "20261210154239",
+  "verifyDate": "20261210161439",
   "signalDate": "2026-12-04",
   "signalClose": {
     "resonance": 19,
@@ -18,7 +18,7 @@ window.AB_SIGNAL_VERIFY = {
     "isLimitUp": false,
     "isBigUp": false,
     "price": 13.52,
-    "quoteTime": "20261210154239",
+    "quoteTime": "20261210161439",
     "sigClose": 15.88,
     "clusterCount": 3,
     "f": {
@@ -43,7 +43,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 8.75,
-      "quoteTime": "20261210154255",
+      "quoteTime": "20261210161455",
       "sigClose": 7.059,
       "clusterCount": 3,
       "f": {
@@ -67,7 +67,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 116.93,
-      "quoteTime": "20261210154247",
+      "quoteTime": "20261210161500",
       "sigClose": 118.4704,
       "clusterCount": 3,
       "f": {
@@ -91,7 +91,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 8.17,
-      "quoteTime": "20261210154238",
+      "quoteTime": "20261210161456",
       "sigClose": 7.74,
       "clusterCount": 3,
       "f": {
@@ -115,7 +115,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 51.92,
-      "quoteTime": "20261210154236",
+      "quoteTime": "20261210161436",
       "sigClose": 69.2184,
       "clusterCount": 3,
       "f": {
@@ -139,7 +139,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 21.72,
-      "quoteTime": "20261210154235",
+      "quoteTime": "20261210161456",
       "sigClose": 23.9637,
       "clusterCount": 3,
       "f": {
@@ -163,7 +163,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 9.33,
-      "quoteTime": "20261210154249",
+      "quoteTime": "20261210161449",
       "sigClose": 9.4559,
       "clusterCount": 3,
       "f": {
@@ -187,7 +187,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 35.22,
-      "quoteTime": "20261210154248",
+      "quoteTime": "20261210161448",
       "sigClose": 35.45,
       "clusterCount": 3,
       "f": {
@@ -211,7 +211,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 90.02,
-      "quoteTime": "20261210154245",
+      "quoteTime": "20261210161445",
       "sigClose": 84.5526,
       "clusterCount": 3,
       "f": {
@@ -235,7 +235,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 280.81,
-      "quoteTime": "20261210154233",
+      "quoteTime": "20261210161433",
       "sigClose": 316.4249,
       "clusterCount": 3,
       "f": {
@@ -259,7 +259,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 4.33,
-      "quoteTime": "20261210154245",
+      "quoteTime": "20261210161445",
       "sigClose": 5.1438,
       "clusterCount": 3,
       "f": {
@@ -283,7 +283,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 15.72,
-      "quoteTime": "20261210154200",
+      "quoteTime": "20261210161500",
       "sigClose": 16.2324,
       "clusterCount": 3,
       "f": {
@@ -307,7 +307,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 11.69,
-      "quoteTime": "20261210154232",
+      "quoteTime": "20261210161432",
       "sigClose": 11.54,
       "clusterCount": 3,
       "f": {
@@ -331,7 +331,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 24.01,
-      "quoteTime": "20261210154239",
+      "quoteTime": "20261210161458",
       "sigClose": 19.74,
       "clusterCount": 3,
       "f": {
@@ -355,7 +355,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 8.51,
-      "quoteTime": "20261210154254",
+      "quoteTime": "20261210161454",
       "sigClose": 8.6454,
       "clusterCount": 3,
       "f": {
@@ -379,7 +379,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 27,
-      "quoteTime": "20261210154252",
+      "quoteTime": "20261210161458",
       "sigClose": 28.9323,
       "clusterCount": 3,
       "f": {
@@ -403,7 +403,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 24.7,
-      "quoteTime": "20261210154230",
+      "quoteTime": "20261210161430",
       "sigClose": 22.7,
       "clusterCount": 3,
       "f": {
@@ -427,7 +427,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": false,
       "price": 20.5,
-      "quoteTime": "20261210154230",
+      "quoteTime": "20261210161430",
       "sigClose": 21.67,
       "clusterCount": 3,
       "f": {
@@ -451,7 +451,7 @@ window.AB_SIGNAL_VERIFY = {
       "isLimitUp": false,
       "isBigUp": true,
       "price": 7.33,
-      "quoteTime": "20261210154215",
+      "quoteTime": "20261210161415",
       "sigClose": 6.5487,
       "clusterCount": 3,
       "f": {
