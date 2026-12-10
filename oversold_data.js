@@ -28,7 +28,11 @@ window.AB_OVERSOLD = {
    "ma60": 46.08,
    "entryTarget": 30.21,
    "stopPrice": 26.47,
-   "stopFromEntry": 27.79
+   "stopFromEntry": 27.79,
+   "poolDate": "2026-06-15",
+   "readyDate": "2026-11-27",
+   "poolDays": 120,
+   "readyDays": 8
   },
   {
    "code": "300779.SZ",
@@ -45,7 +49,11 @@ window.AB_OVERSOLD = {
    "ma60": 82.79,
    "entryTarget": 47.33,
    "stopPrice": 45.99,
-   "stopFromEntry": 43.55
+   "stopFromEntry": 43.55,
+   "poolDate": "2025-12-30",
+   "readyDate": "2026-11-25",
+   "poolDays": 228,
+   "readyDays": 11
   },
   {
    "code": "603358.SH",
@@ -62,7 +70,11 @@ window.AB_OVERSOLD = {
    "ma60": 101.69,
    "entryTarget": 54.2,
    "stopPrice": 48.05,
-   "stopFromEntry": 49.86
+   "stopFromEntry": 49.86,
+   "poolDate": "2026-11-20",
+   "readyDate": "2026-12-08",
+   "poolDays": 14,
+   "readyDays": 2
   },
   {
    "code": "688661.SH",
@@ -79,7 +91,11 @@ window.AB_OVERSOLD = {
    "ma60": 133.59,
    "entryTarget": 75.65,
    "stopPrice": 75.23,
-   "stopFromEntry": 69.6
+   "stopFromEntry": 69.6,
+   "poolDate": "2026-10-22",
+   "readyDate": "2026-11-27",
+   "poolDays": 35,
+   "readyDays": 9
   },
   {
    "code": "688613.SH",
@@ -96,7 +112,11 @@ window.AB_OVERSOLD = {
    "ma60": 13.46,
    "entryTarget": 6.25,
    "stopPrice": 6.52,
-   "stopFromEntry": 5.75
+   "stopFromEntry": 5.75,
+   "poolDate": "2026-11-03",
+   "readyDate": "2026-11-27",
+   "poolDays": 27,
+   "readyDays": 9
   },
   {
    "code": "300756.SZ",
@@ -113,7 +133,11 @@ window.AB_OVERSOLD = {
    "ma60": 109.36,
    "entryTarget": 63.45,
    "stopPrice": 56.77,
-   "stopFromEntry": 58.38
+   "stopFromEntry": 58.38,
+   "poolDate": "2026-10-26",
+   "readyDate": "2026-12-08",
+   "poolDays": 33,
+   "readyDays": 2
   },
   {
    "code": "688766.SH",
@@ -130,7 +154,11 @@ window.AB_OVERSOLD = {
    "ma60": 1156.64,
    "entryTarget": 733.48,
    "stopPrice": 751.01,
-   "stopFromEntry": 674.8
+   "stopFromEntry": 674.8,
+   "poolDate": "2026-08-21",
+   "readyDate": "2026-11-27",
+   "poolDays": 73,
+   "readyDays": 9
   },
   {
    "code": "688668.SH",
@@ -147,7 +175,11 @@ window.AB_OVERSOLD = {
    "ma60": 214.04,
    "entryTarget": 121.35,
    "stopPrice": 123.03,
-   "stopFromEntry": 111.64
+   "stopFromEntry": 111.64,
+   "poolDate": "2026-09-24",
+   "readyDate": "2026-11-27",
+   "poolDays": 49,
+   "readyDays": 9
   },
   {
    "code": "603668.SH",
@@ -164,7 +196,11 @@ window.AB_OVERSOLD = {
    "ma60": 12.85,
    "entryTarget": 7.94,
    "stopPrice": 7.34,
-   "stopFromEntry": 7.3
+   "stopFromEntry": 7.3,
+   "poolDate": "2026-10-12",
+   "readyDate": "2026-12-08",
+   "poolDays": 43,
+   "readyDays": 2
   },
   {
    "code": "688308.SH",
@@ -181,7 +217,11 @@ window.AB_OVERSOLD = {
    "ma60": 88.59,
    "entryTarget": 60.1,
    "stopPrice": 59.73,
-   "stopFromEntry": 55.29
+   "stopFromEntry": 55.29,
+   "poolDate": "2026-07-17",
+   "readyDate": "2026-11-27",
+   "poolDays": 98,
+   "readyDays": 9
   },
   {
    "code": "003036.SZ",
@@ -198,7 +238,11 @@ window.AB_OVERSOLD = {
    "ma60": 37.22,
    "entryTarget": 26.69,
    "stopPrice": 25.11,
-   "stopFromEntry": 24.56
+   "stopFromEntry": 24.56,
+   "poolDate": "2026-09-24",
+   "readyDate": "2026-12-08",
+   "poolDays": 49,
+   "readyDays": 2
   },
   {
    "code": "603516.SH",
@@ -215,7 +259,11 @@ window.AB_OVERSOLD = {
    "ma60": 129.02,
    "entryTarget": 88.32,
    "stopPrice": 88.37,
-   "stopFromEntry": 81.25
+   "stopFromEntry": 81.25,
+   "poolDate": "2026-05-08",
+   "readyDate": "2026-11-23",
+   "poolDays": 147,
+   "readyDays": 13
   },
   {
    "code": "300069.SZ",
@@ -232,7 +280,11 @@ window.AB_OVERSOLD = {
    "ma60": 43.06,
    "entryTarget": 30.27,
    "stopPrice": 29.13,
-   "stopFromEntry": 27.85
+   "stopFromEntry": 27.85,
+   "poolDate": "2026-08-21",
+   "readyDate": "2026-11-27",
+   "poolDays": 73,
+   "readyDays": 9
   },
   {
    "code": "301373.SZ",
@@ -249,7 +301,11 @@ window.AB_OVERSOLD = {
    "ma60": 90.5,
    "entryTarget": 61.9,
    "stopPrice": 58.72,
-   "stopFromEntry": 56.95
+   "stopFromEntry": 56.95,
+   "poolDate": "2026-10-16",
+   "readyDate": "2026-11-27",
+   "poolDays": 39,
+   "readyDays": 9
   }
  ]
 };
