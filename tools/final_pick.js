@@ -164,6 +164,34 @@ picked.forEach(function (x, i) {
 
 picked.forEach(function (x) { x.entryDates = entryDates(H.bars[x.code] || []); });
 
+// 价格口径：hist.json.gz 里em源是前复权、腾讯兜底是后复权，直接当「现价」显示会偏离真实盘面价。
+// 用 data.js 的未复权 closes 末端价与同一根K的复权价求比例，把页面展示的价格水平统一换成真实价。
+// 筛选用的 drop/surge/rebound 是比例，保持不变（回测口径不动）。
+picked.forEach(function (x) {
+  const arr = H.bars[x.code] || [];
+  const adj = arr.length ? arr[arr.length - 1][1] : 0;
+  const row = info[x.code] || {};
+  const rc = Array.isArray(row.closes) ? row.closes.map(Number).filter(function (v) { return v > 0; }) : [];
+  const real = rc.length ? rc[rc.length - 1] : 0;
+  if (adj > 0 && real > 0) {
+    x.priceScale = real / adj;
+    x.pxReal = real;
+  } else {
+    x.priceScale = 1;
+    x.pxReal = x.px;
+  }
+  // 20日低点/均线优先用 data.js 的未复权真实收盘直接算，只有缺数据时才用复权价按比例折算
+  function realMa(k) {
+    if (rc.length < k) return null;
+    let s = 0;
+    for (let i = rc.length - k; i < rc.length; i++) s += rc[i];
+    return s / k;
+  }
+  x.lo20Real = rc.length >= 20 ? Math.min.apply(null, rc.slice(-20)) : x.lo20 * x.priceScale;
+  x.ma20Real = realMa(20) != null ? realMa(20) : (x.ma20 ? x.ma20 * x.priceScale : null);
+  x.ma60Real = realMa(60) != null ? realMa(60) : (x.ma60 ? x.ma60 * x.priceScale : null);
+});
+
 const ready = picked.filter(function (x) { return x.ready; });
 console.log('\n当前已满足入场信号（反弹≥5%）：%d 只', ready.length);
 console.log('尚在等待（反弹<5%）：%d 只', picked.length - ready.length);
@@ -186,14 +214,15 @@ var pageData = {
     var E = x.entryDates;
     return {
       code: x.code, name: x.name, ind: x.ind, state: x.state,
-      px: +x.px.toFixed(2), drop: +x.drop.toFixed(1), surge: +x.surge.toFixed(0),
+      // 真实盘面价（未复权）；复权价只用于筛选，不再当「现价」展示
+      px: +x.pxReal.toFixed(2), drop: +x.drop.toFixed(1), surge: +x.surge.toFixed(0),
       rebound: +x.rebound.toFixed(1), boardN: boardN[x.ind] || 0,
       ready: !!x.ready,
-      ma20: x.ma20 ? +x.ma20.toFixed(2) : null,
-      ma60: x.ma60 ? +x.ma60.toFixed(2) : null,
-      entryTarget: +(x.lo20 * (1 + ENTRY_REBOUND / 100)).toFixed(2),  // 需涨到这个价才触发入场
-      stopPrice: +x.stopPrice.toFixed(2),
-      stopFromEntry: +(x.lo20 * (1 + ENTRY_REBOUND / 100) * (1 - STOP_PCT / 100)).toFixed(2),
+      ma20: x.ma20Real ? +x.ma20Real.toFixed(2) : null,
+      ma60: x.ma60Real ? +x.ma60Real.toFixed(2) : null,
+      entryTarget: +(x.lo20Real * (1 + ENTRY_REBOUND / 100)).toFixed(2),  // 需涨到这个价才触发入场
+      stopPrice: +(x.pxReal * (1 - STOP_PCT / 100)).toFixed(2),
+      stopFromEntry: +(x.lo20Real * (1 + ENTRY_REBOUND / 100) * (1 - STOP_PCT / 100)).toFixed(2),
       // 进入时间：从历史日K逐日重放得出（无未来数据），供卡片显示「什么时候进入的」
       poolDate: E.poolDate, readyDate: E.readyDate,
       poolDays: E.poolDays, readyDays: E.readyDays
