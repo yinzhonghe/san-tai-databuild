@@ -181,7 +181,7 @@ function run() {
   function dateOf(c, i) { return bars[c] && bars[c][i] ? bars[c][i].d : ''; }
 
   // 扫描所有信号日
-  var todaySigs = [], allSigs = [];
+  var allSigs = [];
   codes.forEach(function (c) {
     var m = meta[c], b = bars[c];
     if (/ST|退|\*/.test(String(m.name || ''))) return;
@@ -208,7 +208,7 @@ function run() {
       matched.forEach(function (r) { var key = (r.id.match(/^(v3sk_[a-z0-9]+)/) || [null, r.id])[1]; fam[key] = 1; });
       var sig = {
         sigId: S + '_' + c,
-        date: S, code: c, name: m.name, ind: m.ind || '—', nmc: m.nmc || null,
+        date: S, entryDate: S, code: c, name: m.name, ind: m.ind || '—', nmc: m.nmc || null,
         rule: best.id, ruleDesc: (best.desc || '').slice(0, 90),
         lift: best.lastMetrics.eliteLift || null,
         backtestNet: best.lastMetrics.netRet3 || null,
@@ -224,18 +224,30 @@ function run() {
              volRamp: num(f.volRamp) ? +f.volRamp.toFixed(4) : null }
       };
       allSigs.push(sig);
-      if (S === T) todaySigs.push(sig);
     });
   });
-  console.log('[ambush] 共振后回扫 ' + allSigs.length + ' 条 · 今日(T=' + T + ')共振 ' + todaySigs.length + ' 只');
+  /* 2026-12-09 用户要「进入时间」列：若最新交易日无 3 簇共振（12-05~12-08 实测为 0），
+     展示池自动回退到最近一个真有信号的交易日，并显式写 entryDate / signalDate / signalStale，
+     绝不把旧信号冒充今日信号；账本/历史统计仍按全量真实日期。 */
+  var sigDateSet = {};
+  allSigs.forEach(function (s) { sigDateSet[s.date] = 1; });
+  var sigDates = Object.keys(sigDateSet).filter(function (d) { return d <= T; }).sort();
+  var signalDate = sigDates.length ? sigDates[sigDates.length - 1] : T;
+  var signalStale = signalDate !== T;
+  var todaySigs = allSigs.filter(function (s) { return s.date === signalDate; });
+  console.log('[ambush] 共振后回扫 ' + allSigs.length + ' 条 · 最新交易日 T=' + T + ' 共振 ' + allSigs.filter(function (s) { return s.date === T; }).length
+    + ' 只 · 展示信号日 ' + signalDate + ' 共振 ' + todaySigs.length + ' 只' + (signalStale ? '（非今日，已显式标注）' : ''));
 
-  /* 2026-12-06 市值分层实盘筛选层（收紧，不改宪法六关/不进规则when/不改历史账本）：
-     离线 10.2万样本严格验证：y.limit2 连板富集在流通市值 80~300 亿（lift 3.07、净+3.91%、覆盖0.99%），
-     >300 亿为负富集(lift 0.91)、<80 亿弱(lift 1.27)。分年度复核 2025/2026 一致(>300 亿 lift 0.64/0.41)。
-     今日 10 只共振里 6 只 >300 亿(格力/温氏/上机/北京银行/东鹏/迎驾)正是负富集区。
+  /* 市值分层实盘筛选层（2026-12-09 用户要求放开下限，不改宪法六关/不进规则when/不改历史账本）：
+     原口径 80~300 亿：依据旧标签 y.limit2（连板≥2）的离线 10.2万样本（lift 3.07）。
+     2026-12-09 用户看 §⑤ 市值复核表（当前目标 y.strong35，连板3~5）后指出：
+     强势票 74% 在 80 亿以下、20~50 亿 lift1.46 / 50~80 亿 lift1.32 均为富集，
+     原筛选砍掉的正是强势票最密集区间。故按用户要求把下限放开到 0（保留 >300 亿负富集上限）。
+     ⚠ 诚实留痕：这只是展示/实盘选股口径调整，不是规则变强——埋伏账本显示 20~80 亿档启动命中率
+     20.52% 反而低于 80~300 亿档 22.41%，今日池从 1 只扩到多只不等于命中率提升，绝不据此改宪法门槛。
      只对今日可埋伏列表过滤，历史账本保持全量以便继续跟踪选中票真实表现。
      局限：nmc 用 2026-11-30 data.js 快照，非信号日历史市值（前视近似），仅作实盘选股约束，不进回测结算。 */
-  var SIZE_MIN = 80, SIZE_MAX = 300;
+  var SIZE_MIN = 0, SIZE_MAX = 300;
   var todayAll = todaySigs.slice();
   todaySigs = todaySigs.filter(function (s) { return num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX; });
   console.log('[ambush] 市值筛选 ' + SIZE_MIN + '~' + SIZE_MAX + '亿：今日 ' + todayAll.length + ' → ' + todaySigs.length + ' 只');
@@ -263,7 +275,7 @@ function run() {
 
   // 回填所有信号：入场 = 信号日下一交易日开盘
   var settled = 0, pending = 0, unfilled = 0, eliteSeen = 0;
-  /* 2026-12-06 市值子集成绩：与今日筛选层同口径(80~300亿)，让展示的3只票有可核对的历史表现，
+  /* 市值子集成绩：与今日筛选层同口径(0~300亿，即剔除>300亿负富集蓝筹)，让展示的票有可核对的历史表现，
      避免拿全量负收益冒充筛选后结果。仅统计，不改账本、不改规则。 */
   var sizeAgg = { n: 0, sum3: 0, n3: 0, sum20: 0, n20: 0, win3: 0, win20: 0, hit: 0, elite: 0 };
   var sizeIn = function (s) { return num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX; };
@@ -355,23 +367,24 @@ function run() {
   var settledArr = ledger.signals.filter(function (s) { return s.status === 'settled'; });
   function avg(a) { return a.length ? +(a.reduce(function (s, x) { return s + x; }, 0) / a.length).toFixed(3) : null; }
   var report = {
-    at: bjToday(), T: T, version: 'v3.4.1·连板前置埋伏池', lookback: LOOKBACK,
+    at: bjToday(), T: T, signalDate: signalDate, signalStale: signalStale,
+    version: 'v3.4.1·连板前置埋伏池', lookback: LOOKBACK,
     disclaimer: '真前瞻活体池(v3.4)：单条规则覆盖≤' + cap + '%且标的要求≥' + minClusters + '个不同语义簇共振（同草图不同阈值算同簇），信号只用信号日及之前数据，信号日收盘价埋伏入场，T+3/T+20 真实收益回填。事后连板验证≈10日内连续涨停≥2天且单日跌幅≤3%（近似v3.4口径，未含真新发E判定），不进规则、不构成投资建议。',
     entryRule: '信号日 S 收盘扫描 → 只保留≥' + minClusters + '簇共振 → S 日收盘价埋伏买入（与宪法 v3 回测同口径，非 T+1 追高）→ 持 3/20 交易日收盘卖，扣往返 ' + COST + '%',
     resonance: { minClusters: minClusters, maxCoveragePct: cap, eligibleRules: rules.length,
       clusterDef: 'when 条件的(特征名,运算符)集合签名，忽略阈值；同草图不同阈值算同簇' },
-    /* 2026-12-06 新增：中盘市值实盘筛选层。收紧项，不改宪法/历史回测口径。 */
+    /* 市值实盘筛选层：2026-12-09 用户要求放开下限（0~300亿），仅剔 >300 亿负富集蓝筹。不改宪法/规则/历史回测。 */
     sizeFilter: { enabled: true, minNmcYi: SIZE_MIN, maxNmcYi: SIZE_MAX,
       todayBefore: todayAll.length, todayAfter: todaySigs.length,
-      /* v3.7.3：被剔除票保留完整特征/命中规则，供次日归因验证（信号票没涨停而剔除票涨停要能查原因）。 */
+      /* 被剔除票保留完整特征/命中规则，供次日归因验证。放开下限后只剩 >300 亿与市值缺失票。 */
       excluded: todayAll.filter(function (s) { return !(num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX); })
         .map(function (s) { return { date: s.date, code: s.code, name: s.name, ind: s.ind, nmc: s.nmc,
           clusterCount: s.clusterCount, matchCount: s.matchCount, rule: s.rule,
           allRules: s.allRules, sigClose: s.sigClose, f: s.f,
-          reason: !num(s.nmc) ? '市值缺失' : (s.nmc < SIZE_MIN ? '低于80亿(小盘)' : '超过300亿(大盘负富集)') }; }),
-      basis: '离线10.2万样本：80~300亿连板lift3.07/净+3.91%/覆盖0.99%，>300亿负富集lift0.91，<80亿lift1.27；分年度2025/2026一致',
-      limitation: 'nmc为2026-11-30快照非信号日历史市值（前视近似），仅作今日实盘选股约束，不进回测结算；历史账本保留全量未筛',
-      note: '这是收紧筛选（剔除负富集蓝筹），不是放宽门槛凑数；规则六关与宪法封印均未改动' },
+          reason: !num(s.nmc) ? '市值缺失' : (s.nmc < SIZE_MIN ? '低于下限' : '超过300亿(大盘负富集)') }; }),
+      basis: '2026-12-09 用户看§⑤复核表后要求放开下限：当前目标 y.strong35 下强势票74%在80亿以下、20~50亿lift1.46/50~80亿lift1.32为富集，原下限砍掉的正是强势票密集区；仅保留>300亿负富集上限',
+      limitation: 'nmc为2026-11-30快照非信号日历史市值（前视近似），仅作今日实盘选股约束，不进回测结算；历史账本保留全量未筛。20~80亿档历史启动命中率20.52%反低于80~300亿档22.41%，扩池≠命中率提升',
+      note: '这是展示/选股口径调整（放开下限纳入小盘），不是规则变强；今日池由1只扩为多只不代表信号质量提升，规则六关与宪法封印均未改动' },
     costPct: COST, stats: ledger.stats,
     settledStats: {
       n: settledArr.length,
@@ -382,7 +395,7 @@ function run() {
       hitRate: settledArr.length ? +(settledArr.filter(function (s) { return s.hit; }).length / settledArr.length).toFixed(3) : null,
       eliteRate: settledArr.length ? +(settledArr.filter(function (s) { return s.eliteAfter; }).length / settledArr.length).toFixed(3) : null
     },
-    /* 与今日3只筛选层同口径(80~300亿)的历史成绩，供核对；注意nmc为快照近似。 */
+    /* 与今日筛选层同口径(0~300亿，剔除>300亿蓝筹)的历史成绩，供核对；注意nmc为快照近似。 */
     sizeSettledStats: {
       n: sizeAgg.n,
       avgRet3: sizeAgg.n3 ? +(sizeAgg.sum3 / sizeAgg.n3).toFixed(3) : null,
