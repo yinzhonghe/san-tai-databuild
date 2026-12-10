@@ -1,7 +1,8 @@
-// 回填 oversold_data.js 的进入时间字段（poolDate/readyDate/poolDays/readyDays）。
-// 用于历史快照没有这些字段时修复显示；新数据由 tools/final_pick.js 直接生成。
+// 回填 oversold_data.js 的进入时间字段与真实价格口径。
+// 用于历史快照缺字段、或价格是后复权价时修复显示；新数据由 tools/final_pick.js 直接生成。
 // 用法：node tools/backfill_oversold_dates.js <data.js路径> <输出路径>
 // 口径与 final_pick.js 完全一致：跌≥45% + 曾翻倍 = 入池；池内反弹≥5% = 满足入场。
+// 价格：drop/surge/rebound 是比例不动；px/entryTarget/stopPrice/ma 用未复权真实收盘重算。
 const fs = require('fs');
 const path = require('path');
 const G = require('./fetch_gate');
@@ -58,6 +59,7 @@ function entryDates(arr) {
   console.log('快照日期', asOf, '标的', d.items.length);
   let ok = 0;
   for (const x of d.items) {
+    // 后复权序列：算两个条件的连续满足日（比例口径，不受复权影响）
     let hit = null;
     for (const fq of ['hfq', 'qfq']) {
       const r = await G.txKline(txSymbol(x.code), { fq: fq, beg: '', end: asOf, n: 640, tries: 3 });
@@ -65,12 +67,33 @@ function entryDates(arr) {
       const rows = r.rows.filter(function (b) { return b[0] <= asOf && +b[2] > 0; });
       if (rows.length >= 260) { hit = rows; break; }
     }
+    // 未复权真实收盘：算现价/止损/入场目标/均线（页面显示用）
+    let real = null;
+    for (const fq of ['', 'qfq']) {
+      const r = await G.txKline(txSymbol(x.code), { fq: fq, beg: '', end: asOf, n: 640, tries: 3 });
+      if (!r) continue;
+      const rows = r.rows.filter(function (b) { return b[0] <= asOf && +b[2] > 0; });
+      if (rows.length >= 60) { real = rows; break; }
+    }
     if (!hit) { console.log('  失败', x.code, x.name); continue; }
     const E = entryDates(hit);
     x.poolDate = E.poolDate; x.readyDate = E.readyDate;
     x.poolDays = E.poolDays; x.readyDays = E.readyDays;
+    if (real) {
+      const cl = real.map(function (b) { return +b[2]; });
+      const px = cl[cl.length - 1];
+      const lo20 = Math.min.apply(null, cl.slice(-20));
+      const ma = function (k) { let s = 0; for (let i = cl.length - k; i < cl.length; i++) s += cl[i]; return s / k; };
+      x.px = +px.toFixed(2);
+      x.entryTarget = +(lo20 * (1 + ENTRY_REBOUND / 100)).toFixed(2);
+      x.stopPrice = +(px * 0.92).toFixed(2);
+      x.stopFromEntry = +(lo20 * 1.05 * 0.92).toFixed(2);
+      x.ma20 = +ma(20).toFixed(2);
+      x.ma60 = +ma(60).toFixed(2);
+      x.priceBasis = 'real';
+    }
     ok++;
-    console.log(' ', x.code, x.name, '入池', E.poolDate || '—', '满足', E.readyDate || '—', '连续', E.readyDays);
+    console.log(' ', x.code, x.name, '现价', x.px, '入池', E.poolDate || '—', '满足', E.readyDate || '—', '连续', E.readyDays);
   }
   const out = '/* 超跌反弹观察池 · 由 tools/final_pick.js 生成，勿手改 */\n'
     + 'window.AB_OVERSOLD = ' + JSON.stringify(d, null, 1) + ';\n';
