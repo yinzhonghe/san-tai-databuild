@@ -1,12 +1,214 @@
 {
-  "generatedAt": "2026-12-10T02:06:21.840Z",
-  "at": "2026-12-10",
-  "dataAsOf": "2026-12-03",
-  "totalSignals": 0,
-  "totalSettled": 0,
-  "totalPending": 0,
+  "generatedAt": "2026-12-02T09:00:11.027Z",
+  "at": "2026-12-02",
+  "dataAsOf": "2026-12-02",
+  "totalSignals": 19525,
+  "totalSettled": 11013,
+  "totalPending": 8512,
   "retireAfter": 3,
-  "models": [],
+  "models": [
+    {
+      "mid": "free_20261127_02",
+      "name": "深跌破均线+量价背离",
+      "horizon": "day",
+      "elite": false,
+      "total": 3818,
+      "settled": 3504,
+      "pending": 314,
+      "winRate": 0.578,
+      "avgNet": 0.754,
+      "excessRate": 0.499,
+      "loseStreak": 4,
+      "retireCandidate": true,
+      "byMonth": [
+        {
+          "month": "2026-09",
+          "n": 178,
+          "avgNet": 0.03
+        },
+        {
+          "month": "2026-10",
+          "n": 270,
+          "avgNet": -1.335
+        },
+        {
+          "month": "2026-11",
+          "n": 2678,
+          "avgNet": 0.912
+        },
+        {
+          "month": "2026-12",
+          "n": 378,
+          "avgNet": 1.47
+        }
+      ]
+    },
+    {
+      "mid": "hunt_r3_02",
+      "name": "周线·60日深缺口温和回调(低波压缩)",
+      "horizon": "week",
+      "elite": false,
+      "total": 3114,
+      "settled": 2485,
+      "pending": 629,
+      "winRate": 0.324,
+      "avgNet": -2.373,
+      "excessRate": 0.418,
+      "loseStreak": 0,
+      "retireCandidate": false,
+      "byMonth": [
+        {
+          "month": "2026-09",
+          "n": 882,
+          "avgNet": -2.074
+        },
+        {
+          "month": "2026-10",
+          "n": 922,
+          "avgNet": -2.626
+        },
+        {
+          "month": "2026-11",
+          "n": 681,
+          "avgNet": -2.418
+        }
+      ]
+    },
+    {
+      "mid": "free_20261202_01",
+      "name": "月线·三重超跌洗盘(排除爆波)",
+      "horizon": "month",
+      "elite": false,
+      "total": 6213,
+      "settled": 2012,
+      "pending": 4201,
+      "winRate": 0.232,
+      "avgNet": -7.67,
+      "excessRate": 0.391,
+      "loseStreak": 1,
+      "retireCandidate": false,
+      "byMonth": [
+        {
+          "month": "2026-09",
+          "n": 556,
+          "avgNet": -15.232
+        },
+        {
+          "month": "2026-10",
+          "n": 1429,
+          "avgNet": -5.042
+        },
+        {
+          "month": "2026-11",
+          "n": 27,
+          "avgNet": 8.977
+        }
+      ]
+    },
+    {
+      "mid": "free_20261202_02",
+      "name": "月线·沉寂深坑反转",
+      "horizon": "month",
+      "elite": false,
+      "total": 4536,
+      "settled": 1271,
+      "pending": 3265,
+      "winRate": 0.164,
+      "avgNet": -10.644,
+      "excessRate": 0.391,
+      "loseStreak": 8,
+      "retireCandidate": true,
+      "byMonth": [
+        {
+          "month": "2026-09",
+          "n": 963,
+          "avgNet": -11.895
+        },
+        {
+          "month": "2026-10",
+          "n": 302,
+          "avgNet": -6.837
+        },
+        {
+          "month": "2026-11",
+          "n": 6,
+          "avgNet": -1.513
+        }
+      ]
+    },
+    {
+      "mid": "hunt_r4_06",
+      "name": "日线·低位首板次日惯性",
+      "horizon": "day",
+      "elite": true,
+      "total": 1093,
+      "settled": 1050,
+      "pending": 43,
+      "winRate": 0.575,
+      "avgNet": 1.645,
+      "excessRate": 0.575,
+      "loseStreak": 0,
+      "retireCandidate": false,
+      "byMonth": [
+        {
+          "month": "2026-09",
+          "n": 140,
+          "avgNet": 1.085
+        },
+        {
+          "month": "2026-10",
+          "n": 356,
+          "avgNet": 0.391
+        },
+        {
+          "month": "2026-11",
+          "n": 544,
+          "avgNet": 2.6
+        },
+        {
+          "month": "2026-12",
+          "n": 10,
+          "avgNet": 2.222
+        }
+      ]
+    },
+    {
+      "mid": "hunt_r5_06",
+      "name": "日线·首板温和量惯性",
+      "horizon": "day",
+      "elite": true,
+      "total": 751,
+      "settled": 691,
+      "pending": 60,
+      "winRate": 0.527,
+      "avgNet": 1.266,
+      "excessRate": 0.55,
+      "loseStreak": 2,
+      "retireCandidate": false,
+      "byMonth": [
+        {
+          "month": "2026-09",
+          "n": 146,
+          "avgNet": 0.053
+        },
+        {
+          "month": "2026-10",
+          "n": 189,
+          "avgNet": -0.002
+        },
+        {
+          "month": "2026-11",
+          "n": 350,
+          "avgNet": 2.469
+        },
+        {
+          "month": "2026-12",
+          "n": 6,
+          "avgNet": 0.569
+        }
+      ]
+    }
+  ],
   "windowNote": "本批信号覆盖最近约40个交易日（含2026-09~10），该段行情对\"深坑反转型\"模型不利：历史长样本同期(2026-09/10)该策略平均d20也是-9%左右，属策略周期性失效而非模型证伪；日线首板族在该窗口仍稳健。活体池继续逐日累积，样本拉长后再定论。",
   "disclaimer": "真前瞻活体池：信号用 T 日及之前数据入场、T+N 真实收益回填，历史表现非未来承诺，不构成投资建议。"
 }

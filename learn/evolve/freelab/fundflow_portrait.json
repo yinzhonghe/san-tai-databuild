@@ -1,0 +1,276 @@
+{
+  "generatedAt": "2026-11-27T10:30:15.784Z",
+  "source": "eastmoney datacenter RPT_DMSK_TS_FUNDFLOW(个股+北交所批量) + FTShare ETF资金流批量(2026-03-16起) + fflow/daykline(ETF逐票兜底)",
+  "fetchedCodes": 5854,
+  "fundStatus": {
+    "fetchedCodes": 452,
+    "coveragePct": 84.58,
+    "unsupportedCodes": 0,
+    "unsupportedReason": "北交所 secid 误判已修（0.920xxx 服务端实测可用）；个股/北交所已由 datacenter 批量报表覆盖，ETF 走本脚本逐票补抓",
+    "failedCodes": 6
+  },
+  "batchStatus": {
+    "source": "eastmoney datacenter-web RPT_DMSK_TS_FUNDFLOW (batch)",
+    "mergedCodes": 5343,
+    "stockCoveragePct": 100,
+    "bjCodes": 332,
+    "bjCovered": 332,
+    "etfGapRows": 9551,
+    "window": {
+      "from": "2025-12-14",
+      "to": "2026-11-23",
+      "panelFrom": "2026-01-13",
+      "lookbackDays": 30
+    }
+  },
+  "etfStatus": {
+    "source": "FTShare eastmoney-etf-flow (ETF 日资金流批量, 与 push2his 逐位一致)",
+    "fetchedEtfCodes": 495,
+    "etfCoveragePct": 71.66,
+    "earlyGapRows": 873,
+    "earlyGapNote": "2026-03-16 前 FTShare/push2his 均无 ETF 资金流数据，标缺口不填0",
+    "window": {
+      "from": "2026-03-16",
+      "to": "2026-11-23",
+      "dataStart": "2026-03-16"
+    }
+  },
+  "panelRows": 100949,
+  "joinedRows": 55280,
+  "joinRate": 0.5476,
+  "baseline": {
+    "measuredNet": -0.589,
+    "measuredWinRate": 0.4184,
+    "samples": 55280,
+    "costPct": 0.31
+  },
+  "features": {
+    "main5": {
+      "label": "近5日主力净流入(万元)",
+      "buckets": [
+        {
+          "bucket": "1/5",
+          "lo": -1334420.48,
+          "hi": -4522.47,
+          "n": 11056,
+          "net": -0.658,
+          "winRate": 0.4193,
+          "excess": -0.069
+        },
+        {
+          "bucket": "2/5",
+          "lo": -4521.38,
+          "hi": -1258.33,
+          "n": 11056,
+          "net": -0.4408,
+          "winRate": 0.4329,
+          "excess": 0.1482
+        },
+        {
+          "bucket": "3/5",
+          "lo": -1258.05,
+          "hi": -136.37,
+          "n": 11056,
+          "net": -0.5886,
+          "winRate": 0.4215,
+          "excess": 0.0004
+        },
+        {
+          "bucket": "4/5",
+          "lo": -136.36,
+          "hi": 998.74,
+          "n": 11056,
+          "net": -0.5466,
+          "winRate": 0.4084,
+          "excess": 0.0424
+        },
+        {
+          "bucket": "5/5",
+          "lo": 998.94,
+          "hi": 618185.96,
+          "n": 11056,
+          "net": -0.7112,
+          "winRate": 0.4097,
+          "excess": -0.1222
+        }
+      ],
+      "coverage": 0.548,
+      "bestBucket": "2/5",
+      "bestNet": -0.4408,
+      "worstBucket": "5/5",
+      "worstNet": -0.7112,
+      "spread": 0.2704
+    },
+    "superRatio5": {
+      "label": "超大单占主力比",
+      "buckets": [
+        {
+          "bucket": "1/5",
+          "lo": -2876.72,
+          "hi": -0.73,
+          "n": 11050,
+          "net": -0.6259,
+          "winRate": 0.414,
+          "excess": -0.0369
+        },
+        {
+          "bucket": "2/5",
+          "lo": -0.73,
+          "hi": -0.36,
+          "n": 11050,
+          "net": -0.5085,
+          "winRate": 0.4303,
+          "excess": 0.0805
+        },
+        {
+          "bucket": "3/5",
+          "lo": -0.36,
+          "hi": 0,
+          "n": 11051,
+          "net": -0.5659,
+          "winRate": 0.4291,
+          "excess": 0.0231
+        },
+        {
+          "bucket": "4/5",
+          "lo": 0,
+          "hi": 0.52,
+          "n": 11050,
+          "net": -0.6156,
+          "winRate": 0.4161,
+          "excess": -0.0266
+        },
+        {
+          "bucket": "5/5",
+          "lo": 0.52,
+          "hi": 6098.4,
+          "n": 11051,
+          "net": -0.629,
+          "winRate": 0.4026,
+          "excess": -0.04
+        }
+      ],
+      "coverage": 0.5477,
+      "bestBucket": "2/5",
+      "bestNet": -0.5085,
+      "worstBucket": "5/5",
+      "worstNet": -0.629,
+      "spread": 0.1205
+    },
+    "accel": {
+      "label": "主力资金加速度(万元)",
+      "buckets": [
+        {
+          "bucket": "1/5",
+          "lo": -983359.03,
+          "hi": -3311.69,
+          "n": 11056,
+          "net": -0.5892,
+          "winRate": 0.4279,
+          "excess": -0.0002
+        },
+        {
+          "bucket": "2/5",
+          "lo": -3310.93,
+          "hi": -366.95,
+          "n": 11056,
+          "net": -0.4991,
+          "winRate": 0.4315,
+          "excess": 0.0899
+        },
+        {
+          "bucket": "3/5",
+          "lo": -366.9,
+          "hi": 610.44,
+          "n": 11056,
+          "net": -0.5423,
+          "winRate": 0.4166,
+          "excess": 0.0467
+        },
+        {
+          "bucket": "4/5",
+          "lo": 610.49,
+          "hi": 3805.85,
+          "n": 11056,
+          "net": -0.5205,
+          "winRate": 0.4162,
+          "excess": 0.0685
+        },
+        {
+          "bucket": "5/5",
+          "lo": 3806.85,
+          "hi": 1270429.7,
+          "n": 11056,
+          "net": -0.794,
+          "winRate": 0.3996,
+          "excess": -0.205
+        }
+      ],
+      "coverage": 0.548,
+      "bestBucket": "2/5",
+      "bestNet": -0.4991,
+      "worstBucket": "5/5",
+      "worstNet": -0.794,
+      "spread": 0.2949
+    },
+    "mainPctT": {
+      "label": "当日主力净占比(%)",
+      "buckets": [
+        {
+          "bucket": "1/5",
+          "lo": -100,
+          "hi": -7.94,
+          "n": 11056,
+          "net": -0.6227,
+          "winRate": 0.419,
+          "excess": -0.0337
+        },
+        {
+          "bucket": "2/5",
+          "lo": -7.94,
+          "hi": -3.52,
+          "n": 11056,
+          "net": -0.5904,
+          "winRate": 0.4228,
+          "excess": -0.0014
+        },
+        {
+          "bucket": "3/5",
+          "lo": -3.52,
+          "hi": 0,
+          "n": 11056,
+          "net": -0.587,
+          "winRate": 0.4212,
+          "excess": 0.002
+        },
+        {
+          "bucket": "4/5",
+          "lo": 0,
+          "hi": 4.16,
+          "n": 11056,
+          "net": -0.578,
+          "winRate": 0.4169,
+          "excess": 0.011
+        },
+        {
+          "bucket": "5/5",
+          "lo": 4.17,
+          "hi": 100,
+          "n": 11056,
+          "net": -0.567,
+          "winRate": 0.4119,
+          "excess": 0.022
+        }
+      ],
+      "coverage": 0.548,
+      "bestBucket": "5/5",
+      "bestNet": -0.567,
+      "worstBucket": "1/5",
+      "worstNet": -0.6227,
+      "spread": 0.0557
+    }
+  },
+  "gaps": {
+    "note": "个股/北交所走 datacenter 批量报表（不同WAF，不受push2his限流）；ETF 走 FTShare 东财ETF资金流批量接口（2026-03-16起）+ push2his 逐票兜底，两源已逐位验证一致。2026-03-16 前 ETF 无公开资金流历史，标缺口。缺口保留为空，不填 0、不估算。"
+  }
+}
