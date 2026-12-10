@@ -1,8 +1,8 @@
 runner: Linux / py3.11.18
-[ OK ] 东财 clist 全市场        1890ms  total=3488 diff=20
-[ OK ] 东财 kline(前复权)       2171ms  klines=470 末根=2026-12-10,1528.21
-[ OK ] 腾讯实时                 870ms  字段数=175 现价=1528.21
-[ OK ] 同花顺热榜               1457ms  stock_list=100
-[ OK ] 新浪(带Referer)        1934ms  var hq_str_sh000001="ָ֤,3646.8296,3635.0712,3649.4467,3657.1
+[ OK ] 东财 clist 全市场        2488ms  total=3488 diff=20
+[FAIL] 东财 kline(前复权)       1624ms  RemoteDisconnected: Remote end closed connection without response
+[ OK ] 腾讯实时                1107ms  字段数=175 现价=1525.52
+[ OK ] 同花顺热榜               1937ms  stock_list=100
+[ OK ] 新浪(带Referer)        1037ms  var hq_str_sh000001="ָ֤,3646.8296,3635.0712,3652.7078,3679.2
 
-通过 5 / 5
+通过 4 / 5
