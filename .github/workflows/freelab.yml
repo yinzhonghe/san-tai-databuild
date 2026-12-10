@@ -59,6 +59,19 @@ jobs:
             mkdir -p learn/evolve/freelab
             cp /tmp/fl_state/learn/evolve/freelab/*.json /tmp/fl_state/learn/evolve/freelab/*.jsonl learn/evolve/freelab/ 2>/dev/null || true
             echo "已同步 freelab 历史状态"
+            # 2026-12-10 根治：报告依赖的活体池状态缺/0字节直接 error。
+            # 之前数据分支被强推清零后，这里静默跳过 → report 无 dailySignals →
+            # 推送门禁 warning → 页面长期停留在旧快照，workflow 还报 success。
+            for f in live_pool.jsonl live_pool_state.json live_pool_daily.json models.jsonl verified_v24_all.json; do
+              if [ -f "/tmp/fl_state/learn/evolve/freelab/$f" ] && [ ! -s "/tmp/fl_state/learn/evolve/freelab/$f" ]; then
+                echo "::error::data 分支 freelab 状态文件被清零: $f"; exit 1
+              fi
+              if [ ! -s "learn/evolve/freelab/$f" ]; then
+                echo "::error::freelab 报告依赖缺失或0字节: $f"; exit 1
+              fi
+            done
+          else
+            echo "::error::data 分支缺 freelab 状态目录，无法生成有效报告"; exit 1
           fi
           # 资金流历史数据也在 data 分支续传（文件较大，单独同步）
           if [ -f /tmp/fl_state/learn/evolve/fundflow_hist.jsonl ]; then
@@ -165,11 +178,12 @@ jobs:
           git config user.email "freelab-bot@users.noreply.github.com"
           # 报告推 main：build_site 会把 freelab_report.js 发布到站点。
           # 2026-12-04：必须先验内容，失败时保留旧报告，禁止把 0 字节推上云。
-          if [ -s freelab_report.js ] && node -e "global.window={};require('./freelab_report.js');if(!window.AB_FREELAB_REPORT||!window.AB_FREELAB_REPORT.summary||!window.AB_FREELAB_REPORT.dailySignals)process.exit(1)"; then
+          if [ -s freelab_report.js ] && node -e "global.window={};require('./freelab_report.js');var d=window.AB_FREELAB_REPORT&&window.AB_FREELAB_REPORT.dailySignals;if(!window.AB_FREELAB_REPORT||!window.AB_FREELAB_REPORT.summary||!d||!d.boards||!d.boards.some(function(b){return b.count>0}))process.exit(1)"; then
             git add freelab_report.js
             git diff --cached --quiet || git commit -m "freelab: 自由推演日报 $(date -u +%F)"
           else
-            echo "::warning::本轮报告为空或缺字段，保留 main 上一版，不用空文件覆盖"
+            echo "::error::本轮报告为空/无可介入榜，禁止推送；保留 main 上一版"
+            exit 1
           fi
           git pull --rebase --autostash origin main || true
           git push origin HEAD:main || true
