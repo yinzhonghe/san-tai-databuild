@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-09T08:20:10.542Z",
+  "generatedOn": "2026-12-09",
+  "source": {
+    "pool": "live_pool.jsonl",
+    "poolCount": 0,
+    "strongSource": "live_pool_daily.json",
+    "topN": 120
+  },
+  "note": "强势票是【事后】按净收益+超额分位选出的标签；规律只用【信号日已知特征】描述强势票共性，不含未来收益/走势信息。富集倍数 lift=强势组该档占比÷全池同档占比。这些是下一轮模型搜索的线索，不是已验证规则，必须经 verify_horizons 真实结算验证通过才升级。仅供研究，不构成投资建议。",
+  "byHorizon": {
+    "month": {
+      "name": "月线·T+20",
+      "poolCount": 0,
+      "strongCount": 0,
+      "factors": [],
+      "clues": []
+    },
+    "week": {
+      "name": "周线·T+5",
+      "poolCount": 0,
+      "strongCount": 0,
+      "factors": [],
+      "clues": []
+    },
+    "day": {
+      "name": "日线·T+1",
+      "poolCount": 0,
+      "strongCount": 0,
+      "factors": [],
+      "clues": []
+    }
+  },
+  "clues": []
+}
