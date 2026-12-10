@@ -122,7 +122,13 @@ jobs:
           const m=ds.match(/\"asOf\"\s*:\s*\"(\d{4}-\d{2}-\d{2})\"/);
           const asof=m&&m[1];
           console.log('埋伏池 T='+A.T+' 展示信号日='+A.signalDate+' data.js asOf='+asof+' 今日共振='+A.today.filter(x=>x.date===A.T).length);
-          if(asof && A.T < asof){ console.error('::error::埋伏池 T('+A.T+') 落后 data.js asOf('+asof+')，本轮不推送'); process.exit(3); }
+          // 容忍 ≤2 自然日差（data.js 由 build.yml 提前刷新、分片增量更新可能慢一天），
+          // 但落后超过 2 天视为真陈旧（如修复前 12-04 vs 12-10），拒绝推送。
+          if(asof && A.T < asof){
+            const lag=(new Date(asof)-new Date(A.T))/86400000;
+            if(lag>2){ console.error('::error::埋伏池 T('+A.T+') 落后 data.js asOf('+asof+') '+lag+' 天，本轮不推送'); process.exit(3); }
+            console.log('::warning::埋伏池 T 落后 asOf '+lag+' 天（容忍范围内），正常推送并在页面标注');
+          }
           "; then
             echo "埋伏池报告有效：展示 $(node -e "global.window={};require('./ambush_pool.js');process.stdout.write(String(window.AB_AMBUSH_POOL.today.length))") 只"
           else
