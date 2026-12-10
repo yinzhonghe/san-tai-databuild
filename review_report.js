@@ -2,42 +2,42 @@
 window.AB_MODEL_REVIEW = {
   "version": "1.0",
   "asOf": "2026-12-04",
-  "from": "2026-09-04",
-  "generatedAt": "2026-12-09 08:20",
-  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-04 ~ 2026-12-04，早期无信号账本的强势票不计入，避免误判漏掉。",
+  "from": "2026-09-09",
+  "generatedAt": "2026-12-10 02:00",
+  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-09 ~ 2026-12-04，早期无信号账本的强势票不计入，避免误判漏掉。",
   "summary": {
-    "totalStrong": 161,
-    "caught": 0,
-    "caughtHit": 0,
-    "cutBySize": 4,
-    "missed": 157,
-    "withSignal": 4,
-    "caughtRate": 0,
-    "missRate": 97.5,
-    "cutRate": 100,
+    "totalStrong": 148,
+    "caught": 2,
+    "caughtHit": 2,
+    "cutBySize": 10,
+    "missed": 136,
+    "withSignal": 12,
+    "caughtRate": 1.4,
+    "missRate": 91.9,
+    "cutRate": 83.3,
     "enough": true,
     "minTotal": 20
   },
   "features": {
     "note": "有信号的强势票在信号日的特征中位数（来自账本 f 字段，仅描述不算门槛）",
-    "pullback20": -0.62,
+    "pullback20": -7.01,
     "ret60": null,
     "volRatio5": null,
-    "amtTrend": 0.48,
-    "rsSlope20": 3.31,
-    "nmc": null
+    "amtTrend": 27.45,
+    "rsSlope20": 27.47,
+    "nmc": 68.61
   },
   "suggestions": [
     {
       "level": "主攻",
       "target": "规则覆盖",
-      "finding": "强势票中 157/161 条（97.5%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
+      "finding": "强势票中 136/148 条（91.9%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
       "action": "把这些漏掉强势票的信号日前特征整理成证据包，交给下一轮智谱快跑提草图；仍走 kernel+settle 正式八关，命中强势票显著性 + 近段对齐率都过才准进 active。不改门槛、不手工塞规则。"
     },
     {
       "level": "主攻",
       "target": "市值筛选层",
-      "finding": "被现有规则抓到但市值层砍掉 4 条（占有信号票 100%）。",
+      "finding": "被现有规则抓到但市值层砍掉 10 条（占有信号票 83.3%）。",
       "action": "按 strong35 标签在离线全样本上重新统计各市值档强势命中率，若小盘档系统性更高，用正式流程重标定下限；绝不因单日哪只涨停就临时改。"
     },
     {
@@ -412,8 +412,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 1,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -431,10 +431,10 @@ window.AB_MODEL_REVIEW = {
           "name": "阳光乳业",
           "streak": 3,
           "chg": 10.04,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 32.6 亿不在 80~300 区间",
+          "sigDate": "2026-10-12",
+          "nmc": 32.6
         }
       ]
     },
@@ -442,10 +442,10 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-10-14",
       "strong": 1,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
         "市值层砍掉": 0,
-        "规则未命中": 1
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -453,10 +453,10 @@ window.AB_MODEL_REVIEW = {
           "name": "新华文轩",
           "streak": 3,
           "chg": 10.06,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-10-14",
+          "nmc": 119
         }
       ]
     },
@@ -466,8 +466,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 1
+        "市值层砍掉": 0,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -475,9 +475,9 @@ window.AB_MODEL_REVIEW = {
           "name": "东方嘉盛",
           "streak": 3,
           "chg": 9.97,
-          "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 ? 亿不在 80~300 区间",
-          "sigDate": "2026-10-13",
+          "bucket": "规则未命中",
+          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
+          "sigDate": null,
           "nmc": null
         },
         {
@@ -636,8 +636,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 7
+        "市值层砍掉": 1,
+        "规则未命中": 6
       },
       "detail": [
         {
@@ -685,10 +685,10 @@ window.AB_MODEL_REVIEW = {
           "name": "赛福天",
           "streak": 4,
           "chg": 10.07,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 17.4 亿不在 80~300 区间",
+          "sigDate": "2026-10-21",
+          "nmc": 17.4
         },
         {
           "code": "603089.SH",
@@ -856,8 +856,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 4
+        "市值层砍掉": 1,
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -865,10 +865,10 @@ window.AB_MODEL_REVIEW = {
           "name": "东方海洋",
           "streak": 4,
           "chg": 9.83,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 68.6 亿不在 80~300 区间",
+          "sigDate": "2026-10-27",
+          "nmc": 68.6
         },
         {
           "code": "002172.SZ",
@@ -908,8 +908,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 2,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -917,20 +917,20 @@ window.AB_MODEL_REVIEW = {
           "name": "皇台酒业",
           "streak": 3,
           "chg": 10.01,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 25.0 亿不在 80~300 区间",
+          "sigDate": "2026-10-30",
+          "nmc": 25
         },
         {
           "code": "002086.SZ",
           "name": "东方海洋",
           "streak": 3,
           "chg": 10.12,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 68.6 亿不在 80~300 区间",
+          "sigDate": "2026-10-27",
+          "nmc": 68.6
         }
       ]
     },
@@ -1108,8 +1108,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 4
+        "市值层砍掉": 1,
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -1137,10 +1137,10 @@ window.AB_MODEL_REVIEW = {
           "name": "龙江交通",
           "streak": 3,
           "chg": 10.12,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 54.6 亿不在 80~300 区间",
+          "sigDate": "2026-11-04",
+          "nmc": 54.6
         },
         {
           "code": "603366.SH",
@@ -1158,10 +1158,10 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-11-09",
       "strong": 5,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 5
+        "市值层砍掉": 1,
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -1169,10 +1169,10 @@ window.AB_MODEL_REVIEW = {
           "name": "光洋股份",
           "streak": 3,
           "chg": 10.02,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-11-04",
+          "nmc": 130.4
         },
         {
           "code": "002931.SZ",
@@ -1199,10 +1199,10 @@ window.AB_MODEL_REVIEW = {
           "name": "文投控股",
           "streak": 3,
           "chg": 10.21,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 78.7 亿不在 80~300 区间",
+          "sigDate": "2026-11-05",
+          "nmc": 78.7
         },
         {
           "code": "603706.SH",
@@ -1550,8 +1550,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 7
+        "市值层砍掉": 1,
+        "规则未命中": 6
       },
       "detail": [
         {
@@ -1579,10 +1579,10 @@ window.AB_MODEL_REVIEW = {
           "name": "九阳股份",
           "streak": 3,
           "chg": 10.01,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 321.1 亿不在 80~300 区间",
+          "sigDate": "2026-11-19",
+          "nmc": 321.1
         },
         {
           "code": "002548.SZ",
