@@ -74,6 +74,13 @@ jobs:
                    fundflow_portrait.json llm_call_log.jsonl; do
             [ -f "/tmp/lp_state/learn/evolve/freelab/$f" ] && cp "/tmp/lp_state/learn/evolve/freelab/$f" learn/evolve/freelab/ && echo "已同步 $f"
           done
+          # 2026-12-10 根治：报告依赖的状态文件缺/0字节 -> 直接 error 中止，
+          # 不能再静默生成空报告然后被门禁挡下、data 分支留 0 字节旧文件。
+          for f in live_pool.jsonl live_pool_state.json models.jsonl verified_v24_all.json; do
+            if [ ! -s "learn/evolve/freelab/$f" ]; then
+              echo "::error::活体池状态文件缺失或0字节: $f（data 分支已损坏，请恢复后再跑）"; exit 1
+            fi
+          done
           # 宪法（云端权威在 data 分支；缺则用 main 自带）
           cp /tmp/lp_state/constitution.json learn/evolve/ 2>/dev/null || cp /tmp/lp_state/learn/evolve/constitution.json learn/evolve/ 2>/dev/null || echo "宪法随 main（freelab 不依赖封印）"
           # data.js 元数据（loadMeta 用，白名单）
@@ -102,6 +109,21 @@ jobs:
           VH=learn/evolve/freelab/verified_v24_all.json
           [ -f "$VH" ] || VH=learn/evolve/freelab/verified_horizons.json
           FREELAB_VERIFIED_H="$VH" node tools/evolve/freelab/report.js
+          # 2026-12-10 根治：报告必须含非空可介入榜且 dataAsOf 不落后 data.js 超2天，
+          # 否则 error 中止。禁止「生成空报告 → 推送门禁 warning → 页面留旧快照」的假 success。
+          node -e "
+          const fs=require('fs');
+          global.window={}; require('./freelab_report.js');
+          const R=window.AB_FREELAB_REPORT, d=R&&R.dailySignals;
+          if(!d||!d.boards||!d.boards.length||!d.boards.some(b=>b.count>0)){
+            console.error('::error::freelab 报告无可介入榜（dailySignals.boards 空）'); process.exit(1);
+          }
+          const m=fs.readFileSync('data.js','utf8').match(/\"asOf\":\"(\\d{4}-\\d{2}-\\d{2})\"/);
+          if(!m||!d.dataAsOf){ console.error('::error::报告或 data.js 缺 asOf'); process.exit(1); }
+          const lag=Math.round((new Date(m[1])-new Date(d.dataAsOf))/86400000);
+          if(lag>2||lag<0){ console.error('::error::报告 asOf='+d.dataAsOf+' 与 data.js asOf='+m[1]+' 差 '+lag+' 天'); process.exit(1); }
+          console.log('报告门禁通过：asOf='+d.dataAsOf+' boards='+d.boards.map(b=>b.horizon+':'+b.count).join(','));
+          " || exit 1
 
       - name: 4b/5 生成白话日志小文件（板块⑦每日刷新）
         run: |
@@ -183,10 +205,11 @@ jobs:
           W="$GITHUB_WORKSPACE"
           # 报告（页面远程拉这个）。2026-12-04：曾因生成步骤失败但流程继续，
           # 把 0 字节报告推到 data 分支，页面云端覆盖后整块数据空白。先验内容再推。
-          if [ -s "$W/freelab_report.js" ] && node -e "global.window={};require('$W/freelab_report.js');if(!window.AB_FREELAB_REPORT||!window.AB_FREELAB_REPORT.summary||!window.AB_FREELAB_REPORT.dailySignals)process.exit(1)"; then
+          if [ -s "$W/freelab_report.js" ] && node -e "global.window={};require('$W/freelab_report.js');var d=window.AB_FREELAB_REPORT&&window.AB_FREELAB_REPORT.dailySignals;if(!window.AB_FREELAB_REPORT||!window.AB_FREELAB_REPORT.summary||!d||!d.boards||!d.boards.some(function(b){return b.count>0}))process.exit(1)"; then
             cp "$W/freelab_report.js" ./ && echo "已更新 freelab_report.js"
           else
-            echo "::warning::本轮报告为空或缺字段，保留 data 分支上一版，不用空文件覆盖"
+            echo "::error::本轮报告为空/无可介入榜，禁止推送；data 分支保留上一版"
+            exit 1
           fi
           # 白话日志（板块⑦，约5KB）
           if [ -s "$W/evolve_daily_log.js" ] && node -e "global.window={};require('$W/evolve_daily_log.js');if(!window.AB_EVOLVE_DAILY||!window.AB_EVOLVE_DAILY.days)process.exit(1)"; then
