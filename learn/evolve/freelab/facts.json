@@ -1,2423 +1,266 @@
 {
-  "generatedAt": "2026-12-02T02:05:53.815Z",
-  "generatedOn": "2026-12-02",
+  "generatedAt": "2026-12-11T07:30:37.206Z",
+  "generatedOn": "2026-12-11",
   "source": "panel_sample100k_ff.jsonl",
-  "dataAsOf": "20261201",
-  "usage": "自由推演实验室的市场画像原料：全部来自真实样本的信号级净收益（已扣0.31%成本、一字板剔除）。缺数据标缺口，不估算。 基线口径：constitutionNet 是宪法冻结于 2026-11-26 的旧窗口(2026-01起)标尺，仅供参照不可比；measuredNet 才是本画像当前窗口(2025-03-18~2026-11-26)的实测基线，判胜负一律用绝对门槛(net>0且t>=3且跑赢持有)，不要拿两个基线相减当超额。",
+  "dataAsOf": "20261127",
+  "usage": "自由推演实验室的市场画像原料：全部来自真实样本的信号级净收益（已扣0.31%成本、一字板剔除）。缺数据标缺口，不估算。 基线口径：constitutionNet 是宪法冻结于 2026-11-26 的旧窗口(2026-01起)标尺，仅供参照不可比；measuredNet 才是本画像当前窗口(?~?)的实测基线，判胜负一律用绝对门槛(net>0且t>=3且跑赢持有)，不要拿两个基线相减当超额。",
   "baseline": {
     "constitutionNet": -0.5671,
-    "measuredNet": -0.2007,
-    "measuredWinRate": 0.4434,
-    "samples": 101918,
-    "tradable": 101843,
+    "measuredNet": null,
+    "measuredWinRate": null,
+    "samples": 0,
+    "tradable": 0,
     "costPct": 0.31,
-    "skippedOneWord": 75,
+    "skippedOneWord": 0,
     "skippedNoData": 0
   },
   "window": {
-    "firstDate": "2025-03-18",
-    "lastDate": "2026-11-26"
+    "firstDate": null,
+    "lastDate": null
   },
   "features": {
     "volSqueeze20": {
       "label": "20日波动收缩比",
-      "formula": "ATR(5)/ATR(20)",
-      "unit": "ratio",
-      "coverage": 0.9996,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0.772,
-          "n": 20360,
-          "net": -0.0772,
-          "winRate": 0.4503,
-          "excess": 0.1235
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.772,
-          "hi": 0.904,
-          "n": 20361,
-          "net": -0.224,
-          "winRate": 0.4428,
-          "excess": -0.0233
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0.904,
-          "hi": 1.031,
-          "n": 20361,
-          "net": -0.2464,
-          "winRate": 0.4441,
-          "excess": -0.0457
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.031,
-          "hi": 1.207,
-          "n": 20361,
-          "net": -0.1981,
-          "winRate": 0.4479,
-          "excess": 0.0026
-        },
-        {
-          "bucket": "5/5",
-          "lo": 1.207,
-          "hi": 4,
-          "n": 20361,
-          "net": -0.2577,
-          "winRate": 0.4329,
-          "excess": -0.057
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.0772,
-      "worstBucket": "5/5",
-      "worstNet": -0.2577,
-      "spread": 0.1805
+      "buckets": [],
+      "note": "无有效样本"
     },
     "volSqueeze60": {
       "label": "60日波动收缩比",
-      "formula": "ATR(10)/ATR(60)",
-      "unit": "ratio",
-      "coverage": 0.9998,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0.719,
-          "n": 20365,
-          "net": -0.0218,
-          "winRate": 0.4549,
-          "excess": 0.1789
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.719,
-          "hi": 0.871,
-          "n": 20365,
-          "net": -0.1142,
-          "winRate": 0.4541,
-          "excess": 0.0865
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0.871,
-          "hi": 1.03,
-          "n": 20365,
-          "net": -0.1827,
-          "winRate": 0.4435,
-          "excess": 0.018
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.03,
-          "hi": 1.257,
-          "n": 20365,
-          "net": -0.212,
-          "winRate": 0.4399,
-          "excess": -0.0113
-        },
-        {
-          "bucket": "5/5",
-          "lo": 1.257,
-          "hi": 6,
-          "n": 20365,
-          "net": -0.4728,
-          "winRate": 0.4251,
-          "excess": -0.2721
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.0218,
-      "worstBucket": "5/5",
-      "worstNet": -0.4728,
-      "spread": 0.451
+      "buckets": [],
+      "note": "无有效样本"
     },
     "volRatio5": {
       "label": "5日量能比",
-      "formula": "vol[t]/mean(vol[t-5..t-1])",
-      "unit": "ratio",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0.696,
-          "n": 20368,
-          "net": -0.2315,
-          "winRate": 0.4441,
-          "excess": -0.0308
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.696,
-          "hi": 0.847,
-          "n": 20369,
-          "net": -0.1336,
-          "winRate": 0.4499,
-          "excess": 0.0671
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0.847,
-          "hi": 1.012,
-          "n": 20368,
-          "net": -0.1692,
-          "winRate": 0.4464,
-          "excess": 0.0315
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.012,
-          "hi": 1.28,
-          "n": 20369,
-          "net": -0.1612,
-          "winRate": 0.448,
-          "excess": 0.0395
-        },
-        {
-          "bucket": "5/5",
-          "lo": 1.28,
-          "hi": 203.643,
-          "n": 20369,
-          "net": -0.3082,
-          "winRate": 0.4287,
-          "excess": -0.1075
-        }
-      ],
-      "bestBucket": "2/5",
-      "bestNet": -0.1336,
-      "worstBucket": "5/5",
-      "worstNet": -0.3082,
-      "spread": 0.1746
+      "buckets": [],
+      "note": "无有效样本"
     },
     "volRamp": {
       "label": "量能斜坡",
-      "formula": "mean(vol[t-5..t-1])/mean(vol[t-20..t-6])",
-      "unit": "ratio",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0.006,
-          "hi": 0.683,
-          "n": 20368,
-          "net": -0.144,
-          "winRate": 0.4443,
-          "excess": 0.0567
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.683,
-          "hi": 0.846,
-          "n": 20369,
-          "net": -0.161,
-          "winRate": 0.4494,
-          "excess": 0.0397
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0.846,
-          "hi": 1.023,
-          "n": 20368,
-          "net": -0.2362,
-          "winRate": 0.4446,
-          "excess": -0.0355
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.023,
-          "hi": 1.318,
-          "n": 20369,
-          "net": -0.1324,
-          "winRate": 0.4483,
-          "excess": 0.0683
-        },
-        {
-          "bucket": "5/5",
-          "lo": 1.318,
-          "hi": 273.076,
-          "n": 20369,
-          "net": -0.3301,
-          "winRate": 0.4305,
-          "excess": -0.1294
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.1324,
-      "worstBucket": "5/5",
-      "worstNet": -0.3301,
-      "spread": 0.1977
+      "buckets": [],
+      "note": "无有效样本"
     },
     "pvrDiv": {
       "label": "量价背离度",
-      "formula": "ret5 - 30日量价回归残差(简化:ret5 - k*(volRamp-1)*10)",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -2722.17,
-          "hi": -5.474,
-          "n": 20368,
-          "net": -0.1801,
-          "winRate": 0.4524,
-          "excess": 0.0206
-        },
-        {
-          "bucket": "2/5",
-          "lo": -5.474,
-          "hi": -1.366,
-          "n": 20369,
-          "net": -0.2217,
-          "winRate": 0.4458,
-          "excess": -0.021
-        },
-        {
-          "bucket": "3/5",
-          "lo": -1.366,
-          "hi": 1.531,
-          "n": 20368,
-          "net": -0.2233,
-          "winRate": 0.4457,
-          "excess": -0.0226
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.532,
-          "hi": 4.579,
-          "n": 20369,
-          "net": -0.1693,
-          "winRate": 0.4397,
-          "excess": 0.0314
-        },
-        {
-          "bucket": "5/5",
-          "lo": 4.58,
-          "hi": 86.616,
-          "n": 20369,
-          "net": -0.2094,
-          "winRate": 0.4336,
-          "excess": -0.0087
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.1693,
-      "worstBucket": "3/5",
-      "worstNet": -0.2233,
-      "spread": 0.054
+      "buckets": [],
+      "note": "无有效样本"
     },
     "rsSlope": {
       "label": "板块相对强度斜率",
-      "formula": "个股ret10 - 同行业ret10中位数",
-      "unit": "pct",
-      "coverage": 0.9205,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -90.495,
-          "hi": -7.662,
-          "n": 18749,
-          "net": -0.2705,
-          "winRate": 0.4481,
-          "excess": -0.0698
-        },
-        {
-          "bucket": "2/5",
-          "lo": -7.662,
-          "hi": -2.434,
-          "n": 18750,
-          "net": -0.1549,
-          "winRate": 0.4597,
-          "excess": 0.0458
-        },
-        {
-          "bucket": "3/5",
-          "lo": -2.433,
-          "hi": 1.78,
-          "n": 18749,
-          "net": -0.124,
-          "winRate": 0.4589,
-          "excess": 0.0767
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.781,
-          "hi": 7.776,
-          "n": 18750,
-          "net": -0.0965,
-          "winRate": 0.4445,
-          "excess": 0.1042
-        },
-        {
-          "bucket": "5/5",
-          "lo": 7.776,
-          "hi": 229.511,
-          "n": 18750,
-          "net": -0.3605,
-          "winRate": 0.4246,
-          "excess": -0.1598
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.0965,
-      "worstBucket": "5/5",
-      "worstNet": -0.3605,
-      "spread": 0.264
+      "buckets": [],
+      "note": "无有效样本"
     },
     "rsSlope20": {
       "label": "板块相对强度斜率20",
-      "formula": "个股ret20 - 同行业ret20中位数",
-      "unit": "pct",
-      "coverage": 0.9205,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -79.736,
-          "hi": -5.782,
-          "n": 18749,
-          "net": -0.1818,
-          "winRate": 0.4493,
-          "excess": 0.0189
-        },
-        {
-          "bucket": "2/5",
-          "lo": -5.781,
-          "hi": -1.529,
-          "n": 18750,
-          "net": -0.1403,
-          "winRate": 0.4474,
-          "excess": 0.0604
-        },
-        {
-          "bucket": "3/5",
-          "lo": -1.528,
-          "hi": 1.208,
-          "n": 18749,
-          "net": -0.159,
-          "winRate": 0.4539,
-          "excess": 0.0417
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.208,
-          "hi": 6.867,
-          "n": 18750,
-          "net": -0.1038,
-          "winRate": 0.4543,
-          "excess": 0.0969
-        },
-        {
-          "bucket": "5/5",
-          "lo": 6.868,
-          "hi": 298.861,
-          "n": 18750,
-          "net": -0.4215,
-          "winRate": 0.4308,
-          "excess": -0.2208
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.1038,
-      "worstBucket": "5/5",
-      "worstNet": -0.4215,
-      "spread": 0.3177
+      "buckets": [],
+      "note": "无有效样本"
     },
     "breakout20": {
       "label": "20日突破幅度",
-      "formula": "close[t]/max(high[t-20..t-1])-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -83.056,
-          "hi": -15.542,
-          "n": 20368,
-          "net": -0.1353,
-          "winRate": 0.457,
-          "excess": 0.0654
-        },
-        {
-          "bucket": "2/5",
-          "lo": -15.542,
-          "hi": -9.933,
-          "n": 20369,
-          "net": -0.4044,
-          "winRate": 0.4346,
-          "excess": -0.2037
-        },
-        {
-          "bucket": "3/5",
-          "lo": -9.933,
-          "hi": -6.083,
-          "n": 20368,
-          "net": -0.2343,
-          "winRate": 0.4398,
-          "excess": -0.0336
-        },
-        {
-          "bucket": "4/5",
-          "lo": -6.083,
-          "hi": -2.83,
-          "n": 20369,
-          "net": -0.1103,
-          "winRate": 0.4522,
-          "excess": 0.0904
-        },
-        {
-          "bucket": "5/5",
-          "lo": -2.83,
-          "hi": 30.064,
-          "n": 20369,
-          "net": -0.1194,
-          "winRate": 0.4336,
-          "excess": 0.0813
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.1103,
-      "worstBucket": "2/5",
-      "worstNet": -0.4044,
-      "spread": 0.2941
+      "buckets": [],
+      "note": "无有效样本"
     },
     "pullback20": {
       "label": "20日高点回撤",
-      "formula": "close[t]/max(high[t-20..t])-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -83.056,
-          "hi": -15.162,
-          "n": 20368,
-          "net": -0.1537,
-          "winRate": 0.4564,
-          "excess": 0.047
-        },
-        {
-          "bucket": "2/5",
-          "lo": -15.162,
-          "hi": -9.701,
-          "n": 20369,
-          "net": -0.4174,
-          "winRate": 0.4311,
-          "excess": -0.2167
-        },
-        {
-          "bucket": "3/5",
-          "lo": -9.701,
-          "hi": -6,
-          "n": 20368,
-          "net": -0.2502,
-          "winRate": 0.4389,
-          "excess": -0.0495
-        },
-        {
-          "bucket": "4/5",
-          "lo": -6,
-          "hi": -3.027,
-          "n": 20369,
-          "net": -0.076,
-          "winRate": 0.4556,
-          "excess": 0.1247
-        },
-        {
-          "bucket": "5/5",
-          "lo": -3.027,
-          "hi": 0,
-          "n": 20369,
-          "net": -0.1064,
-          "winRate": 0.4351,
-          "excess": 0.0943
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.076,
-      "worstBucket": "2/5",
-      "worstNet": -0.4174,
-      "spread": 0.3414
+      "buckets": [],
+      "note": "无有效样本"
     },
     "maGap20": {
       "label": "20日均线偏离",
-      "formula": "close[t]/mean(close[t-20..t])-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -70.55,
-          "hi": -4.914,
-          "n": 20368,
-          "net": -0.1406,
-          "winRate": 0.4585,
-          "excess": 0.0601
-        },
-        {
-          "bucket": "2/5",
-          "lo": -4.914,
-          "hi": -1.535,
-          "n": 20369,
-          "net": -0.2865,
-          "winRate": 0.4378,
-          "excess": -0.0858
-        },
-        {
-          "bucket": "3/5",
-          "lo": -1.535,
-          "hi": 1.048,
-          "n": 20368,
-          "net": -0.1563,
-          "winRate": 0.4399,
-          "excess": 0.0444
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.048,
-          "hi": 4.358,
-          "n": 20369,
-          "net": -0.1436,
-          "winRate": 0.452,
-          "excess": 0.0571
-        },
-        {
-          "bucket": "5/5",
-          "lo": 4.358,
-          "hi": 92.825,
-          "n": 20369,
-          "net": -0.2767,
-          "winRate": 0.429,
-          "excess": -0.076
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.1406,
-      "worstBucket": "2/5",
-      "worstNet": -0.2865,
-      "spread": 0.1459
+      "buckets": [],
+      "note": "无有效样本"
     },
     "maGap60": {
       "label": "60日均线偏离",
-      "formula": "close[t]/mean(close[t-60..t])-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -79.96,
-          "hi": -8.507,
-          "n": 20368,
-          "net": -0.0577,
-          "winRate": 0.4631,
-          "excess": 0.143
-        },
-        {
-          "bucket": "2/5",
-          "lo": -8.507,
-          "hi": -2.841,
-          "n": 20369,
-          "net": -0.3438,
-          "winRate": 0.4369,
-          "excess": -0.1431
-        },
-        {
-          "bucket": "3/5",
-          "lo": -2.841,
-          "hi": 1.73,
-          "n": 20368,
-          "net": -0.1431,
-          "winRate": 0.4389,
-          "excess": 0.0576
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1.73,
-          "hi": 7.705,
-          "n": 20369,
-          "net": -0.1513,
-          "winRate": 0.4477,
-          "excess": 0.0494
-        },
-        {
-          "bucket": "5/5",
-          "lo": 7.705,
-          "hi": 179.489,
-          "n": 20369,
-          "net": -0.3077,
-          "winRate": 0.4305,
-          "excess": -0.107
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.0577,
-      "worstBucket": "2/5",
-      "worstNet": -0.3438,
-      "spread": 0.2861
+      "buckets": [],
+      "note": "无有效样本"
     },
     "bodyRatio": {
       "label": "实体占比",
-      "formula": "|close-open|/(high-low)",
-      "unit": "ratio",
-      "coverage": 0.9934,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0.193,
-          "n": 20234,
-          "net": -0.2046,
-          "winRate": 0.4439,
-          "excess": -0.0039
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.193,
-          "hi": 0.375,
-          "n": 20234,
-          "net": -0.2445,
-          "winRate": 0.4453,
-          "excess": -0.0438
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0.375,
-          "hi": 0.541,
-          "n": 20234,
-          "net": -0.2183,
-          "winRate": 0.4409,
-          "excess": -0.0176
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0.541,
-          "hi": 0.722,
-          "n": 20234,
-          "net": -0.1993,
-          "winRate": 0.446,
-          "excess": 0.0014
-        },
-        {
-          "bucket": "5/5",
-          "lo": 0.722,
-          "hi": 1,
-          "n": 20234,
-          "net": -0.1388,
-          "winRate": 0.4466,
-          "excess": 0.0619
-        }
-      ],
-      "bestBucket": "5/5",
-      "bestNet": -0.1388,
-      "worstBucket": "2/5",
-      "worstNet": -0.2445,
-      "spread": 0.1057
+      "buckets": [],
+      "note": "无有效样本"
     },
     "closePos": {
       "label": "收盘位置",
-      "formula": "(close-low)/(high-low)",
-      "unit": "ratio",
-      "coverage": 0.9934,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0.143,
-          "n": 20234,
-          "net": -0.0182,
-          "winRate": 0.4687,
-          "excess": 0.1825
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.143,
-          "hi": 0.345,
-          "n": 20234,
-          "net": -0.0787,
-          "winRate": 0.4571,
-          "excess": 0.122
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0.345,
-          "hi": 0.581,
-          "n": 20234,
-          "net": -0.1948,
-          "winRate": 0.4446,
-          "excess": 0.0059
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0.581,
-          "hi": 0.808,
-          "n": 20234,
-          "net": -0.2773,
-          "winRate": 0.4386,
-          "excess": -0.0766
-        },
-        {
-          "bucket": "5/5",
-          "lo": 0.808,
-          "hi": 1,
-          "n": 20234,
-          "net": -0.4365,
-          "winRate": 0.4137,
-          "excess": -0.2358
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.0182,
-      "worstBucket": "5/5",
-      "worstNet": -0.4365,
-      "spread": 0.4183
+      "buckets": [],
+      "note": "无有效样本"
     },
     "gapPct": {
       "label": "跳空幅度",
-      "formula": "open/prevClose-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -29.118,
-          "hi": -0.65,
-          "n": 20368,
-          "net": -0.2908,
-          "winRate": 0.438,
-          "excess": -0.0901
-        },
-        {
-          "bucket": "2/5",
-          "lo": -0.65,
-          "hi": -0.145,
-          "n": 20369,
-          "net": -0.1923,
-          "winRate": 0.4495,
-          "excess": 0.0084
-        },
-        {
-          "bucket": "3/5",
-          "lo": -0.145,
-          "hi": 0,
-          "n": 20368,
-          "net": -0.1795,
-          "winRate": 0.4335,
-          "excess": 0.0212
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0,
-          "hi": 0.466,
-          "n": 20369,
-          "net": -0.2853,
-          "winRate": 0.441,
-          "excess": -0.0846
-        },
-        {
-          "bucket": "5/5",
-          "lo": 0.466,
-          "hi": 30,
-          "n": 20369,
-          "net": -0.0557,
-          "winRate": 0.4552,
-          "excess": 0.145
-        }
-      ],
-      "bestBucket": "5/5",
-      "bestNet": -0.0557,
-      "worstBucket": "1/5",
-      "worstNet": -0.2908,
-      "spread": 0.2351
+      "buckets": [],
+      "note": "无有效样本"
     },
     "consecDown": {
       "label": "连阴天数",
-      "formula": "连续 close<prevClose 的天数",
-      "unit": "days",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0,
-          "n": 20368,
-          "net": -0.2582,
-          "winRate": 0.4358,
-          "excess": -0.0575
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0,
-          "hi": 0,
-          "n": 20369,
-          "net": -0.1857,
-          "winRate": 0.4346,
-          "excess": 0.015
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0,
-          "hi": 1,
-          "n": 20368,
-          "net": -0.2005,
-          "winRate": 0.4457,
-          "excess": 0.0002
-        },
-        {
-          "bucket": "4/5",
-          "lo": 1,
-          "hi": 2,
-          "n": 20369,
-          "net": -0.1009,
-          "winRate": 0.453,
-          "excess": 0.0998
-        },
-        {
-          "bucket": "5/5",
-          "lo": 2,
-          "hi": 13,
-          "n": 20369,
-          "net": -0.2584,
-          "winRate": 0.4479,
-          "excess": -0.0577
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.1009,
-      "worstBucket": "5/5",
-      "worstNet": -0.2584,
-      "spread": 0.1575
+      "buckets": [],
+      "note": "无有效样本"
     },
     "streakLimit": {
       "label": "连板数",
-      "formula": "从 t 往前数涨幅达涨停档的连续天数",
-      "unit": "days",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0,
-          "n": 20368,
-          "net": -0.2417,
-          "winRate": 0.4457,
-          "excess": -0.041
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0,
-          "hi": 0,
-          "n": 20369,
-          "net": -0.2039,
-          "winRate": 0.4438,
-          "excess": -0.0032
-        },
-        {
-          "bucket": "3/5",
-          "lo": 0,
-          "hi": 0,
-          "n": 20368,
-          "net": -0.1693,
-          "winRate": 0.4371,
-          "excess": 0.0314
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0,
-          "hi": 0,
-          "n": 20369,
-          "net": -0.2521,
-          "winRate": 0.442,
-          "excess": -0.0514
-        },
-        {
-          "bucket": "5/5",
-          "lo": 0,
-          "hi": 7,
-          "n": 20369,
-          "net": -0.1367,
-          "winRate": 0.4486,
-          "excess": 0.064
-        }
-      ],
-      "bestBucket": "5/5",
-      "bestNet": -0.1367,
-      "worstBucket": "4/5",
-      "worstNet": -0.2521,
-      "spread": 0.1154
+      "buckets": [],
+      "note": "无有效样本"
     },
     "ret5": {
       "label": "5日涨幅",
-      "formula": "close[t]/close[t-5]-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -43.485,
-          "hi": -4.412,
-          "n": 20368,
-          "net": -0.1144,
-          "winRate": 0.4656,
-          "excess": 0.0863
-        },
-        {
-          "bucket": "2/5",
-          "lo": -4.412,
-          "hi": -1.322,
-          "n": 20369,
-          "net": -0.2264,
-          "winRate": 0.4471,
-          "excess": -0.0257
-        },
-        {
-          "bucket": "3/5",
-          "lo": -1.322,
-          "hi": 0.926,
-          "n": 20368,
-          "net": -0.1995,
-          "winRate": 0.4379,
-          "excess": 0.0012
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0.926,
-          "hi": 3.931,
-          "n": 20369,
-          "net": -0.1687,
-          "winRate": 0.4391,
-          "excess": 0.032
-        },
-        {
-          "bucket": "5/5",
-          "lo": 3.931,
-          "hi": 117.628,
-          "n": 20369,
-          "net": -0.2947,
-          "winRate": 0.4274,
-          "excess": -0.094
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.1144,
-      "worstBucket": "5/5",
-      "worstNet": -0.2947,
-      "spread": 0.1803
+      "buckets": [],
+      "note": "无有效样本"
     },
     "ret20": {
       "label": "20日涨幅",
-      "formula": "close[t]/close[t-20]-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -82.77,
-          "hi": -8.783,
-          "n": 20368,
-          "net": -0.1297,
-          "winRate": 0.4556,
-          "excess": 0.071
-        },
-        {
-          "bucket": "2/5",
-          "lo": -8.782,
-          "hi": -2.599,
-          "n": 20369,
-          "net": -0.2657,
-          "winRate": 0.4419,
-          "excess": -0.065
-        },
-        {
-          "bucket": "3/5",
-          "lo": -2.599,
-          "hi": 2.206,
-          "n": 20368,
-          "net": -0.1491,
-          "winRate": 0.4417,
-          "excess": 0.0516
-        },
-        {
-          "bucket": "4/5",
-          "lo": 2.206,
-          "hi": 8.644,
-          "n": 20369,
-          "net": -0.1018,
-          "winRate": 0.4512,
-          "excess": 0.0989
-        },
-        {
-          "bucket": "5/5",
-          "lo": 8.644,
-          "hi": 305.964,
-          "n": 20369,
-          "net": -0.3574,
-          "winRate": 0.4267,
-          "excess": -0.1567
-        }
-      ],
-      "bestBucket": "4/5",
-      "bestNet": -0.1018,
-      "worstBucket": "5/5",
-      "worstNet": -0.3574,
-      "spread": 0.2556
+      "buckets": [],
+      "note": "无有效样本"
     },
     "ret60": {
       "label": "60日涨幅",
-      "formula": "close[t]/close[t-60]-1",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -83.333,
-          "hi": -13.708,
-          "n": 20368,
-          "net": -0.0638,
-          "winRate": 0.4556,
-          "excess": 0.1369
-        },
-        {
-          "bucket": "2/5",
-          "lo": -13.708,
-          "hi": -4.163,
-          "n": 20369,
-          "net": -0.2892,
-          "winRate": 0.4456,
-          "excess": -0.0885
-        },
-        {
-          "bucket": "3/5",
-          "lo": -4.163,
-          "hi": 3.765,
-          "n": 20368,
-          "net": -0.1726,
-          "winRate": 0.438,
-          "excess": 0.0281
-        },
-        {
-          "bucket": "4/5",
-          "lo": 3.765,
-          "hi": 15.686,
-          "n": 20369,
-          "net": -0.1886,
-          "winRate": 0.4418,
-          "excess": 0.0121
-        },
-        {
-          "bucket": "5/5",
-          "lo": 15.687,
-          "hi": 1177.577,
-          "n": 20369,
-          "net": -0.2894,
-          "winRate": 0.4362,
-          "excess": -0.0887
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.0638,
-      "worstBucket": "5/5",
-      "worstNet": -0.2894,
-      "spread": 0.2256
+      "buckets": [],
+      "note": "无有效样本"
     },
     "amtTrend": {
       "label": "额能趋势",
-      "formula": "ret5 的绝对值 × volRamp（放量下跌/放量上涨区分）",
-      "unit": "pct",
-      "coverage": 1,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": 0,
-          "hi": 0.939,
-          "n": 20368,
-          "net": -0.2204,
-          "winRate": 0.4325,
-          "excess": -0.0197
-        },
-        {
-          "bucket": "2/5",
-          "lo": 0.939,
-          "hi": 2.135,
-          "n": 20369,
-          "net": -0.1506,
-          "winRate": 0.451,
-          "excess": 0.0501
-        },
-        {
-          "bucket": "3/5",
-          "lo": 2.135,
-          "hi": 3.941,
-          "n": 20368,
-          "net": -0.1742,
-          "winRate": 0.4466,
-          "excess": 0.0265
-        },
-        {
-          "bucket": "4/5",
-          "lo": 3.941,
-          "hi": 7.647,
-          "n": 20369,
-          "net": -0.1982,
-          "winRate": 0.4486,
-          "excess": 0.0025
-        },
-        {
-          "bucket": "5/5",
-          "lo": 7.647,
-          "hi": 1125.818,
-          "n": 20369,
-          "net": -0.2603,
-          "winRate": 0.4385,
-          "excess": -0.0596
-        }
-      ],
-      "bestBucket": "2/5",
-      "bestNet": -0.1506,
-      "worstBucket": "5/5",
-      "worstNet": -0.2603,
-      "spread": 0.1097
+      "buckets": [],
+      "note": "无有效样本"
     },
     "main5": {
       "label": "近5日主力净流入(万元)",
-      "formula": "资金流源近5日主力净流入求和",
-      "unit": "wan",
-      "coverage": 0.5494,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -1334420.4816,
-          "hi": -4437.0486,
-          "n": 11190,
-          "net": -0.6978,
-          "winRate": 0.4199,
-          "excess": -0.4971
-        },
-        {
-          "bucket": "2/5",
-          "lo": -4436.5879,
-          "hi": -1218.1049,
-          "n": 11190,
-          "net": -0.4988,
-          "winRate": 0.428,
-          "excess": -0.2981
-        },
-        {
-          "bucket": "3/5",
-          "lo": -1218.0436,
-          "hi": -118.3141,
-          "n": 11191,
-          "net": -0.5276,
-          "winRate": 0.4219,
-          "excess": -0.3269
-        },
-        {
-          "bucket": "4/5",
-          "lo": -118.313,
-          "hi": 981.6665,
-          "n": 11190,
-          "net": -0.608,
-          "winRate": 0.4058,
-          "excess": -0.4073
-        },
-        {
-          "bucket": "5/5",
-          "lo": 981.7207,
-          "hi": 745562.2912,
-          "n": 11191,
-          "net": -0.7989,
-          "winRate": 0.4039,
-          "excess": -0.5982
-        }
-      ],
-      "bestBucket": "2/5",
-      "bestNet": -0.4988,
-      "worstBucket": "5/5",
-      "worstNet": -0.7989,
-      "spread": 0.3001
+      "buckets": [],
+      "note": "无有效样本"
     },
     "superRatio5": {
       "label": "超大单占主力比",
-      "formula": "近5日超大单/|近5日主力|, 主力≈0留空",
-      "unit": "ratio",
-      "coverage": 0.5491,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -2584.0829,
-          "hi": -0.7327,
-          "n": 11185,
-          "net": -0.5776,
-          "winRate": 0.4168,
-          "excess": -0.3769
-        },
-        {
-          "bucket": "2/5",
-          "lo": -0.7327,
-          "hi": -0.3512,
-          "n": 11185,
-          "net": -0.5868,
-          "winRate": 0.4222,
-          "excess": -0.3861
-        },
-        {
-          "bucket": "3/5",
-          "lo": -0.3511,
-          "hi": 0,
-          "n": 11186,
-          "net": -0.631,
-          "winRate": 0.4218,
-          "excess": -0.4303
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0,
-          "hi": 0.526,
-          "n": 11185,
-          "net": -0.7426,
-          "winRate": 0.4114,
-          "excess": -0.5419
-        },
-        {
-          "bucket": "5/5",
-          "lo": 0.526,
-          "hi": 3549.3298,
-          "n": 11186,
-          "net": -0.5931,
-          "winRate": 0.4074,
-          "excess": -0.3924
-        }
-      ],
-      "bestBucket": "1/5",
-      "bestNet": -0.5776,
-      "worstBucket": "4/5",
-      "worstNet": -0.7426,
-      "spread": 0.165
+      "buckets": [],
+      "note": "无有效样本"
     },
     "accel": {
       "label": "资金加速度(万元)",
-      "formula": "近5日主力 - 前5日主力",
-      "unit": "wan",
-      "coverage": 0.5494,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -1554365.2384,
-          "hi": -3283.453,
-          "n": 11190,
-          "net": -0.6778,
-          "winRate": 0.422,
-          "excess": -0.4771
-        },
-        {
-          "bucket": "2/5",
-          "lo": -3283.2358,
-          "hi": -373.6334,
-          "n": 11190,
-          "net": -0.4461,
-          "winRate": 0.4372,
-          "excess": -0.2454
-        },
-        {
-          "bucket": "3/5",
-          "lo": -373.5856,
-          "hi": 563.8151,
-          "n": 11191,
-          "net": -0.6212,
-          "winRate": 0.406,
-          "excess": -0.4205
-        },
-        {
-          "bucket": "4/5",
-          "lo": 564.0736,
-          "hi": 3693.9834,
-          "n": 11190,
-          "net": -0.5858,
-          "winRate": 0.4136,
-          "excess": -0.3851
-        },
-        {
-          "bucket": "5/5",
-          "lo": 3694.5619,
-          "hi": 1187017.2272,
-          "n": 11191,
-          "net": -0.8004,
-          "winRate": 0.4008,
-          "excess": -0.5997
-        }
-      ],
-      "bestBucket": "2/5",
-      "bestNet": -0.4461,
-      "worstBucket": "5/5",
-      "worstNet": -0.8004,
-      "spread": 0.3543
+      "buckets": [],
+      "note": "无有效样本"
     },
     "mainPctT": {
       "label": "当日主力净占比(%)",
-      "formula": "T日主力净流入/成交额",
-      "unit": "pct",
-      "coverage": 0.5494,
-      "buckets": [
-        {
-          "bucket": "1/5",
-          "lo": -100,
-          "hi": -7.8848,
-          "n": 11190,
-          "net": -0.6803,
-          "winRate": 0.4094,
-          "excess": -0.4796
-        },
-        {
-          "bucket": "2/5",
-          "lo": -7.8843,
-          "hi": -3.479,
-          "n": 11190,
-          "net": -0.6316,
-          "winRate": 0.4188,
-          "excess": -0.4309
-        },
-        {
-          "bucket": "3/5",
-          "lo": -3.4787,
-          "hi": 0.0513,
-          "n": 11191,
-          "net": -0.6102,
-          "winRate": 0.4186,
-          "excess": -0.4095
-        },
-        {
-          "bucket": "4/5",
-          "lo": 0.0519,
-          "hi": 4.2299,
-          "n": 11190,
-          "net": -0.6194,
-          "winRate": 0.42,
-          "excess": -0.4187
-        },
-        {
-          "bucket": "5/5",
-          "lo": 4.23,
-          "hi": 100,
-          "n": 11191,
-          "net": -0.5898,
-          "winRate": 0.4127,
-          "excess": -0.3891
-        }
-      ],
-      "bestBucket": "5/5",
-      "bestNet": -0.5898,
-      "worstBucket": "1/5",
-      "worstNet": -0.6803,
-      "spread": 0.0905
+      "buckets": [],
+      "note": "无有效样本"
     }
   },
-  "byMonth": [
-    {
-      "key": "2025-04",
-      "n": 1411,
-      "net": 2.2047,
-      "winRate": 0.6782
-    },
-    {
-      "key": "2025-05",
-      "n": 4901,
-      "net": 0.1374,
-      "winRate": 0.4544
-    },
-    {
-      "key": "2025-07",
-      "n": 5978,
-      "net": 0.3892,
-      "winRate": 0.4935
-    },
-    {
-      "key": "2025-09",
-      "n": 5721,
-      "net": 0.0033,
-      "winRate": 0.4347
-    },
-    {
-      "key": "2025-10",
-      "n": 4428,
-      "net": -0.0296,
-      "winRate": 0.4722
-    },
-    {
-      "key": "2025-11",
-      "n": 5221,
-      "net": -0.5402,
-      "winRate": 0.4221
-    },
-    {
-      "key": "2025-12",
-      "n": 5999,
-      "net": 0.3354,
-      "winRate": 0.4727
-    },
-    {
-      "key": "2026-01",
-      "n": 5250,
-      "net": 0.2123,
-      "winRate": 0.484
-    },
-    {
-      "key": "2026-02",
-      "n": 3681,
-      "net": -0.2486,
-      "winRate": 0.4678
-    },
-    {
-      "key": "2026-03",
-      "n": 5796,
-      "net": -1.0807,
-      "winRate": 0.3787
-    },
-    {
-      "key": "2026-04",
-      "n": 5540,
-      "net": 1.0847,
-      "winRate": 0.5525
-    },
-    {
-      "key": "2026-05",
-      "n": 4764,
-      "net": -1.2753,
-      "winRate": 0.3207
-    },
-    {
-      "key": "2026-07",
-      "n": 6125,
-      "net": -1.0131,
-      "winRate": 0.4467
-    },
-    {
-      "key": "2026-09",
-      "n": 5618,
-      "net": -0.8421,
-      "winRate": 0.3763
-    },
-    {
-      "key": "2026-10",
-      "n": 4557,
-      "net": -1.9371,
-      "winRate": 0.2945
-    },
-    {
-      "key": "2026-11",
-      "n": 5105,
-      "net": -0.6538,
-      "winRate": 0.3973
-    },
-    {
-      "key": "2025-06",
-      "n": 5169,
-      "net": 0.4749,
-      "winRate": 0.4947
-    },
-    {
-      "key": "2025-08",
-      "n": 5436,
-      "net": 0.6756,
-      "winRate": 0.521
-    },
-    {
-      "key": "2026-06",
-      "n": 5552,
-      "net": -0.8755,
-      "winRate": 0.3689
-    },
-    {
-      "key": "2026-08",
-      "n": 5590,
-      "net": 0.4182,
-      "winRate": 0.4837
-    }
-  ],
-  "byIndustry": [
-    {
-      "key": "半导体材料",
-      "n": 594,
-      "net": 0.601,
-      "winRate": 0.5067
-    },
-    {
-      "key": "非金属新材料",
-      "n": 300,
-      "net": 0.4326,
-      "winRate": 0.4767
-    },
-    {
-      "key": "石油加工",
-      "n": 300,
-      "net": 0.4042,
-      "winRate": 0.4633
-    },
-    {
-      "key": "半导体分立器件",
-      "n": 354,
-      "net": 0.2753,
-      "winRate": 0.4831
-    },
-    {
-      "key": "化学新材料",
-      "n": 502,
-      "net": 0.2329,
-      "winRate": 0.4721
-    },
-    {
-      "key": "白色家电",
-      "n": 355,
-      "net": 0.221,
-      "winRate": 0.4732
-    },
-    {
-      "key": "电子元件",
-      "n": 1802,
-      "net": 0.1895,
-      "winRate": 0.4723
-    },
-    {
-      "key": "地面装备",
-      "n": 314,
-      "net": 0.1562,
-      "winRate": 0.4299
-    },
-    {
-      "key": "其他纺织",
-      "n": 370,
-      "net": 0.144,
-      "winRate": 0.4865
-    },
-    {
-      "key": "其他电子器件",
-      "n": 705,
-      "net": 0.1222,
-      "winRate": 0.4965
-    },
-    {
-      "key": "通信传输设备",
-      "n": 897,
-      "net": 0.0968,
-      "winRate": 0.466
-    },
-    {
-      "key": "水务",
-      "n": 407,
-      "net": 0.0922,
-      "winRate": 0.4865
-    },
-    {
-      "key": "LED",
-      "n": 385,
-      "net": 0.0741,
-      "winRate": 0.4935
-    },
-    {
-      "key": "集成电路",
-      "n": 1824,
-      "net": 0.0476,
-      "winRate": 0.4693
-    },
-    {
-      "key": "其他稀有小金属",
-      "n": 364,
-      "net": 0.0413,
-      "winRate": 0.4808
-    },
-    {
-      "key": "储能设备",
-      "n": 806,
-      "net": 0.0402,
-      "winRate": 0.4615
-    },
-    {
-      "key": "电气自控设备",
-      "n": 488,
-      "net": 0.0267,
-      "winRate": 0.4693
-    },
-    {
-      "key": "其他金属新材料",
-      "n": 388,
-      "net": 0.0245,
-      "winRate": 0.4742
-    },
-    {
-      "key": "铜",
-      "n": 332,
-      "net": 0.0046,
-      "winRate": 0.488
-    },
-    {
-      "key": "其他化学原料",
-      "n": 831,
-      "net": -0.0082,
-      "winRate": 0.485
-    },
-    {
-      "key": "贸易",
-      "n": 549,
-      "net": -0.0255,
-      "winRate": 0.4554
-    },
-    {
-      "key": "服装",
-      "n": 635,
-      "net": -0.0351,
-      "winRate": 0.4646
-    },
-    {
-      "key": "其他电气设备",
-      "n": 800,
-      "net": -0.0445,
-      "winRate": 0.46
-    },
-    {
-      "key": "其他专用机械",
-      "n": 2693,
-      "net": -0.0542,
-      "winRate": 0.4571
-    },
-    {
-      "key": "日用化学品",
-      "n": 370,
-      "net": -0.0644,
-      "winRate": 0.4297
-    },
-    {
-      "key": "电子设备制造",
-      "n": 2287,
-      "net": -0.0686,
-      "winRate": 0.467
-    },
-    {
-      "key": "其他非银行金融",
-      "n": 315,
-      "net": -0.0717,
-      "winRate": 0.4698
-    },
-    {
-      "key": "医疗服务",
-      "n": 477,
-      "net": -0.078,
-      "winRate": 0.4549
-    },
-    {
-      "key": "光学元件",
-      "n": 696,
-      "net": -0.0877,
-      "winRate": 0.4511
-    },
-    {
-      "key": "其他建材",
-      "n": 348,
-      "net": -0.0888,
-      "winRate": 0.4655
-    },
-    {
-      "key": "金属制品",
-      "n": 1081,
-      "net": -0.0893,
-      "winRate": 0.4607
-    },
-    {
-      "key": "工程机械",
-      "n": 351,
-      "net": -0.1043,
-      "winRate": 0.4786
-    },
-    {
-      "key": "水泥",
-      "n": 336,
-      "net": -0.1117,
-      "winRate": 0.4345
-    },
-    {
-      "key": "电池材料",
-      "n": 725,
-      "net": -0.1133,
-      "winRate": 0.4579
-    },
-    {
-      "key": "显示器件",
-      "n": 571,
-      "net": -0.1168,
-      "winRate": 0.4658
-    },
-    {
-      "key": "塑料制品",
-      "n": 1108,
-      "net": -0.1267,
-      "winRate": 0.4576
-    },
-    {
-      "key": "消费电子设备",
-      "n": 720,
-      "net": -0.1504,
-      "winRate": 0.45
-    },
-    {
-      "key": "新能源发电",
-      "n": 384,
-      "net": -0.1535,
-      "winRate": 0.4766
-    },
-    {
-      "key": "行业应用软件",
-      "n": 2131,
-      "net": -0.1734,
-      "winRate": 0.4388
-    },
-    {
-      "key": "煤炭开采洗选",
-      "n": 492,
-      "net": -0.1764,
-      "winRate": 0.439
-    },
-    {
-      "key": "饲料",
-      "n": 427,
-      "net": -0.1773,
-      "winRate": 0.4379
-    },
-    {
-      "key": "电机",
-      "n": 440,
-      "net": -0.1826,
-      "winRate": 0.4795
-    },
-    {
-      "key": "专用计算机设备",
-      "n": 531,
-      "net": -0.1911,
-      "winRate": 0.4256
-    },
-    {
-      "key": "化学制剂",
-      "n": 1314,
-      "net": -0.2028,
-      "winRate": 0.4361
-    },
-    {
-      "key": "其他输变电设备",
-      "n": 890,
-      "net": -0.2104,
-      "winRate": 0.4596
-    },
-    {
-      "key": "仪器仪表",
-      "n": 1409,
-      "net": -0.2132,
-      "winRate": 0.4634
-    },
-    {
-      "key": "电线电缆",
-      "n": 626,
-      "net": -0.2185,
-      "winRate": 0.4521
-    },
-    {
-      "key": "普钢",
-      "n": 386,
-      "net": -0.2284,
-      "winRate": 0.4378
-    },
-    {
-      "key": "火电",
-      "n": 562,
-      "net": -0.2334,
-      "winRate": 0.4395
-    },
-    {
-      "key": "基础件",
-      "n": 685,
-      "net": -0.2374,
-      "winRate": 0.4219
-    },
-    {
-      "key": "高速公路",
-      "n": 333,
-      "net": -0.2403,
-      "winRate": 0.4234
-    },
-    {
-      "key": "其他软件服务",
-      "n": 2134,
-      "net": -0.2413,
-      "winRate": 0.4353
-    },
-    {
-      "key": "港口",
-      "n": 318,
-      "net": -0.2418,
-      "winRate": 0.3931
-    },
-    {
-      "key": "机床设备",
-      "n": 369,
-      "net": -0.2443,
-      "winRate": 0.4526
-    },
-    {
-      "key": "股份制与城商行",
-      "n": 652,
-      "net": -0.2522,
-      "winRate": 0.4525
-    },
-    {
-      "key": "营销服务",
-      "n": 403,
-      "net": -0.2581,
-      "winRate": 0.4194
-    },
-    {
-      "key": "其他化学制品",
-      "n": 2353,
-      "net": -0.2639,
-      "winRate": 0.4314
-    },
-    {
-      "key": "其他通用机械",
-      "n": 2024,
-      "net": -0.2701,
-      "winRate": 0.4516
-    },
-    {
-      "key": "环保",
-      "n": 1248,
-      "net": -0.2708,
-      "winRate": 0.4343
-    },
-    {
-      "key": "汽车零部件",
-      "n": 4084,
-      "net": -0.2709,
-      "winRate": 0.4515
-    },
-    {
-      "key": "游戏娱乐",
-      "n": 336,
-      "net": -0.2749,
-      "winRate": 0.4643
-    },
-    {
-      "key": "白酒",
-      "n": 353,
-      "net": -0.282,
-      "winRate": 0.4108
-    },
-    {
-      "key": "房地产开发",
-      "n": 1136,
-      "net": -0.3042,
-      "winRate": 0.4569
-    },
-    {
-      "key": "矿山冶金机械",
-      "n": 422,
-      "net": -0.3072,
-      "winRate": 0.4028
-    },
-    {
-      "key": "百货",
-      "n": 579,
-      "net": -0.3096,
-      "winRate": 0.4093
-    },
-    {
-      "key": "家具制造",
-      "n": 648,
-      "net": -0.317,
-      "winRate": 0.4259
-    },
-    {
-      "key": "平面媒体",
-      "n": 441,
-      "net": -0.3202,
-      "winRate": 0.4354
-    },
-    {
-      "key": "包装印刷",
-      "n": 691,
-      "net": -0.3212,
-      "winRate": 0.4414
-    },
-    {
-      "key": "专业工程",
-      "n": 744,
-      "net": -0.3321,
-      "winRate": 0.4315
-    },
-    {
-      "key": "航空装备",
-      "n": 655,
-      "net": -0.3337,
-      "winRate": 0.4168
-    },
-    {
-      "key": "铝",
-      "n": 415,
-      "net": -0.3354,
-      "winRate": 0.4651
-    },
-    {
-      "key": "养殖",
-      "n": 334,
-      "net": -0.3408,
-      "winRate": 0.4102
-    },
-    {
-      "key": "农药",
-      "n": 575,
-      "net": -0.3415,
-      "winRate": 0.44
-    },
-    {
-      "key": "食品综合",
-      "n": 923,
-      "net": -0.3505,
-      "winRate": 0.4334
-    },
-    {
-      "key": "化学原料药",
-      "n": 894,
-      "net": -0.3514,
-      "winRate": 0.434
-    },
-    {
-      "key": "通信配套服务",
-      "n": 474,
-      "net": -0.3582,
-      "winRate": 0.4388
-    },
-    {
-      "key": "农产品加工",
-      "n": 368,
-      "net": -0.3736,
-      "winRate": 0.4511
-    },
-    {
-      "key": "证券",
-      "n": 845,
-      "net": -0.3743,
-      "winRate": 0.4
-    },
-    {
-      "key": "中药生产",
-      "n": 1054,
-      "net": -0.3831,
-      "winRate": 0.4355
-    },
-    {
-      "key": "小家电",
-      "n": 427,
-      "net": -0.404,
-      "winRate": 0.4098
-    },
-    {
-      "key": "燃气",
-      "n": 488,
-      "net": -0.4282,
-      "winRate": 0.4467
-    },
-    {
-      "key": "通信终端设备",
-      "n": 622,
-      "net": -0.434,
-      "winRate": 0.4116
-    },
-    {
-      "key": "生物医药",
-      "n": 2121,
-      "net": -0.4504,
-      "winRate": 0.4224
-    },
-    {
-      "key": "航运",
-      "n": 330,
-      "net": -0.4506,
-      "winRate": 0.4394
-    },
-    {
-      "key": "物流",
-      "n": 686,
-      "net": -0.4716,
-      "winRate": 0.4213
-    },
-    {
-      "key": "其他互联网服务",
-      "n": 599,
-      "net": -0.4764,
-      "winRate": 0.399
-    },
-    {
-      "key": "造纸",
-      "n": 432,
-      "net": -0.4825,
-      "winRate": 0.4537
-    },
-    {
-      "key": "环保设备",
-      "n": 634,
-      "net": -0.5084,
-      "winRate": 0.4685
-    },
-    {
-      "key": "医疗器械",
-      "n": 2491,
-      "net": -0.5149,
-      "winRate": 0.4139
-    },
-    {
-      "key": "医药商业",
-      "n": 703,
-      "net": -0.5199,
-      "winRate": 0.4068
-    },
-    {
-      "key": "太阳能",
-      "n": 1086,
-      "net": -0.5207,
-      "winRate": 0.4153
-    },
-    {
-      "key": "装修装饰",
-      "n": 318,
-      "net": -0.5449,
-      "winRate": 0.4654
-    },
-    {
-      "key": "其他专业服务",
-      "n": 997,
-      "net": -0.5725,
-      "winRate": 0.4293
-    },
-    {
-      "key": "影视",
-      "n": 333,
-      "net": -0.6091,
-      "winRate": 0.3964
-    },
-    {
-      "key": "水电",
-      "n": 353,
-      "net": -0.8288,
-      "winRate": 0.4079
-    }
-  ],
+  "byMonth": [],
+  "byIndustry": [],
   "horizons": [
     {
       "key": "month",
       "name": "按月",
       "desc": "T收盘→T+20收盘",
-      "samples": 96362,
-      "netRet": 0.5276,
-      "winRate": 0.4724,
-      "tStat": 10.935,
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
       "note": ""
     },
     {
       "key": "week",
       "name": "按周",
       "desc": "T收盘→T+5收盘",
-      "samples": 96362,
-      "netRet": -0.0486,
-      "winRate": 0.4575,
-      "tStat": -2.158,
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
       "note": ""
     },
     {
       "key": "day",
       "name": "按日",
       "desc": "T收盘→T+1收盘",
-      "samples": 96362,
-      "netRet": -0.2755,
-      "winRate": 0.4159,
-      "tStat": -28.571,
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
       "note": ""
     },
     {
       "key": "intradayT0",
       "name": "T0ETF·日内",
       "desc": "T开盘→T收盘（仅T0 ETF）",
-      "samples": 905,
-      "netRet": -0.2654,
-      "winRate": 0.1845,
-      "tStat": -8.979,
+      "samples": 0,
+      "netRet": null,
+      "winRate": null,
+      "tStat": null,
       "note": "仅放行名称命中跨境/黄金/债券/货币的T+0 ETF，其余标缺口不编造"
     }
   ],
   "fundflow": {
-    "generatedAt": "2026-11-27T10:30:15.784Z",
+    "generatedAt": "2026-12-11T07:30:34.058Z",
     "source": "eastmoney datacenter RPT_DMSK_TS_FUNDFLOW(个股+北交所批量) + FTShare ETF资金流批量(2026-03-16起) + fflow/daykline(ETF逐票兜底)",
-    "fetchedCodes": 5854,
+    "fetchedCodes": 0,
     "fundStatus": {
-      "fetchedCodes": 452,
-      "coveragePct": 84.58,
+      "fetchedCodes": 0,
+      "coveragePct": 0,
       "unsupportedCodes": 0,
-      "unsupportedReason": "北交所 secid 误判已修（0.920xxx 服务端实测可用）；个股/北交所已由 datacenter 批量报表覆盖，ETF 走本脚本逐票补抓",
-      "failedCodes": 6
+      "unsupportedReason": "",
+      "failedCodes": 0
     },
     "batchStatus": {
-      "source": "eastmoney datacenter-web RPT_DMSK_TS_FUNDFLOW (batch)",
-      "mergedCodes": 5343,
-      "stockCoveragePct": 100,
-      "bjCodes": 332,
-      "bjCovered": 332,
-      "etfGapRows": 9551,
-      "window": {
-        "from": "2025-12-14",
-        "to": "2026-11-23",
-        "panelFrom": "2026-01-13",
-        "lookbackDays": 30
-      }
+      "source": null,
+      "mergedCodes": 0,
+      "stockCoveragePct": 0,
+      "bjCodes": 0,
+      "bjCovered": 0,
+      "etfGapRows": 0,
+      "window": null
     },
     "etfStatus": {
-      "source": "FTShare eastmoney-etf-flow (ETF 日资金流批量, 与 push2his 逐位一致)",
-      "fetchedEtfCodes": 495,
-      "etfCoveragePct": 71.66,
-      "earlyGapRows": 873,
-      "earlyGapNote": "2026-03-16 前 FTShare/push2his 均无 ETF 资金流数据，标缺口不填0",
-      "window": {
-        "from": "2026-03-16",
-        "to": "2026-11-23",
-        "dataStart": "2026-03-16"
-      }
+      "source": null,
+      "fetchedEtfCodes": 0,
+      "etfCoveragePct": 0,
+      "earlyGapRows": 0,
+      "earlyGapNote": "",
+      "window": null
     },
-    "panelRows": 100949,
-    "joinedRows": 55280,
-    "joinRate": 0.5476,
+    "panelRows": 0,
+    "joinedRows": 0,
+    "joinRate": 0,
     "baseline": {
-      "measuredNet": -0.589,
-      "measuredWinRate": 0.4184,
-      "samples": 55280,
+      "measuredNet": null,
+      "measuredWinRate": null,
+      "samples": 0,
       "costPct": 0.31
     },
     "features": {
       "main5": {
         "label": "近5日主力净流入(万元)",
-        "buckets": [
-          {
-            "bucket": "1/5",
-            "lo": -1334420.48,
-            "hi": -4522.47,
-            "n": 11056,
-            "net": -0.658,
-            "winRate": 0.4193,
-            "excess": -0.069
-          },
-          {
-            "bucket": "2/5",
-            "lo": -4521.38,
-            "hi": -1258.33,
-            "n": 11056,
-            "net": -0.4408,
-            "winRate": 0.4329,
-            "excess": 0.1482
-          },
-          {
-            "bucket": "3/5",
-            "lo": -1258.05,
-            "hi": -136.37,
-            "n": 11056,
-            "net": -0.5886,
-            "winRate": 0.4215,
-            "excess": 0.0004
-          },
-          {
-            "bucket": "4/5",
-            "lo": -136.36,
-            "hi": 998.74,
-            "n": 11056,
-            "net": -0.5466,
-            "winRate": 0.4084,
-            "excess": 0.0424
-          },
-          {
-            "bucket": "5/5",
-            "lo": 998.94,
-            "hi": 618185.96,
-            "n": 11056,
-            "net": -0.7112,
-            "winRate": 0.4097,
-            "excess": -0.1222
-          }
-        ],
-        "coverage": 0.548,
-        "bestBucket": "2/5",
-        "bestNet": -0.4408,
-        "worstBucket": "5/5",
-        "worstNet": -0.7112,
-        "spread": 0.2704
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
       },
       "superRatio5": {
         "label": "超大单占主力比",
-        "buckets": [
-          {
-            "bucket": "1/5",
-            "lo": -2876.72,
-            "hi": -0.73,
-            "n": 11050,
-            "net": -0.6259,
-            "winRate": 0.414,
-            "excess": -0.0369
-          },
-          {
-            "bucket": "2/5",
-            "lo": -0.73,
-            "hi": -0.36,
-            "n": 11050,
-            "net": -0.5085,
-            "winRate": 0.4303,
-            "excess": 0.0805
-          },
-          {
-            "bucket": "3/5",
-            "lo": -0.36,
-            "hi": 0,
-            "n": 11051,
-            "net": -0.5659,
-            "winRate": 0.4291,
-            "excess": 0.0231
-          },
-          {
-            "bucket": "4/5",
-            "lo": 0,
-            "hi": 0.52,
-            "n": 11050,
-            "net": -0.6156,
-            "winRate": 0.4161,
-            "excess": -0.0266
-          },
-          {
-            "bucket": "5/5",
-            "lo": 0.52,
-            "hi": 6098.4,
-            "n": 11051,
-            "net": -0.629,
-            "winRate": 0.4026,
-            "excess": -0.04
-          }
-        ],
-        "coverage": 0.5477,
-        "bestBucket": "2/5",
-        "bestNet": -0.5085,
-        "worstBucket": "5/5",
-        "worstNet": -0.629,
-        "spread": 0.1205
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
       },
       "accel": {
         "label": "主力资金加速度(万元)",
-        "buckets": [
-          {
-            "bucket": "1/5",
-            "lo": -983359.03,
-            "hi": -3311.69,
-            "n": 11056,
-            "net": -0.5892,
-            "winRate": 0.4279,
-            "excess": -0.0002
-          },
-          {
-            "bucket": "2/5",
-            "lo": -3310.93,
-            "hi": -366.95,
-            "n": 11056,
-            "net": -0.4991,
-            "winRate": 0.4315,
-            "excess": 0.0899
-          },
-          {
-            "bucket": "3/5",
-            "lo": -366.9,
-            "hi": 610.44,
-            "n": 11056,
-            "net": -0.5423,
-            "winRate": 0.4166,
-            "excess": 0.0467
-          },
-          {
-            "bucket": "4/5",
-            "lo": 610.49,
-            "hi": 3805.85,
-            "n": 11056,
-            "net": -0.5205,
-            "winRate": 0.4162,
-            "excess": 0.0685
-          },
-          {
-            "bucket": "5/5",
-            "lo": 3806.85,
-            "hi": 1270429.7,
-            "n": 11056,
-            "net": -0.794,
-            "winRate": 0.3996,
-            "excess": -0.205
-          }
-        ],
-        "coverage": 0.548,
-        "bestBucket": "2/5",
-        "bestNet": -0.4991,
-        "worstBucket": "5/5",
-        "worstNet": -0.794,
-        "spread": 0.2949
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
       },
       "mainPctT": {
         "label": "当日主力净占比(%)",
-        "buckets": [
-          {
-            "bucket": "1/5",
-            "lo": -100,
-            "hi": -7.94,
-            "n": 11056,
-            "net": -0.6227,
-            "winRate": 0.419,
-            "excess": -0.0337
-          },
-          {
-            "bucket": "2/5",
-            "lo": -7.94,
-            "hi": -3.52,
-            "n": 11056,
-            "net": -0.5904,
-            "winRate": 0.4228,
-            "excess": -0.0014
-          },
-          {
-            "bucket": "3/5",
-            "lo": -3.52,
-            "hi": 0,
-            "n": 11056,
-            "net": -0.587,
-            "winRate": 0.4212,
-            "excess": 0.002
-          },
-          {
-            "bucket": "4/5",
-            "lo": 0,
-            "hi": 4.16,
-            "n": 11056,
-            "net": -0.578,
-            "winRate": 0.4169,
-            "excess": 0.011
-          },
-          {
-            "bucket": "5/5",
-            "lo": 4.17,
-            "hi": 100,
-            "n": 11056,
-            "net": -0.567,
-            "winRate": 0.4119,
-            "excess": 0.022
-          }
-        ],
-        "coverage": 0.548,
-        "bestBucket": "5/5",
-        "bestNet": -0.567,
-        "worstBucket": "1/5",
-        "worstNet": -0.6227,
-        "spread": 0.0557
+        "buckets": [],
+        "coverage": 0,
+        "bestBucket": null,
+        "bestNet": null,
+        "worstBucket": null,
+        "worstNet": null,
+        "spread": null
       }
     },
     "gaps": {
@@ -2425,76 +268,9 @@
     }
   },
   "gaps": {
-    "noIndustry": 461,
+    "noIndustry": 0,
     "shortHistory": 0,
     "note": "行业/一字板历史等缺口由数据猎手补，取不到就标缺口，不得假设有值；资金流维度见 fundflow 字段（真实抓取，未覆盖样本标缺口，不填0）"
   },
-  "sources": {
-    "industry": {
-      "label": "行业分类",
-      "script": "tools/fetch_industry.py",
-      "output": "_ind_map.json",
-      "cmd": "python tools/fetch_industry.py",
-      "status": "verified",
-      "note": "新浪行业分类，免费零依赖；build_data.py 已接入"
-    },
-    "fundflow": {
-      "label": "主力资金流",
-      "script": "tools/limitup_live.js",
-      "status": "verified",
-      "endpoint": "push2.eastmoney.com/api/qt/ulist.np/get",
-      "note": "东财实时资金，项目已有；历史逐日资金流仍缺（见 fundflow_hist）"
-    },
-    "quote": {
-      "label": "实时行情",
-      "script": "data-service.js",
-      "status": "verified",
-      "endpoint": "qt.gtimg.cn / sina",
-      "note": "腾讯+新浪双源，项目已有"
-    },
-    "sentiment": {
-      "label": "舆情新闻",
-      "script": "github_ci/gen_news.py",
-      "status": "verified",
-      "note": "17+ 源多源采集，项目已有"
-    },
-    "fundflow_hist": {
-      "label": "历史逐日资金流(东财)",
-      "status": "verified",
-      "script": "tools/fetch_fundflow_hist.py",
-      "cmd": "python tools/fetch_fundflow_hist.py --limit 0",
-      "adapter": "curl + UA/Referer + 多ut轮换 + 退避冷却 + 断点续传",
-      "endpoint": "push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
-      "probeUrl": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=3&klt=101&secid=1.600519&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65&ut=b2884a393a59ad64002292a3e90d46a5",
-      "params": "lmt=0&klt=101&fields1=f1,f2,f3,f7&fields2=f51..f65&secid={market}.{code}",
-      "fields": "f51日期 f52主力净流入 f53小单 f54中单 f55大单 f56超大单(单位:元)",
-      "source": "全网搜索 akfamily/akshare#6121 + HKUDS/Vibe-Trading 文档",
-      "foundAt": "2026-11-26",
-      "verifiedAt": "2026-11-27",
-      "note": "已接入（2026-11-27）：抓取器 tools/fetch_fundflow_hist.py 用 curl+UA/Referer+多ut轮换+3.2s间隔+退避冷却+断点续传，实测稳定（8/8成功）。数据落 fundflow_hist.jsonl，经 fundflow_portrait.js join 进自由推演实验室资金流画像。北交所 secid 映射暂不通，标缺口不编造。覆盖状态见 fundflow_status.json。旧判定「被限流不可用」是把裸 curl 无请求头的失败误当接口坏了，已修。",
-      "retryHint": "多ut轮换 + 3.2s间隔 + 连续失败3次冷却90s + 断点续传；必须带 UA/Referer"
-    },
-    "oneword_intraday": {
-      "label": "一字板封单/开板时间",
-      "status": "searching",
-      "searchSpec": {
-        "cn": [
-          "A股 涨停 封板时间 开板次数 免费数据源",
-          "龙虎榜 一字板 封单量 历史接口"
-        ],
-        "en": [
-          "China A-share limit up seal time historical data API"
-        ],
-        "hints": [
-          "此类分钟级数据多需付费",
-          "免费源可能只有当日快照，历史不可回溯"
-        ],
-        "acceptCriteria": [
-          "含封板/开板时间或封单量",
-          "历史可回溯",
-          "免费或已有额度"
-        ]
-      }
-    }
-  }
+  "sources": {}
 }

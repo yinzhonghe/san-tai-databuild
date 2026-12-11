@@ -1,7 +1,7 @@
 /* 自动生成 by tools/evolve/daily_log.js，勿手改 */
 window.AB_EVOLVE_DAILY = {
   "at": "2026-12-11",
-  "generatedAt": "2026-12-11T02:13:35.590Z",
+  "generatedAt": "2026-12-11T07:31:05.438Z",
   "source": {
     "evolveReportAt": "2026-12-04",
     "freelabReportAt": "2026-12-11"
@@ -24,12 +24,12 @@ window.AB_EVOLVE_DAILY = {
       "next": "用 consecDown×bodyRatio 的连阴尾段修复形态（唯一AUC>0.5特征的新组合）与 maConvAccel 收敛速度双线验证「启动前夜」结构，目标把 elite 占比从0.08%提到≥0.12%"
     },
     "freelab": {
-      "modelCount": 32,
-      "passed": 6,
-      "byDim": "月2 / 周1 / 日3 / 日内0",
+      "modelCount": 40,
+      "passed": 0,
+      "byDim": "月0 / 周0 / 日0 / 日内0",
       "pending": 6718,
       "settled": 17976,
-      "next": "资金流已接入 54.8% 样本，继续补覆盖并把强势规律回验成模型。"
+      "next": "继续补新数据与新特征，叙事假设先工程化再验。"
     }
   },
   "days": [
@@ -39,8 +39,8 @@ window.AB_EVOLVE_DAILY = {
         {
           "date": "2026-12-11",
           "system": "自由推演",
-          "text": "四维度真实结算：月线跑出 2 个、周线 1 个、日线 3 个、T0日内 0 个（历史回测，不是实盘收益）。",
-          "tone": "good"
+          "text": "四维度真实结算：月线跑出 0 个、周线 0 个、日线 0 个、T0日内 0 个（历史回测，不是实盘收益）。",
+          "tone": "info"
         },
         {
           "date": "2026-12-11",
