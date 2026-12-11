@@ -45,6 +45,7 @@ function entryDates(arr) {
   return {
     poolDate: ps >= 0 ? dt[ps] : '',
     readyDate: rs >= 0 ? dt[rs] : '',
+    readyIdx: rs, poolIdx: ps,
     poolDays: ps >= 0 ? n - ps : 0,
     readyDays: rs >= 0 ? n - rs : 0
   };
@@ -91,6 +92,9 @@ function entryDates(arr) {
       x.ma20 = +ma(20).toFixed(2);
       x.ma60 = +ma(60).toFixed(2);
       x.priceBasis = 'real';
+      // 信号日基准价：未复权真实收盘里 E.readyDate 那一根（按日期匹配，不用索引，避免序列错位）
+      var sigReal = E.readyDate ? real.find(function (b) { return b[0] === E.readyDate && +b[2] > 0; }) : null;
+      x.signalPx = (x.ready && sigReal) ? +(+sigReal[2]).toFixed(2) : null;
     }
     ok++;
     console.log(' ', x.code, x.name, '现价', x.px, '入池', E.poolDate || '—', '满足', E.readyDate || '—', '连续', E.readyDays);
