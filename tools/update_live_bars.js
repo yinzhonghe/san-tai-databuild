@@ -33,11 +33,12 @@ for (var p = 0; p < 8; p++) PARTS.push(path.join(ROOT, 'ohlc_v2_p' + p + '.json.
 var ETF_PART = path.join(ROOT, 'ohlc_v2_etf.json.gz');
 var META = path.join(ROOT, 'ohlc_v2_meta.json');
 var RAW = path.join(ROOT, '_sina_raw');
-var DRY = false, BATCH = 500, CONC = 6;
+var DRY = false, FORCE = false, BATCH = 500, CONC = 6;
 
 function args() {
   var a = process.argv.slice(2);
   DRY = a.indexOf('--dry') >= 0;
+  FORCE = a.indexOf('--force') >= 0;
   var ci = a.indexOf('--conc');
   if (ci >= 0) CONC = Math.max(1, Math.min(12, parseInt(a[ci + 1], 10) || 6));
 }
@@ -76,7 +77,10 @@ async function fetchBatch(codes) {
         var dt = f[30] || '';
         if (dt.length < 8) return;
         var c = +f[3], prev = +f[4], o = +f[5], v = +f[6], hi = +f[33], lo = +f[34];
+        // 2026-12-11 门禁：成交量必须是有效数值。旧版缺量时写出 5 字段 bar，
+        // 下游 features.js 的 5 日均值被 undefined 污染成 NaN，埋伏池连续 5 天静默 0 信号。
         if (!(c > 0 && prev > 0 && o > 0 && hi > 0 && lo > 0 && hi >= lo)) return;
+        if (!(typeof v === 'number' && isFinite(v) && v >= 0)) return;
         // code = 6位.SH/SZ/BJ
         var code = sym.slice(2) + '.' + (sym.slice(0, 2).toUpperCase() === 'SH' ? 'SH' : sym.slice(0, 2).toUpperCase() === 'SZ' ? 'SZ' : 'BJ');
         out[code] = { date: dt.slice(0, 4) + '-' + dt.slice(4, 6) + '-' + dt.slice(6, 8),
@@ -93,6 +97,20 @@ async function fetchBatch(codes) {
 
 function main() {
   args();
+  /* 收盘门禁（2026-12-09 新增）：实时接口在盘中返回的是未收盘价，
+     若此时追加会把日内价当成当日收盘写进后复权序列，污染所有回测。
+     工作日 15:05 之前只允许 --dry；确需调试可显式 --force（留痕在控制台）。 */
+  var bj = new Date(Date.now() + 8 * 3600000);
+  var wd = bj.getUTCDay(), mins = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+  var stamp = bj.getUTCFullYear() + '-' + String(bj.getUTCMonth() + 1).padStart(2, '0') + '-'
+    + String(bj.getUTCDate()).padStart(2, '0') + ' ' + String(bj.getUTCHours()).padStart(2, '0')
+    + ':' + String(bj.getUTCMinutes()).padStart(2, '0');
+  if (!DRY && !FORCE && wd >= 1 && wd <= 5 && mins < 15 * 60 + 5) {
+    console.error('[update-live] 北京时间 ' + stamp + ' 尚未到收盘 15:05，拒绝把盘中价写成当日收盘 bar。'
+      + '请用 --dry 观察，或收盘后重跑；调试可 --force。');
+    process.exit(2);
+  }
+  if (FORCE) console.warn('[update-live] ⚠ 使用 --force：可能在盘中写入未收盘 bar，仅限调试。');
   var files = PARTS.concat(fs.existsSync(ETF_PART) ? [ETF_PART] : []);
   var parts = files.map(function (f) { return { f: f, d: loadPart(f) }; }).filter(function (x) { return x.d && x.d.codes; });
   if (!parts.length) { console.error('[update-live] 未找到 ohlc_v2 分片'); process.exit(1); }
