@@ -1,19 +1,19 @@
 /* 自动生成 by tools/evolve/daily_review.js，勿手改 */
 window.AB_MODEL_REVIEW = {
   "version": "1.0",
-  "asOf": "2026-12-10",
-  "from": "2026-09-10",
-  "generatedAt": "2026-12-11 02:14",
-  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-10 ~ 2026-12-10，早期无信号账本的强势票不计入，避免误判漏掉。",
+  "asOf": "2026-12-11",
+  "from": "2026-09-11",
+  "generatedAt": "2026-12-11 08:21",
+  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-11 ~ 2026-12-11，早期无信号账本的强势票不计入，避免误判漏掉。",
   "summary": {
-    "totalStrong": 147,
+    "totalStrong": 143,
     "caught": 2,
     "caughtHit": 2,
     "cutBySize": 10,
-    "missed": 135,
+    "missed": 131,
     "withSignal": 12,
     "caughtRate": 1.4,
-    "missRate": 91.8,
+    "missRate": 91.6,
     "cutRate": 83.3,
     "enough": true,
     "minTotal": 20
@@ -31,7 +31,7 @@ window.AB_MODEL_REVIEW = {
     {
       "level": "主攻",
       "target": "规则覆盖",
-      "finding": "强势票中 135/147 条（91.8%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
+      "finding": "强势票中 131/143 条（91.6%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
       "action": "把这些漏掉强势票的信号日前特征整理成证据包，交给下一轮智谱快跑提草图；仍走 kernel+settle 正式八关，命中强势票显著性 + 近段对齐率都过才准进 active。不改门槛、不手工塞规则。"
     },
     {
