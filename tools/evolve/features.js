@@ -18,7 +18,15 @@
   'use strict';
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
-  function mean(a) { if (!a.length) return null; var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+  /* 2026-12-11 根治：缺字段(none/5字段bar)会让 s 变 NaN，并沿 volRatio5/volRamp/amtTrend
+     连续污染后续 5 个交易日的全部量能规则 → 埋伏池从 12-08 起静默 0 信号。
+     改：只累计数值项；全缺返回 null（fail-closed），不再产生 NaN。 */
+  function mean(a) {
+    if (!Array.isArray(a)) return null;
+    var s = 0, n = 0;
+    for (var i = 0; i < a.length; i++) if (isNum(a[i])) { s += a[i]; n++; }
+    return n ? s / n : null;
+  }
   function std(a) {
     if (a.length < 2) return null;
     var m = mean(a), s = 0;
