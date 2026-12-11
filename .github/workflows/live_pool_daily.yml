@@ -62,7 +62,20 @@ jobs:
             try { const b=fs.readFileSync(f); if(b.length<100000) return true; z.gunzipSync(b); return false; } catch(e){ return true; }
           });
           if(bad.length){ console.error('::error::分片损坏/0字节: '+bad.join(',')); process.exit(1); }
-          console.log('分片完整性校验通过');
+          // 2026-12-11 根治：最新交易日 bar 必须 6 字段且成交量为数值。
+          // 12-07 全部 5 字段缺量 → features.js 5日均值 NaN → 埋伏池 12-08~12-10 静默 0 信号。
+          // 历史缺量日由 features.js 跳过非数值（fail-closed），不再污染源日；新写入一律拦截。
+          let short=0, checked=0;
+          for(const f of fs.readdirSync('.').filter(x=>/^ohlc_v2_p[0-7]\.json\.gz$/.test(x))){
+            const d=JSON.parse(z.gunzipSync(fs.readFileSync(f)));
+            for(const c of Object.keys(d.codes)){
+              const arr=d.codes[c].bars||[]; const b=arr[arr.length-1]; if(!b) continue;
+              checked++;
+              if(!Array.isArray(b)||b.length<6||!isFinite(Number(b[5]))) short++;
+            }
+          }
+          if(short>0){ console.error('::error::分片最新 bar 缺成交量 '+short+'/'+checked+' 只（旧版 5 字段），拒绝静默上线'); process.exit(1); }
+          console.log('分片完整性校验通过（最新交易日成交量字段有效）');
           " || exit 1
           # 快跑账本在 learn/evolve/ 根目录，板块⑦白话日志要读它
           [ -f "/tmp/lp_state/learn/evolve/fastlane_log.jsonl" ] && cp "/tmp/lp_state/learn/evolve/fastlane_log.jsonl" learn/evolve/ && echo "已同步 fastlane_log.jsonl"
