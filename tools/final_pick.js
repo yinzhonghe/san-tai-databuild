@@ -69,6 +69,7 @@ function entryDates(arr) {
   return {
     poolDate: ps >= 0 ? dt[ps] : '',
     readyDate: rs >= 0 ? dt[rs] : '',
+    readyIdx: rs, poolIdx: ps,
     readyDays: rs >= 0 ? n - rs : 0,
     poolDays: ps >= 0 ? n - ps : 0
   };
@@ -190,6 +191,10 @@ picked.forEach(function (x) {
   x.lo20Real = rc.length >= 20 ? Math.min.apply(null, rc.slice(-20)) : x.lo20 * x.priceScale;
   x.ma20Real = realMa(20) != null ? realMa(20) : (x.ma20 ? x.ma20 * x.priceScale : null);
   x.ma60Real = realMa(60) != null ? realMa(60) : (x.ma60 ? x.ma60 * x.priceScale : null);
+  // 信号日基准价：满足入场日那根K的真实未复权收盘，用于页面「信号后累计涨跌幅」。
+  // 只用信号日及之前的数据，不含未来；历史复权序列按末端比例折算回真实价口径。
+  var ri = x.entryDates && x.entryDates.readyIdx;
+  x.signalPx = (ri >= 0 && arr[ri]) ? arr[ri][1] * x.priceScale : 0;
 });
 
 const ready = picked.filter(function (x) { return x.ready; });
@@ -225,7 +230,9 @@ var pageData = {
       stopFromEntry: +(x.lo20Real * (1 + ENTRY_REBOUND / 100) * (1 - STOP_PCT / 100)).toFixed(2),
       // 进入时间：从历史日K逐日重放得出（无未来数据），供卡片显示「什么时候进入的」
       poolDate: E.poolDate, readyDate: E.readyDate,
-      poolDays: E.poolDays, readyDays: E.readyDays
+      poolDays: E.poolDays, readyDays: E.readyDays,
+      // 信号日基准价（真实未复权）：实时价 / 该价 - 1 = 从信号发出日起的累计涨跌幅
+      signalPx: x.ready && x.signalPx > 0 ? +x.signalPx.toFixed(2) : null
     };
   })
 };
