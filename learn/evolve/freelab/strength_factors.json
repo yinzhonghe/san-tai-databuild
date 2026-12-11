@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-10T08:20:27.882Z",
-  "generatedOn": "2026-12-10",
+  "generatedAt": "2026-12-11T02:13:34.325Z",
+  "generatedOn": "2026-12-11",
   "source": {
     "pool": "live_pool.jsonl",
-    "poolCount": 21552,
+    "poolCount": 24694,
     "strongSource": "live_pool_daily.json",
     "topN": 120
   },
@@ -493,146 +493,130 @@
     },
     "day": {
       "name": "日线·T+1",
-      "poolCount": 6576,
+      "poolCount": 9718,
       "strongCount": 120,
       "factors": [
         {
-          "feature": "streakLimit",
-          "label": "连板数",
-          "bucket": "3/3",
-          "lo": 1,
-          "hi": 3,
-          "lift": 5.08,
-          "strongPct": 7.5,
-          "basePct": 1.5,
-          "strongN": 9,
-          "avgNet": 9.93,
-          "winRate": 100
-        },
-        {
-          "feature": "ret20",
-          "label": "20日涨幅",
+          "feature": "amtTrend",
+          "label": "额能趋势",
           "bucket": "5/5",
-          "lo": 1.455,
-          "hi": 146.89,
-          "lift": 2.46,
-          "strongPct": 49.2,
+          "lo": 8.229,
+          "hi": 586.842,
+          "lift": 2.35,
+          "strongPct": 47,
           "basePct": 20,
-          "strongN": 59,
-          "avgNet": 12.51,
+          "strongN": 55,
+          "avgNet": 12.95,
           "winRate": 100
         },
         {
           "feature": "ret5",
           "label": "5日涨幅",
           "bucket": "5/5",
-          "lo": 11.319,
+          "lo": 11.271,
           "hi": 89.046,
-          "lift": 2.42,
-          "strongPct": 48.3,
+          "lift": 2.25,
+          "strongPct": 45,
           "basePct": 20,
-          "strongN": 58,
-          "avgNet": 13.48,
+          "strongN": 54,
+          "avgNet": 13.94,
+          "winRate": 100
+        },
+        {
+          "feature": "ret20",
+          "label": "20日涨幅",
+          "bucket": "5/5",
+          "lo": -1.656,
+          "hi": 146.89,
+          "lift": 2.25,
+          "strongPct": 45,
+          "basePct": 20,
+          "strongN": 54,
+          "avgNet": 13,
           "winRate": 100
         },
         {
           "feature": "maGap20",
           "label": "20日均线偏离",
           "bucket": "5/5",
-          "lo": 5.293,
+          "lo": 4.547,
           "hi": 74.029,
-          "lift": 2.29,
-          "strongPct": 45.8,
-          "basePct": 20,
-          "strongN": 55,
-          "avgNet": 12.31,
-          "winRate": 100
-        },
-        {
-          "feature": "ret60",
-          "label": "60日涨幅",
-          "bucket": "5/5",
-          "lo": -0.251,
-          "hi": 272.039,
-          "lift": 2.17,
-          "strongPct": 43.3,
-          "basePct": 20,
-          "strongN": 52,
-          "avgNet": 11.31,
-          "winRate": 100
-        },
-        {
-          "feature": "amtTrend",
-          "label": "额能趋势",
-          "bucket": "5/5",
-          "lo": 10.824,
-          "hi": 586.842,
-          "lift": 2.05,
-          "strongPct": 41,
-          "basePct": 20,
-          "strongN": 48,
-          "avgNet": 11.96,
-          "winRate": 100
-        },
-        {
-          "feature": "pullback20",
-          "label": "20日高点回撤",
-          "bucket": "5/5",
-          "lo": -7.614,
-          "hi": 0,
           "lift": 2.04,
           "strongPct": 40.8,
           "basePct": 20,
           "strongN": 49,
-          "avgNet": 11,
+          "avgNet": 12.91,
           "winRate": 100
         },
         {
-          "feature": "breakout20",
-          "label": "20日突破幅度",
+          "feature": "consecDown",
+          "label": "连阴天数",
+          "bucket": "3/3",
+          "lo": 1,
+          "hi": 4,
+          "lift": 2.04,
+          "strongPct": 15.8,
+          "basePct": 7.8,
+          "strongN": 19,
+          "avgNet": 15.79,
+          "winRate": 100
+        },
+        {
+          "feature": "bodyRatio",
+          "label": "实体占比",
           "bucket": "5/5",
-          "lo": -8.088,
-          "hi": 20.007,
+          "lo": 0.889,
+          "hi": 1,
           "lift": 1.96,
-          "strongPct": 39.2,
+          "strongPct": 38.3,
+          "basePct": 19.5,
+          "strongN": 46,
+          "avgNet": 14.16,
+          "winRate": 100
+        },
+        {
+          "feature": "volRamp",
+          "label": "量能斜坡",
+          "bucket": "5/5",
+          "lo": 1.017,
+          "hi": 15.886,
+          "lift": 1.92,
+          "strongPct": 38.5,
           "basePct": 20,
-          "strongN": 47,
-          "avgNet": 11.05,
+          "strongN": 45,
+          "avgNet": 12.58,
+          "winRate": 100
+        },
+        {
+          "feature": "volSqueeze20",
+          "label": "20日波动收缩比",
+          "bucket": "5/5",
+          "lo": 1.185,
+          "hi": 2.502,
+          "lift": 1.89,
+          "strongPct": 37.5,
+          "basePct": 19.9,
+          "strongN": 45,
+          "avgNet": 12.96,
           "winRate": 100
         }
       ],
       "clues": [
         {
           "horizon": "day",
-          "feature": "streakLimit",
-          "label": "连板数",
+          "feature": "amtTrend",
+          "label": "额能趋势",
           "when": {
-            "f": "streakLimit",
+            "f": "amtTrend",
             "op": "between",
-            "lo": 1,
-            "hi": 3
+            "lo": 8.229,
+            "hi": 586.842
           },
-          "lift": 5.08,
-          "strongPct": 7.5,
-          "basePct": 1.5,
-          "strongN": 9,
-          "text": "日线·T+1强势票中 7.5% 的信号日「连板数」落在 [1, 3]，全池同档仅 1.5%（富集 5.08×，强势样本 9 只）"
-        },
-        {
-          "horizon": "day",
-          "feature": "ret20",
-          "label": "20日涨幅",
-          "when": {
-            "f": "ret20",
-            "op": "between",
-            "lo": 1.455,
-            "hi": 146.89
-          },
-          "lift": 2.46,
-          "strongPct": 49.2,
+          "lift": 2.35,
+          "strongPct": 47,
           "basePct": 20,
-          "strongN": 59,
-          "text": "日线·T+1强势票中 49.2% 的信号日「20日涨幅」落在 [1.455, 146.89]，全池同档仅 20%（富集 2.46×，强势样本 59 只）"
+          "strongN": 55,
+          "text": "日线·T+1强势票中 47% 的信号日「额能趋势」落在 [8.229, 586.842]，全池同档仅 20%（富集 2.35×，强势样本 55 只）"
         },
         {
           "horizon": "day",
@@ -641,14 +625,30 @@
           "when": {
             "f": "ret5",
             "op": "between",
-            "lo": 11.319,
+            "lo": 11.271,
             "hi": 89.046
           },
-          "lift": 2.42,
-          "strongPct": 48.3,
+          "lift": 2.25,
+          "strongPct": 45,
           "basePct": 20,
-          "strongN": 58,
-          "text": "日线·T+1强势票中 48.3% 的信号日「5日涨幅」落在 [11.319, 89.046]，全池同档仅 20%（富集 2.42×，强势样本 58 只）"
+          "strongN": 54,
+          "text": "日线·T+1强势票中 45% 的信号日「5日涨幅」落在 [11.271, 89.046]，全池同档仅 20%（富集 2.25×，强势样本 54 只）"
+        },
+        {
+          "horizon": "day",
+          "feature": "ret20",
+          "label": "20日涨幅",
+          "when": {
+            "f": "ret20",
+            "op": "between",
+            "lo": -1.656,
+            "hi": 146.89
+          },
+          "lift": 2.25,
+          "strongPct": 45,
+          "basePct": 20,
+          "strongN": 54,
+          "text": "日线·T+1强势票中 45% 的信号日「20日涨幅」落在 [-1.656, 146.89]，全池同档仅 20%（富集 2.25×，强势样本 54 只）"
         },
         {
           "horizon": "day",
@@ -657,78 +657,78 @@
           "when": {
             "f": "maGap20",
             "op": "between",
-            "lo": 5.293,
+            "lo": 4.547,
             "hi": 74.029
-          },
-          "lift": 2.29,
-          "strongPct": 45.8,
-          "basePct": 20,
-          "strongN": 55,
-          "text": "日线·T+1强势票中 45.8% 的信号日「20日均线偏离」落在 [5.293, 74.029]，全池同档仅 20%（富集 2.29×，强势样本 55 只）"
-        },
-        {
-          "horizon": "day",
-          "feature": "ret60",
-          "label": "60日涨幅",
-          "when": {
-            "f": "ret60",
-            "op": "between",
-            "lo": -0.251,
-            "hi": 272.039
-          },
-          "lift": 2.17,
-          "strongPct": 43.3,
-          "basePct": 20,
-          "strongN": 52,
-          "text": "日线·T+1强势票中 43.3% 的信号日「60日涨幅」落在 [-0.251, 272.039]，全池同档仅 20%（富集 2.17×，强势样本 52 只）"
-        },
-        {
-          "horizon": "day",
-          "feature": "amtTrend",
-          "label": "额能趋势",
-          "when": {
-            "f": "amtTrend",
-            "op": "between",
-            "lo": 10.824,
-            "hi": 586.842
-          },
-          "lift": 2.05,
-          "strongPct": 41,
-          "basePct": 20,
-          "strongN": 48,
-          "text": "日线·T+1强势票中 41% 的信号日「额能趋势」落在 [10.824, 586.842]，全池同档仅 20%（富集 2.05×，强势样本 48 只）"
-        },
-        {
-          "horizon": "day",
-          "feature": "pullback20",
-          "label": "20日高点回撤",
-          "when": {
-            "f": "pullback20",
-            "op": "between",
-            "lo": -7.614,
-            "hi": 0
           },
           "lift": 2.04,
           "strongPct": 40.8,
           "basePct": 20,
           "strongN": 49,
-          "text": "日线·T+1强势票中 40.8% 的信号日「20日高点回撤」落在 [-7.614, 0]，全池同档仅 20%（富集 2.04×，强势样本 49 只）"
+          "text": "日线·T+1强势票中 40.8% 的信号日「20日均线偏离」落在 [4.547, 74.029]，全池同档仅 20%（富集 2.04×，强势样本 49 只）"
         },
         {
           "horizon": "day",
-          "feature": "breakout20",
-          "label": "20日突破幅度",
+          "feature": "consecDown",
+          "label": "连阴天数",
           "when": {
-            "f": "breakout20",
+            "f": "consecDown",
             "op": "between",
-            "lo": -8.088,
-            "hi": 20.007
+            "lo": 1,
+            "hi": 4
+          },
+          "lift": 2.04,
+          "strongPct": 15.8,
+          "basePct": 7.8,
+          "strongN": 19,
+          "text": "日线·T+1强势票中 15.8% 的信号日「连阴天数」落在 [1, 4]，全池同档仅 7.8%（富集 2.04×，强势样本 19 只）"
+        },
+        {
+          "horizon": "day",
+          "feature": "bodyRatio",
+          "label": "实体占比",
+          "when": {
+            "f": "bodyRatio",
+            "op": "between",
+            "lo": 0.889,
+            "hi": 1
           },
           "lift": 1.96,
-          "strongPct": 39.2,
+          "strongPct": 38.3,
+          "basePct": 19.5,
+          "strongN": 46,
+          "text": "日线·T+1强势票中 38.3% 的信号日「实体占比」落在 [0.889, 1]，全池同档仅 19.5%（富集 1.96×，强势样本 46 只）"
+        },
+        {
+          "horizon": "day",
+          "feature": "volRamp",
+          "label": "量能斜坡",
+          "when": {
+            "f": "volRamp",
+            "op": "between",
+            "lo": 1.017,
+            "hi": 15.886
+          },
+          "lift": 1.92,
+          "strongPct": 38.5,
           "basePct": 20,
-          "strongN": 47,
-          "text": "日线·T+1强势票中 39.2% 的信号日「20日突破幅度」落在 [-8.088, 20.007]，全池同档仅 20%（富集 1.96×，强势样本 47 只）"
+          "strongN": 45,
+          "text": "日线·T+1强势票中 38.5% 的信号日「量能斜坡」落在 [1.017, 15.886]，全池同档仅 20%（富集 1.92×，强势样本 45 只）"
+        },
+        {
+          "horizon": "day",
+          "feature": "volSqueeze20",
+          "label": "20日波动收缩比",
+          "when": {
+            "f": "volSqueeze20",
+            "op": "between",
+            "lo": 1.185,
+            "hi": 2.502
+          },
+          "lift": 1.89,
+          "strongPct": 37.5,
+          "basePct": 19.9,
+          "strongN": 45,
+          "text": "日线·T+1强势票中 37.5% 的信号日「20日波动收缩比」落在 [1.185, 2.502]，全池同档仅 19.9%（富集 1.89×，强势样本 45 只）"
         }
       ]
     }
@@ -992,35 +992,19 @@
     },
     {
       "horizon": "day",
-      "feature": "streakLimit",
-      "label": "连板数",
+      "feature": "amtTrend",
+      "label": "额能趋势",
       "when": {
-        "f": "streakLimit",
+        "f": "amtTrend",
         "op": "between",
-        "lo": 1,
-        "hi": 3
+        "lo": 8.229,
+        "hi": 586.842
       },
-      "lift": 5.08,
-      "strongPct": 7.5,
-      "basePct": 1.5,
-      "strongN": 9,
-      "text": "日线·T+1强势票中 7.5% 的信号日「连板数」落在 [1, 3]，全池同档仅 1.5%（富集 5.08×，强势样本 9 只）"
-    },
-    {
-      "horizon": "day",
-      "feature": "ret20",
-      "label": "20日涨幅",
-      "when": {
-        "f": "ret20",
-        "op": "between",
-        "lo": 1.455,
-        "hi": 146.89
-      },
-      "lift": 2.46,
-      "strongPct": 49.2,
+      "lift": 2.35,
+      "strongPct": 47,
       "basePct": 20,
-      "strongN": 59,
-      "text": "日线·T+1强势票中 49.2% 的信号日「20日涨幅」落在 [1.455, 146.89]，全池同档仅 20%（富集 2.46×，强势样本 59 只）"
+      "strongN": 55,
+      "text": "日线·T+1强势票中 47% 的信号日「额能趋势」落在 [8.229, 586.842]，全池同档仅 20%（富集 2.35×，强势样本 55 只）"
     },
     {
       "horizon": "day",
@@ -1029,14 +1013,30 @@
       "when": {
         "f": "ret5",
         "op": "between",
-        "lo": 11.319,
+        "lo": 11.271,
         "hi": 89.046
       },
-      "lift": 2.42,
-      "strongPct": 48.3,
+      "lift": 2.25,
+      "strongPct": 45,
       "basePct": 20,
-      "strongN": 58,
-      "text": "日线·T+1强势票中 48.3% 的信号日「5日涨幅」落在 [11.319, 89.046]，全池同档仅 20%（富集 2.42×，强势样本 58 只）"
+      "strongN": 54,
+      "text": "日线·T+1强势票中 45% 的信号日「5日涨幅」落在 [11.271, 89.046]，全池同档仅 20%（富集 2.25×，强势样本 54 只）"
+    },
+    {
+      "horizon": "day",
+      "feature": "ret20",
+      "label": "20日涨幅",
+      "when": {
+        "f": "ret20",
+        "op": "between",
+        "lo": -1.656,
+        "hi": 146.89
+      },
+      "lift": 2.25,
+      "strongPct": 45,
+      "basePct": 20,
+      "strongN": 54,
+      "text": "日线·T+1强势票中 45% 的信号日「20日涨幅」落在 [-1.656, 146.89]，全池同档仅 20%（富集 2.25×，强势样本 54 只）"
     },
     {
       "horizon": "day",
@@ -1045,78 +1045,78 @@
       "when": {
         "f": "maGap20",
         "op": "between",
-        "lo": 5.293,
+        "lo": 4.547,
         "hi": 74.029
-      },
-      "lift": 2.29,
-      "strongPct": 45.8,
-      "basePct": 20,
-      "strongN": 55,
-      "text": "日线·T+1强势票中 45.8% 的信号日「20日均线偏离」落在 [5.293, 74.029]，全池同档仅 20%（富集 2.29×，强势样本 55 只）"
-    },
-    {
-      "horizon": "day",
-      "feature": "ret60",
-      "label": "60日涨幅",
-      "when": {
-        "f": "ret60",
-        "op": "between",
-        "lo": -0.251,
-        "hi": 272.039
-      },
-      "lift": 2.17,
-      "strongPct": 43.3,
-      "basePct": 20,
-      "strongN": 52,
-      "text": "日线·T+1强势票中 43.3% 的信号日「60日涨幅」落在 [-0.251, 272.039]，全池同档仅 20%（富集 2.17×，强势样本 52 只）"
-    },
-    {
-      "horizon": "day",
-      "feature": "amtTrend",
-      "label": "额能趋势",
-      "when": {
-        "f": "amtTrend",
-        "op": "between",
-        "lo": 10.824,
-        "hi": 586.842
-      },
-      "lift": 2.05,
-      "strongPct": 41,
-      "basePct": 20,
-      "strongN": 48,
-      "text": "日线·T+1强势票中 41% 的信号日「额能趋势」落在 [10.824, 586.842]，全池同档仅 20%（富集 2.05×，强势样本 48 只）"
-    },
-    {
-      "horizon": "day",
-      "feature": "pullback20",
-      "label": "20日高点回撤",
-      "when": {
-        "f": "pullback20",
-        "op": "between",
-        "lo": -7.614,
-        "hi": 0
       },
       "lift": 2.04,
       "strongPct": 40.8,
       "basePct": 20,
       "strongN": 49,
-      "text": "日线·T+1强势票中 40.8% 的信号日「20日高点回撤」落在 [-7.614, 0]，全池同档仅 20%（富集 2.04×，强势样本 49 只）"
+      "text": "日线·T+1强势票中 40.8% 的信号日「20日均线偏离」落在 [4.547, 74.029]，全池同档仅 20%（富集 2.04×，强势样本 49 只）"
     },
     {
       "horizon": "day",
-      "feature": "breakout20",
-      "label": "20日突破幅度",
+      "feature": "consecDown",
+      "label": "连阴天数",
       "when": {
-        "f": "breakout20",
+        "f": "consecDown",
         "op": "between",
-        "lo": -8.088,
-        "hi": 20.007
+        "lo": 1,
+        "hi": 4
+      },
+      "lift": 2.04,
+      "strongPct": 15.8,
+      "basePct": 7.8,
+      "strongN": 19,
+      "text": "日线·T+1强势票中 15.8% 的信号日「连阴天数」落在 [1, 4]，全池同档仅 7.8%（富集 2.04×，强势样本 19 只）"
+    },
+    {
+      "horizon": "day",
+      "feature": "bodyRatio",
+      "label": "实体占比",
+      "when": {
+        "f": "bodyRatio",
+        "op": "between",
+        "lo": 0.889,
+        "hi": 1
       },
       "lift": 1.96,
-      "strongPct": 39.2,
+      "strongPct": 38.3,
+      "basePct": 19.5,
+      "strongN": 46,
+      "text": "日线·T+1强势票中 38.3% 的信号日「实体占比」落在 [0.889, 1]，全池同档仅 19.5%（富集 1.96×，强势样本 46 只）"
+    },
+    {
+      "horizon": "day",
+      "feature": "volRamp",
+      "label": "量能斜坡",
+      "when": {
+        "f": "volRamp",
+        "op": "between",
+        "lo": 1.017,
+        "hi": 15.886
+      },
+      "lift": 1.92,
+      "strongPct": 38.5,
       "basePct": 20,
-      "strongN": 47,
-      "text": "日线·T+1强势票中 39.2% 的信号日「20日突破幅度」落在 [-8.088, 20.007]，全池同档仅 20%（富集 1.96×，强势样本 47 只）"
+      "strongN": 45,
+      "text": "日线·T+1强势票中 38.5% 的信号日「量能斜坡」落在 [1.017, 15.886]，全池同档仅 20%（富集 1.92×，强势样本 45 只）"
+    },
+    {
+      "horizon": "day",
+      "feature": "volSqueeze20",
+      "label": "20日波动收缩比",
+      "when": {
+        "f": "volSqueeze20",
+        "op": "between",
+        "lo": 1.185,
+        "hi": 2.502
+      },
+      "lift": 1.89,
+      "strongPct": 37.5,
+      "basePct": 19.9,
+      "strongN": 45,
+      "text": "日线·T+1强势票中 37.5% 的信号日「20日波动收缩比」落在 [1.185, 2.502]，全池同档仅 19.9%（富集 1.89×，强势样本 45 只）"
     }
   ]
 }

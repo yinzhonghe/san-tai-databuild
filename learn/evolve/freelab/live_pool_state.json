@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-10T08:20:20.262Z",
-  "at": "2026-12-10",
+  "generatedAt": "2026-12-11T02:13:25.168Z",
+  "at": "2026-12-11",
   "dataAsOf": "2026-12-10",
-  "totalSignals": 21552,
-  "totalSettled": 15269,
-  "totalPending": 6283,
+  "totalSignals": 24694,
+  "totalSettled": 17976,
+  "totalPending": 6718,
   "retireAfter": 3,
   "models": [
     {
@@ -12,13 +12,13 @@
       "name": "深跌破均线+量价背离",
       "horizon": "day",
       "elite": false,
-      "total": 4230,
-      "settled": 4230,
-      "pending": 0,
-      "winRate": 0.554,
-      "avgNet": 0.552,
-      "excessRate": 0.5,
-      "loseStreak": 8,
+      "total": 6996,
+      "settled": 6585,
+      "pending": 411,
+      "winRate": 0.449,
+      "avgNet": -0.417,
+      "excessRate": 0.435,
+      "loseStreak": 20,
       "retireCandidate": true,
       "byMonth": [
         {
@@ -38,8 +38,8 @@
         },
         {
           "month": "2026-12",
-          "n": 1104,
-          "avgNet": 0.224
+          "n": 3459,
+          "avgNet": -1.397
         }
       ]
     },
@@ -182,14 +182,14 @@
       "name": "日线·首板温和量惯性",
       "horizon": "day",
       "elite": true,
-      "total": 756,
-      "settled": 756,
-      "pending": 0,
-      "winRate": 0.529,
-      "avgNet": 1.22,
-      "excessRate": 0.549,
-      "loseStreak": 0,
-      "retireCandidate": false,
+      "total": 1132,
+      "settled": 1108,
+      "pending": 24,
+      "winRate": 0.44,
+      "avgNet": 0.34,
+      "excessRate": 0.493,
+      "loseStreak": 5,
+      "retireCandidate": true,
       "byMonth": [
         {
           "month": "2026-09",
@@ -208,8 +208,8 @@
         },
         {
           "month": "2026-12",
-          "n": 71,
-          "avgNet": 0.716
+          "n": 423,
+          "avgNet": -1.17
         }
       ]
     }
