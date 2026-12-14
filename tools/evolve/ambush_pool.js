@@ -49,7 +49,10 @@ function loadMeta() {
     var d = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
     (d.rows || []).forEach(function (r) {
       if (r.kind !== 'stock' && r.kind !== 'etf') return;
-      out[r.code] = { name: r.name, ind: r.ind || r.indL2 || '', kind: r.kind, isEtf: r.kind === 'etf', nmc: num(r.nmc) ? r.nmc : null };
+      // closes 是未复权真实价序列（末值=baseDate 收盘，与腾讯昨收实测一致）。
+      // 展示层的「信号日收盘/信号后累计」必须用真实价；sigClose(后复权)只用于回测结算。
+      out[r.code] = { name: r.name, ind: r.ind || r.indL2 || '', kind: r.kind, isEtf: r.kind === 'etf',
+        nmc: num(r.nmc) ? r.nmc : null, closes: Array.isArray(r.closes) ? r.closes : null };
     });
   } catch (e) { console.error('[ambush] data.js 读取失败：' + e.message); }
   try {
@@ -179,6 +182,19 @@ function run() {
     return -1;
   }
   function dateOf(c, i) { return bars[c] && bars[c][i] ? bars[c][i].d : ''; }
+  /* 未复权真实信号日收盘（展示专用，不进回测结算）。
+     bars 是后复权序列；data.js 的 closes 是未复权真实价、末值对应 baseDate(与 T 同日)。
+     两条序列交易日对齐，用「距末根的偏移」取值可精确拿到信号日真实收盘。
+     超出 closes 窗口时用最新交易日复权因子折算（同月无除权时准确），绝不拿后复权价冒充。 */
+  function realCloseOf(c, i, b) {
+    var arr = (meta[c] || {}).closes;
+    if (!arr || !arr.length || !(b && b.length)) return null;
+    var k = b.length - 1 - i;
+    if (k >= 0 && k < arr.length) return +Number(arr[arr.length - 1 - k]).toFixed(4);
+    var last = b[b.length - 1];
+    if (last && last.c > 0) return +(b[i].c * arr[arr.length - 1] / last.c).toFixed(4);
+    return null;
+  }
 
   // 扫描所有信号日
   var allSigs = [];
@@ -215,6 +231,7 @@ function run() {
         matchCount: matched.length, familyCount: Object.keys(fam).length, clusterCount: clusterCount,
         allRules: matched.map(function (r) { return r.id; }),
         sigClose: +b[i].c.toFixed(4),
+        sigCloseReal: realCloseOf(c, i, b),   // 展示用未复权真实收盘；sigClose 仍为后复权仅供回测结算
         f: { rsSlope20: num(f.rsSlope20) ? +f.rsSlope20.toFixed(3) : null,
              maGap60: num(f.maGap60) ? +f.maGap60.toFixed(3) : null,
              pullback20: num(f.pullback20) ? +f.pullback20.toFixed(3) : null,
@@ -380,7 +397,7 @@ function run() {
       excluded: todayAll.filter(function (s) { return !(num(s.nmc) && s.nmc >= SIZE_MIN && s.nmc < SIZE_MAX); })
         .map(function (s) { return { date: s.date, code: s.code, name: s.name, ind: s.ind, nmc: s.nmc,
           clusterCount: s.clusterCount, matchCount: s.matchCount, rule: s.rule,
-          allRules: s.allRules, sigClose: s.sigClose, f: s.f,
+          allRules: s.allRules, sigClose: s.sigClose, sigCloseReal: s.sigCloseReal, f: s.f,
           reason: !num(s.nmc) ? '市值缺失' : (s.nmc < SIZE_MIN ? '低于下限' : '超过300亿(大盘负富集)') }; }),
       basis: '2026-12-09 用户看§⑤复核表后要求放开下限：当前目标 y.strong35 下强势票74%在80亿以下、20~50亿lift1.46/50~80亿lift1.32为富集，原下限砍掉的正是强势票密集区；仅保留>300亿负富集上限',
       limitation: 'nmc为2026-11-30快照非信号日历史市值（前视近似），仅作今日实盘选股约束，不进回测结算；历史账本保留全量未筛。20~80亿档历史启动命中率20.52%反低于80~300亿档22.41%，扩池≠命中率提升',
