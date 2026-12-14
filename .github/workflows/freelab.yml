@@ -101,15 +101,25 @@ jobs:
             echo "已同步ETF批量分片"
           fi
 
-      - name: 重建面板（缺则建，失败不阻塞画像用采样）
+      - name: 重建面板地基（K线合并→面板→采样，失败硬门禁）
+        # 2026-12-14 根治：旧 build_kline.py --cache 写死 Windows 路径，Linux runner
+        # 上 glob 为空 → kline 从不重建 → panel 0 样本 → 采样从无产出；而 `|| echo`
+        # 把每一步失败都吞成 success，任务「假在跑」。改为 main 随包 kline(250根)
+        # + data 分支每日 ohlc_v2 增量合并，无需 runner 重抓全市场。
         run: |
-          if [ ! -f learn/evolve/panel_sample100k.jsonl ]; then
-            python tools/build_kline.py 2>/dev/null || echo "kline重建跳过"
-            node tools/evolve/panel.js 2>/dev/null || echo "面板重建跳过"
-            node tools/evolve/make_sample.js 2>/dev/null || echo "采样重建跳过"
-          else
-            echo "面板采样已存在"
+          if ! ls /tmp/fl_state/live_shards/ohlc_v2_*.json.gz >/dev/null 2>&1; then
+            echo "::error::data 分支缺 live_shards/ohlc_v2_*.json.gz，无法重建K线地基"; exit 1
           fi
+          python tools/rebuild_kline_from_live.py --live-dir /tmp/fl_state/live_shards --kline-dir kline \
+            || { echo "::error::K线地基重建失败"; exit 1; }
+          node tools/evolve/panel.js || { echo "::error::面板重建失败"; exit 1; }
+          node tools/evolve/make_sample.js || { echo "::error::采样重建失败"; exit 1; }
+          # 硬门禁：采样必须非空且行数充足，杜绝 0 样本静默上线
+          test -s learn/evolve/panel_sample100k.jsonl || { echo "::error::面板采样0字节"; exit 1; }
+          N=$(wc -l < learn/evolve/panel_sample100k.jsonl)
+          test "$N" -gt 10000 || { echo "::error::面板采样仅 $N 行，异常"; exit 1; }
+          ASOF=$(python -c 'import json;print(json.load(open("kline/index.json"))["asOf"])')
+          echo "面板重建成功：$N 行采样，K线 asOf=$ASOF"
 
       - name: ⓪ 批量资金流回补（datacenter-web 全市场，含北交所；失败不阻塞）
         run: |
@@ -199,6 +209,21 @@ jobs:
             echo "::warning::白话日志无效，保留 data 分支上一版"
           fi
           cp "$GITHUB_WORKSPACE"/learn/evolve/freelab/{models.jsonl,verified.json,verified_horizons.json,facts.json,horizon_sample_status.json,llm_call_log.jsonl,llm_trigger.json,fundflow_portrait.json} learn/evolve/freelab/ 2>/dev/null || true
+          # 2026-12-14 根治：面板采样/缺口是事实数据源，必须推 data 分支。
+          # 此前它们只在 runner 临时目录生成，从未落库 → data 分支 NO COMMIT →
+          # 每天 facts/horizon 读到随包的旧样本，dataAsOf 永远停在 11-27。
+          mkdir -p learn/evolve
+          if [ -s "$GITHUB_WORKSPACE/learn/evolve/panel_sample100k.jsonl" ]; then
+            cp "$GITHUB_WORKSPACE/learn/evolve/panel_sample100k.jsonl" learn/evolve/ && echo "已更新 panel_sample100k.jsonl"
+          else
+            echo "::error::面板采样0字节，禁止推送"; exit 1
+          fi
+          if [ -s "$GITHUB_WORKSPACE/learn/evolve/panel_gaps.json" ]; then
+            cp "$GITHUB_WORKSPACE/learn/evolve/panel_gaps.json" learn/evolve/ && echo "已更新 panel_gaps.json"
+          else
+            echo "::error::面板缺口状态0字节，禁止推送"; exit 1
+          fi
+          cp "$GITHUB_WORKSPACE/learn/evolve/freelab/horizon_sample.jsonl" learn/evolve/freelab/ 2>/dev/null || true
           # 资金流历史 + 状态推 data（续传基础，不进 main 避免体积膨胀）
           cp "$GITHUB_WORKSPACE"/learn/evolve/fundflow_hist.jsonl "$GITHUB_WORKSPACE"/learn/evolve/fundflow_status.json learn/evolve/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/learn/evolve/fundflow_batch.jsonl.gz "$GITHUB_WORKSPACE"/learn/evolve/fundflow_batch_status.json learn/evolve/ 2>/dev/null || true
