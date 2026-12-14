@@ -1,13 +1,13 @@
 /* 自动生成 by tools/evolve/freelab/report.js，勿手改 */
 window.AB_FREELAB_REPORT = {
   "summary": {
-    "state": "自由推演实验室已就位：市场画像来自 109,182 条真实信号（扣0.31%成本、一字板剔除）；大模型已提 81 个模型；四维度分层验证共跑出 0 个（月0/周0/日0/日内0）/ T+3次级口径 0 个 / 未证明 0 个。",
+    "state": "自由推演实验室已就位：市场画像来自 109,182 条真实信号（扣0.31%成本、一字板剔除）；大模型已提 89 个模型；四维度分层验证共跑出 0 个（月0/周0/日0/日内0）/ T+3次级口径 0 个 / 未证明 0 个。",
     "did": "把 109,269 条样本整理成「市场画像」——每个特征按真实取值分 5 档，逐档算信号级净收益/胜率/超额，再按月份、行业切片。让大模型读这份画像【自由推演】，不受六派种子/白名单草图约束，自己提出模型（可执行规则 / 新特征表达式 / 纯叙事假设皆可），然后用同一套真实结算器逐条验钱。",
-    "result": "大模型提了 81 个模型，但真实结算后【0 个跑出可交易模型】——0 个栽在净收益/t值/覆盖率/跑赢基准上，2 个还是无法回测的叙事假设。这是诚实结论，不是没跑。",
+    "result": "大模型提了 89 个模型，但真实结算后【0 个跑出可交易模型】——0 个栽在净收益/t值/覆盖率/跑赢基准上，4 个还是无法回测的叙事假设。这是诚实结论，不是没跑。",
     "direction": "自由度放在「假设」——鼓励大模型跨特征组合、造新表达式、提市场状态机/分域模型；严格度放在「验证」——任何模型都要过净收益>0、t≥3、覆盖率≥2%、Wilson下界、跑赢持有基准五关。现已按【按月 / 按周 / 按日 / T0ETF·日内】四维度分类推演：每维度用真实 kline 算自己的基准（月T+20、周T+5、日T+1、日内开盘→收盘），模型只在自己声明的维度上结算，不拿T+3的旧尺子量所有持有期。下一步：补历史资金流维度（数据猎手抓取中），让大模型有更多真实素材可推演；叙事型假设先工程化成可执行规则再验。"
   },
   "at": "2026-12-14",
-  "generatedAt": "2026-12-14T04:31:22.957Z",
+  "generatedAt": "2026-12-14T07:40:39.633Z",
   "version": "freelab-v2-horizons",
   "model": "glm-5.3-flash",
   "modelSource": "llm_call_log（真实调用）",
@@ -266,89 +266,9 @@ window.AB_FREELAB_REPORT = {
     "modelCount": 40,
     "passedCount": 0,
     "notProvenCount": 0,
-    "freeHypothesisCount": 2,
+    "freeHypothesisCount": 4,
     "sealOk": false,
     "models": [
-      {
-        "id": "free_20261214_03",
-        "thesis": "周维度基线偏负，唯有资金加速流入(accel>0)且额能同步放大的标的能产生正超额，吃资金节奏的1-5日惯性",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 09:49",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_04",
-        "thesis": "周维度做强势股的缩量浅回踩反弹：rsSlope>0且回踩时量能收缩，博5日修复",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 09:49",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_05",
-        "thesis": "日线基线偏负，但连阴末端+收盘位置极低+缩量的组合，次日常有技术性反抽，是少数日维度正期望形态",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 09:49",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_06",
-        "thesis": "突破当日以大实体+高收盘位置确认的形态，次日惯性更强；小实体突破则次日回落，须排除",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 09:49",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_07",
-        "thesis": "对T+0 ETF（跨境/黄金/债券/货币），开盘弱势但昨日无极端跳空的标的，日内均值回复概率占优，开盘买收盘卖吃折价修复",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 09:49",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_08",
-        "thesis": "pvrDiv（量价背离度）升高时，各持有期的动量类信号可靠性都会系统性下降，应作为全域信号过滤器而非独立入场条件",
-        "origin": "llm_free",
-        "modelType": "narrative",
-        "at": "2026-12-14 09:49",
-        "verdict": "FREE_HYPOTHESIS",
-        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_01",
-        "thesis": "60日跌幅进入最深分位（<-20.36%）的样本，月线维度基线净收益转正(+0.13%、胜率0.463)，显著优于全体-2.40%基线，长持有期给足均值回归时间",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 12:31",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_02",
-        "thesis": "pvrDiv最浅分位（<-6.707，即价格跌而量能背离最弱区）月度净-0.265为全特征最好桶之一，该区跑赢月基线约+2.1个百分点",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 12:31",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
       {
         "id": "free_20261214_03",
         "thesis": "20日突破幅度<-18.7%且5日量能温和放大(1.015~1.266)的样本，周维度相对基线有超额：breakout20桶1净-0.2185 vs 周基线-0.8023",
@@ -385,6 +305,86 @@ window.AB_FREELAB_REPORT = {
         "origin": "llm_free",
         "modelType": "narrative",
         "at": "2026-12-14 12:31",
+        "verdict": "FREE_HYPOTHESIS",
+        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_01",
+        "thesis": "60日累计跌幅超20%的极端超跌股，持有一个月均值回归跑赢按月基线(-2.3954%)",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-14 15:40",
+        "verdict": "REJECT",
+        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_02",
+        "thesis": "连阴1-2天且非放量恐慌的股票月线表现相对抗跌，做多该域规避基线尾部亏损",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-14 15:40",
+        "verdict": "REJECT",
+        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_03",
+        "thesis": "跳空幅度处于极值两端（<-0.841%或>0.572%）的股票周线表现优于中段，做多极值域",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-14 15:40",
+        "verdict": "REJECT",
+        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_04",
+        "thesis": "距20日高点回撤超18%的深度回撤股，周线维度博超跌反弹",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-14 15:40",
+        "verdict": "REJECT",
+        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_05",
+        "thesis": "量价背离度极低分位（深度负残差）的股票次日表现显著优于基线",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-14 15:40",
+        "verdict": "REJECT",
+        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_06",
+        "thesis": "amtTrend高分位（放量但幅度可控的下跌）次日修复概率高于基线",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-14 15:40",
+        "verdict": "REJECT",
+        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_07",
+        "thesis": "跳空>0.572%且实体占比>0.737的高确认突破，次日动量延续",
+        "origin": "llm_free",
+        "modelType": "narrative",
+        "at": "2026-12-14 15:40",
+        "verdict": "FREE_HYPOTHESIS",
+        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261214_08",
+        "thesis": "T0基线-0.3422/胜率20.26%表明开盘追买日内普遍亏损；假设黄金/债券类低波动T0 ETF的日内折溢价回归可跑赢该基线，但画像无ETF品种细分与日内折溢价数据，暂不可工程化",
+        "origin": "llm_free",
+        "modelType": "narrative",
+        "at": "2026-12-14 15:40",
         "verdict": "FREE_HYPOTHESIS",
         "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
         "metrics": null
@@ -481511,24 +481511,6 @@ window.AB_FREELAB_REPORT = {
       "notProvenCount": 0,
       "models": [
         {
-          "name": "月线·缩量回踩主力吸筹",
-          "thesis": "月维度正基线之上，选择中期结构未破(60日均线偏离为正)、短期回踩不深、主力5日净流入为正的标的，吃结构延续的超额",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "月线·波动收缩后突破",
-          "thesis": "20日波动收缩叠加20日突破发生时，月度动能延续概率高，适合T+20持有",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
           "name": "叙事·量价背离是全域反向预警",
           "thesis": "pvrDiv（量价背离度）升高时，各持有期的动量类信号可靠性都会系统性下降，应作为全域信号过滤器而非独立入场条件",
           "verdict": "REJECT",
@@ -481549,6 +481531,24 @@ window.AB_FREELAB_REPORT = {
         {
           "name": "量价强背离·月线减仓区做空参考",
           "thesis": "pvrDiv最浅分位（<-6.707，即价格跌而量能背离最弱区）月度净-0.265为全特征最好桶之一，该区跑赢月基线约+2.1个百分点",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
+        },
+        {
+          "name": "深跌月线反转_60日",
+          "thesis": "60日累计跌幅超20%的极端超跌股，持有一个月均值回归跑赢按月基线(-2.3954%)",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
+        },
+        {
+          "name": "温和连跌_非恐慌月线",
+          "thesis": "连阴1-2天且非放量恐慌的股票月线表现相对抗跌，做多该域规避基线尾部亏损",
           "verdict": "REJECT",
           "reason": "宪法封印失效",
           "netRet": null,
@@ -481575,24 +481575,6 @@ window.AB_FREELAB_REPORT = {
       "notProvenCount": 0,
       "models": [
         {
-          "name": "周线·温和龙头浅回踩",
-          "thesis": "10日相对强度温和为正且从20日高点仅浅回撤(-6%~-3%)的个股，一周内回踩收敛、恢复相对强势。",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "周线·缩量尾盘跳水低吸",
-          "thesis": "缩量日收盘砸在全日最低15%区域(closePos极低)是流动性抽走而非真实派发，随后5日均值回复",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
           "name": "周线·资金加速度接力",
           "thesis": "周维度基线偏负，唯有资金加速流入(accel>0)且额能同步放大的标的能产生正超额，吃资金节奏的1-5日惯性",
           "verdict": "REJECT",
@@ -481618,6 +481600,24 @@ window.AB_FREELAB_REPORT = {
           "netRet": null,
           "tStat": null,
           "coverage": null
+        },
+        {
+          "name": "低跳空缺口周线",
+          "thesis": "跳空幅度处于极值两端（<-0.841%或>0.572%）的股票周线表现优于中段，做多极值域",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
+        },
+        {
+          "name": "深回撤周线反弹",
+          "thesis": "距20日高点回撤超18%的深度回撤股，周线维度博超跌反弹",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
         }
       ]
     },
@@ -481634,37 +481634,10 @@ window.AB_FREELAB_REPORT = {
         "coverage": 100,
         "note": ""
       },
-      "modelCount": 11,
+      "modelCount": 12,
       "passedCount": 0,
       "notProvenCount": 0,
       "models": [
-        {
-          "name": "日线·连阴洗盘缩量隔夜反抽",
-          "thesis": "仅连跌1~2天且缩量的温和回调是洗盘而非趋势，隔夜到次日的条件期望显著好于全样本",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "日线·超跌连阴后的情绪修复",
-          "thesis": "日线基线偏负，但连阴末端+收盘位置极低+缩量的组合，次日常有技术性反抽，是少数日维度正期望形态",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "日线·实体确认的温和突破",
-          "thesis": "突破当日以大实体+高收盘位置确认的形态，次日惯性更强；小实体突破则次日回落，须排除",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
         {
           "name": "大额跳空高开·日线上行惯性",
           "thesis": "跳空>0.572%的样本日线净-0.1578(胜率0.441)显著优于日基线-0.4146，T+1惯性延续使高开缺口部分回补前仍有正漂移",
@@ -481677,6 +481650,33 @@ window.AB_FREELAB_REPORT = {
         {
           "name": "短连阴·日线反抽",
           "thesis": "连阴1~2天(consecDown桶4)日线净-0.48优于日基线-0.41略差但胜率0.4186更高，配合实体占比高(bodyRatio>0.737)过滤弱势阴跌",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
+        },
+        {
+          "name": "远端量价背离日线",
+          "thesis": "量价背离度极低分位（深度负残差）的股票次日表现显著优于基线",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
+        },
+        {
+          "name": "温和放量下跌日线",
+          "thesis": "amtTrend高分位（放量但幅度可控的下跌）次日修复概率高于基线",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
+        },
+        {
+          "name": "强势突破日线_叙事核验",
+          "thesis": "跳空>0.572%且实体占比>0.737的高确认突破，次日动量延续",
           "verdict": "REJECT",
           "reason": "宪法封印失效",
           "netRet": null,
@@ -481698,19 +481698,10 @@ window.AB_FREELAB_REPORT = {
         "coverage": 100,
         "note": "仅放行名称命中跨境/黄金/债券/货币的T+0 ETF，其余标缺口不编造"
       },
-      "modelCount": 9,
+      "modelCount": 8,
       "passedCount": 0,
       "notProvenCount": 0,
       "models": [
-        {
-          "name": "T0·隔夜信息高开+本地弱势",
-          "thesis": "ETF高开(>1%)但本地5日趋势为负(ret5<0)时，高开由隔夜外盘新信息驱动而非本地情绪过热，日内延续上涨。",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
         {
           "name": "T0·低开回补双向共振",
           "thesis": "T0类ETF在前期上升趋势中跳空低开>0.65%，日内大概率部分回补缺口，开盘买入收盘卖出吃修复",
@@ -481746,6 +481737,15 @@ window.AB_FREELAB_REPORT = {
           "netRet": null,
           "tStat": null,
           "coverage": null
+        },
+        {
+          "name": "跨r境黄金ETF_T0叙事",
+          "thesis": "T0基线-0.3422/胜率20.26%表明开盘追买日内普遍亏损；假设黄金/债券类低波动T0 ETF的日内折溢价回归可跑赢该基线，但画像无ETF品种细分与日内折溢价数据，暂不可工程化",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "netRet": null,
+          "tStat": null,
+          "coverage": null
         }
       ]
     }
@@ -481757,7 +481757,7 @@ window.AB_FREELAB_REPORT = {
       "items": [
         {
           "system": "自由推演",
-          "text": "大模型提出 14 个候选模型；候选不等于跑出，还要逐条验钱。",
+          "text": "大模型提出 22 个候选模型；候选不等于跑出，还要逐条验钱。",
           "tone": "info"
         },
         {
@@ -481828,6 +481828,6 @@ window.AB_FREELAB_REPORT = {
       ]
     }
   ],
-  "oneLine": "深跌+量价健康的月线超卖修复是当前画像里唯一稳定正超额区域，优先验证 ret60<-20.36 的月度反转",
-  "lastModelAt": "2026-12-14 12:31"
+  "oneLine": "最值得验证的是深跌均值回归域（ret60/maGap60/pullback20极低分位），在按月与按周维度对负基线的超额约0.5-2.5pp且样本量充足",
+  "lastModelAt": "2026-12-14 15:40"
 };
