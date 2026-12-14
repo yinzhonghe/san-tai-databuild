@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:45:34.645Z",
+  "generatedAt": "2026-12-14T01:48:27.067Z",
   "generatedOn": "2026-12-14",
   "source": "panel_sample100k_ff.jsonl",
   "dataAsOf": "20261127",
@@ -185,7 +185,7 @@
     }
   ],
   "fundflow": {
-    "generatedAt": "2026-12-14T01:45:30.186Z",
+    "generatedAt": "2026-12-14T01:48:24.524Z",
     "source": "eastmoney datacenter RPT_DMSK_TS_FUNDFLOW(个股+北交所批量) + FTShare ETF资金流批量(2026-03-16起) + fflow/daykline(ETF逐票兜底)",
     "fetchedCodes": 0,
     "fundStatus": {

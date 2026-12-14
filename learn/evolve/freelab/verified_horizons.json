@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:46:02.515Z",
+  "generatedAt": "2026-12-14T01:49:19.884Z",
   "sealOk": false,
   "modelCount": 40,
   "holdoutBudget": {
@@ -39,16 +39,6 @@
         }
       },
       "models": [
-        {
-          "id": "hunt_r1_01",
-          "name": "月线·温和强势回踩",
-          "thesis": "在行业相对强度为温和领跑(非爆发)、20日涨幅温和、且从20日高点回踩3~6%的低波状态股上做T+20续涨，月线基线+0.53%为正，目标是+2pp超额而非转正。",
-          "horizon": "month",
-          "verdict": "REJECT",
-          "reason": "规则不合法: rsSlope20 between 缺 lo/hi / ret20 between 缺 lo/hi / pullback20 between 缺 lo/hi",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
         {
           "id": "hunt_r2_01",
           "name": "月线·深跌60+长波收缩+弱收盘",
@@ -118,6 +108,36 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-02 16:52"
+        },
+        {
+          "id": "free_20261214_01",
+          "name": "月线·缩量回踩主力吸筹",
+          "thesis": "月维度正基线之上，选择中期结构未破(60日均线偏离为正)、短期回踩不深、主力5日净流入为正的标的，吃结构延续的超额",
+          "horizon": "month",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_02",
+          "name": "月线·波动收缩后突破",
+          "thesis": "20日波动收缩叠加20日突破发生时，月度动能延续概率高，适合T+20持有",
+          "horizon": "month",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_08",
+          "name": "叙事·量价背离是全域反向预警",
+          "thesis": "pvrDiv（量价背离度）升高时，各持有期的动量类信号可靠性都会系统性下降，应作为全域信号过滤器而非独立入场条件",
+          "horizon": "month",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
         }
       ],
       "passedCount": 0,
@@ -151,46 +171,6 @@
         }
       },
       "models": [
-        {
-          "id": "free_20261202_04",
-          "name": "周线·动量透支反向",
-          "thesis": "收在日高+20日涨超8.6%的动量尾部，未来5日下跌概率与跌幅均超常态，周线做反向才有结构性顺风。",
-          "horizon": "week",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 10:51"
-        },
-        {
-          "id": "free_20261202_05",
-          "name": "周线·期限结构定位器",
-          "thesis": "同一信号day -0.28%/week -0.05%/month +0.53%的期限结构说明反弹多发生在T+6~T+20，week本身不是盈利维度而是month模型的入场时点选择器。",
-          "horizon": "week",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 10:51"
-        },
-        {
-          "id": "hunt_r1_03",
-          "name": "周线·缴械终结反弹",
-          "thesis": "用复合特征capitIdx=abs(ret5)*(1-closePos)捕捉『急跌且收在日内低位』的缴械完成态，T+5博反弹；与当前最优『弱转强萌芽』(早期点火、噪声大、净仅0.015%)在结构上相反——等跌完而非猜启动。",
-          "horizon": "week",
-          "verdict": "REJECT",
-          "reason": "新特征: 不可复现[capitIdx]: 无样本可验",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
-        {
-          "id": "hunt_r1_04",
-          "name": "周线·缩量回踩续涨",
-          "thesis": "温和上行趋势股(volRamp回落在0.683~0.846)从20日高点回踩3~6%时，T+5博趋势内续涨——用低噪声续涨降单笔方差来攻t值关。",
-          "horizon": "week",
-          "verdict": "REJECT",
-          "reason": "规则不合法: pullback20 between 缺 lo/hi / ret20 between 缺 lo/hi / volRamp between 缺 lo/hi",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
         {
           "id": "hunt_r2_03",
           "name": "周线·弱收盘缩量超跌修复",
@@ -260,6 +240,26 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-02 16:52"
+        },
+        {
+          "id": "free_20261214_03",
+          "name": "周线·资金加速度接力",
+          "thesis": "周维度基线偏负，唯有资金加速流入(accel>0)且额能同步放大的标的能产生正超额，吃资金节奏的1-5日惯性",
+          "horizon": "week",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_04",
+          "name": "周线·缩量回踩不破位",
+          "thesis": "周维度做强势股的缩量浅回踩反弹：rsSlope>0且回踩时量能收缩，博5日修复",
+          "horizon": "week",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
         }
       ],
       "passedCount": 0,
@@ -293,26 +293,6 @@
         }
       },
       "models": [
-        {
-          "id": "free_20261202_06",
-          "name": "日线·冲高收顶放量次日回落(反向)",
-          "thesis": "当日收在日高、非连阴(当日上涨)、量能温和放大的透支日，T+1平均为负且下跌概率>0.55，日线只做反向。",
-          "horizon": "day",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 10:51"
-        },
-        {
-          "id": "free_20261202_07",
-          "name": "日线·降级为执行/回避层",
-          "thesis": "day全域t=-28.6意味着隔夜成本+情绪回落对所有子集普适，expect:up日线模型都在跟系统对抗；日线只保留反向风险信号(D1)与month买点微调两个用途。",
-          "horizon": "day",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 10:51"
-        },
         {
           "id": "hunt_r1_05",
           "name": "日线·缴械次修(高覆盖版)",
@@ -402,6 +382,26 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-02 16:52"
+        },
+        {
+          "id": "free_20261214_05",
+          "name": "日线·超跌连阴后的情绪修复",
+          "thesis": "日线基线偏负，但连阴末端+收盘位置极低+缩量的组合，次日常有技术性反抽，是少数日维度正期望形态",
+          "horizon": "day",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_06",
+          "name": "日线·实体确认的温和突破",
+          "thesis": "突破当日以大实体+高收盘位置确认的形态，次日惯性更强；小实体突破则次日回落，须排除",
+          "horizon": "day",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
         }
       ],
       "passedCount": 0,
@@ -435,16 +435,6 @@
         }
       },
       "models": [
-        {
-          "id": "free_20261202_08",
-          "name": "T0ETF·高开回落(fade)试金石",
-          "thesis": "T0 ETF(跨境/黄金等)高开多为隔夜外盘或溢价追逐，日内倾向回落，做down方向。",
-          "horizon": "intradayT0",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 10:51"
-        },
         {
           "id": "hunt_r1_07",
           "name": "T0·跳低日内回补",
@@ -534,6 +524,16 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-02 16:52"
+        },
+        {
+          "id": "free_20261214_07",
+          "name": "T0·ETF缩量阴线日内修复",
+          "thesis": "对T+0 ETF（跨境/黄金/债券/货币），开盘弱势但昨日无极端跳空的标的，日内均值回复概率占优，开盘买收盘卖吃折价修复",
+          "horizon": "intradayT0",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 09:49"
         }
       ],
       "passedCount": 0,
