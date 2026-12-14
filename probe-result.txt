@@ -1,8 +1,8 @@
 runner: Linux / py3.11.18
-[ OK ] 东财 clist 全市场        1802ms  total=3488 diff=20
-[ OK ] 东财 kline(前复权)        773ms  klines=472 末根=2026-12-14,1548.00
-[ OK ] 腾讯实时                 869ms  字段数=175 现价=1548.00
-[FAIL] 同花顺热榜              20577ms  URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>
-[ OK ] 新浪(带Referer)         633ms  var hq_str_sh000001="ָ֤,3630.0644,3629.0979,3630.1042,3648.4
+[ OK ] 东财 clist 全市场        1952ms  total=3488 diff=20
+[FAIL] 东财 kline(前复权)        697ms  RemoteDisconnected: Remote end closed connection without response
+[ OK ] 腾讯实时                 866ms  字段数=175 现价=1548.00
+[ OK ] 同花顺热榜               2970ms  stock_list=100
+[ OK ] 新浪(带Referer)         618ms  var hq_str_sh000001="ָ֤,3630.0644,3629.0979,3630.1042,3648.4
 
 通过 4 / 5
