@@ -53,6 +53,14 @@ jobs:
           for f in constitution.json constitution.seal.json; do
             if [ -f "/tmp/fl_state/learn/evolve/$f" ]; then cp "/tmp/fl_state/learn/evolve/$f" learn/evolve/ && echo "已从 data 同步 $f"; fi
           done
+          # 2026-12-14 根治：panel.js 用 data.js 做标的白名单（剔除 kline 混入的指数），
+          # main 分支不含 data.js。此前不同步 → 代码0/样本0 → panel_sample 空，
+          # 而 || echo 把失败吞成 success，形成「任务在跑、数据是空」的假象。
+          if [ ! -s /tmp/fl_state/data.js ]; then
+            echo "::error::data 分支缺 data.js，panel.js 无法建立标的白名单"; exit 1
+          fi
+          cp /tmp/fl_state/data.js . && echo "已从 data 同步 data.js ($(wc -c < data.js) 字节)"
+
           # 快跑账本在 learn/evolve/ 根目录，板块⑦白话日志要读它
           [ -f "/tmp/fl_state/learn/evolve/fastlane_log.jsonl" ] && cp "/tmp/fl_state/learn/evolve/fastlane_log.jsonl" learn/evolve/ && echo "已同步 fastlane_log.jsonl"
           if [ -d /tmp/fl_state/learn/evolve/freelab ]; then
