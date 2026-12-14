@@ -1,7 +1,7 @@
 /* 自动生成 by tools/evolve/daily_log.js，勿手改 */
 window.AB_EVOLVE_DAILY = {
   "at": "2026-12-14",
-  "generatedAt": "2026-12-14T01:49:20.526Z",
+  "generatedAt": "2026-12-14T04:31:23.729Z",
   "source": {
     "evolveReportAt": "2026-12-04",
     "freelabReportAt": "2026-12-14"
@@ -29,7 +29,7 @@ window.AB_EVOLVE_DAILY = {
       "byDim": "月0 / 周0 / 日0 / 日内0",
       "pending": 6172,
       "settled": 19649,
-      "next": "最值得验证的方向：月线正基线上做『中期结构延续+回踩主力吸筹』交集，用合法语法与注册特征规避上轮全部失效原因"
+      "next": "深跌+量价健康的月线超卖修复是当前画像里唯一稳定正超额区域，优先验证 ret60<-20.36 的月度反转"
     }
   },
   "days": [
@@ -39,7 +39,7 @@ window.AB_EVOLVE_DAILY = {
         {
           "date": "2026-12-14",
           "system": "自由推演",
-          "text": "大模型提出 8 个候选模型；候选不等于跑出，还要逐条验钱。",
+          "text": "大模型提出 14 个候选模型；候选不等于跑出，还要逐条验钱。",
           "tone": "info"
         },
         {

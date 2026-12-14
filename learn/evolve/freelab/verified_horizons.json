@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:49:19.884Z",
+  "generatedAt": "2026-12-14T04:31:22.883Z",
   "sealOk": false,
   "modelCount": 40,
   "holdoutBudget": {
@@ -17,17 +17,17 @@
       "desc": "T收盘买→T+20收盘卖（约1个月）",
       "retKey": "d20",
       "baseline": {
-        "n": 0,
-        "eligible": 0,
-        "coverage": 0,
-        "netRet": null,
-        "winRate": null,
-        "wilsonLower": null,
-        "tStat": null,
-        "benchmarkRet": null,
-        "excessOverHold": null,
-        "worstSegmentNet": null,
-        "segments": 0,
+        "n": 99152,
+        "eligible": 99152,
+        "coverage": 100,
+        "netRet": -2.3954,
+        "winRate": 0.368,
+        "wilsonLower": 0.365,
+        "tStat": -47.509,
+        "benchmarkRet": -3.567,
+        "excessOverHold": 1.1716,
+        "worstSegmentNet": -12.1632,
+        "segments": 11,
         "costPct": 0.31,
         "retKey": "d20",
         "dim": "month",
@@ -39,26 +39,6 @@
         }
       },
       "models": [
-        {
-          "id": "hunt_r2_01",
-          "name": "月线·深跌60+长波收缩+弱收盘",
-          "thesis": "60日深跌+ATR长波收缩+收盘贴低点的票，其超跌修复需要15-25个交易日走完，T+20持有正好吃满主段。",
-          "horizon": "month",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 13:32"
-        },
-        {
-          "id": "hunt_r2_02",
-          "name": "月线·高位缩量平台",
-          "thesis": "贴近20日高点但未突破、且20日波动收缩+量能斜坡平静的平台，月线维度向上延续而非派发。",
-          "horizon": "month",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 13:32"
-        },
         {
           "id": "hunt_r3_01",
           "name": "月线·温强势低波延续(避主力诱多)",
@@ -138,6 +118,26 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_01",
+          "name": "深跌60日超卖·月线反转",
+          "thesis": "60日跌幅进入最深分位（<-20.36%）的样本，月线维度基线净收益转正(+0.13%、胜率0.463)，显著优于全体-2.40%基线，长持有期给足均值回归时间",
+          "horizon": "month",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 12:31"
+        },
+        {
+          "id": "free_20261214_02",
+          "name": "量价强背离·月线减仓区做空参考",
+          "thesis": "pvrDiv最浅分位（<-6.707，即价格跌而量能背离最弱区）月度净-0.265为全特征最好桶之一，该区跑赢月基线约+2.1个百分点",
+          "horizon": "month",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 12:31"
         }
       ],
       "passedCount": 0,
@@ -149,17 +149,17 @@
       "desc": "T收盘买→T+5收盘卖（约1周）",
       "retKey": "d5",
       "baseline": {
-        "n": 0,
-        "eligible": 0,
-        "coverage": 0,
-        "netRet": null,
-        "winRate": null,
-        "wilsonLower": null,
-        "tStat": null,
-        "benchmarkRet": null,
-        "excessOverHold": null,
-        "worstSegmentNet": null,
-        "segments": 0,
+        "n": 99152,
+        "eligible": 99152,
+        "coverage": 100,
+        "netRet": -0.8023,
+        "winRate": 0.4103,
+        "wilsonLower": 0.4073,
+        "tStat": -33.529,
+        "benchmarkRet": -1.127,
+        "excessOverHold": 0.3247,
+        "worstSegmentNet": -2.4834,
+        "segments": 11,
         "costPct": 0.31,
         "retKey": "d5",
         "dim": "week",
@@ -260,6 +260,16 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_03",
+          "name": "深位突破回撤·周线修复",
+          "thesis": "20日突破幅度<-18.7%且5日量能温和放大(1.015~1.266)的样本，周维度相对基线有超额：breakout20桶1净-0.2185 vs 周基线-0.8023",
+          "horizon": "week",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 12:31"
         }
       ],
       "passedCount": 0,
@@ -271,17 +281,17 @@
       "desc": "T收盘买→T+1收盘卖（次日）",
       "retKey": "d1",
       "baseline": {
-        "n": 0,
-        "eligible": 0,
-        "coverage": 0,
-        "netRet": null,
-        "winRate": null,
-        "wilsonLower": null,
-        "tStat": null,
-        "benchmarkRet": null,
-        "excessOverHold": null,
-        "worstSegmentNet": null,
-        "segments": 0,
+        "n": 99152,
+        "eligible": 99152,
+        "coverage": 100,
+        "netRet": -0.4146,
+        "winRate": 0.4104,
+        "wilsonLower": 0.4073,
+        "tStat": -38.994,
+        "benchmarkRet": -0.439,
+        "excessOverHold": 0.0244,
+        "worstSegmentNet": -0.8785,
+        "segments": 11,
         "costPct": 0.31,
         "retKey": "d1",
         "dim": "day",
@@ -293,26 +303,6 @@
         }
       },
       "models": [
-        {
-          "id": "hunt_r1_05",
-          "name": "日线·缴械次修(高覆盖版)",
-          "thesis": "capitIdx>3.0(急跌且收在低位)后T+1日内修复，是比『深跌破均线+量价背离』更高频的等价修复结构，专攻日线最优唯一未过的覆盖率关(1.52%<2%)。",
-          "horizon": "day",
-          "verdict": "REJECT",
-          "reason": "新特征: 不可复现[capitIdx]: 无样本可验",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
-        {
-          "id": "hunt_r1_06",
-          "name": "日线·静默低波回踩",
-          "thesis": "20日波动收缩到全画像最优档(volSqueeze20≤0.772)背景下的温和回踩日，T+1博低波静默漂移——与5号的急跌缴械不同尾，互为兜底。",
-          "horizon": "day",
-          "verdict": "REJECT",
-          "reason": "规则不合法: pullback20 between 缺 lo/hi",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
         {
           "id": "hunt_r2_04",
           "name": "日线·回撤甜区弱收盘宽覆盖",
@@ -402,6 +392,26 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_04",
+          "name": "大额跳空高开·日线上行惯性",
+          "thesis": "跳空>0.572%的样本日线净-0.1578(胜率0.441)显著优于日基线-0.4146，T+1惯性延续使高开缺口部分回补前仍有正漂移",
+          "horizon": "day",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 12:31"
+        },
+        {
+          "id": "free_20261214_05",
+          "name": "短连阴·日线反抽",
+          "thesis": "连阴1~2天(consecDown桶4)日线净-0.48优于日基线-0.41略差但胜率0.4186更高，配合实体占比高(bodyRatio>0.737)过滤弱势阴跌",
+          "horizon": "day",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 12:31"
         }
       ],
       "passedCount": 0,
@@ -413,17 +423,17 @@
       "desc": "T开盘买→T收盘卖（仅T+0 ETF）",
       "retKey": "intra",
       "baseline": {
-        "n": 0,
-        "eligible": 0,
-        "coverage": 0,
-        "netRet": null,
-        "winRate": null,
-        "wilsonLower": null,
-        "tStat": null,
-        "benchmarkRet": null,
-        "excessOverHold": null,
-        "worstSegmentNet": null,
-        "segments": 0,
+        "n": 918,
+        "eligible": 918,
+        "coverage": 100,
+        "netRet": -0.3422,
+        "winRate": 0.2026,
+        "wilsonLower": 0.1779,
+        "tStat": -10.147,
+        "benchmarkRet": -0.31,
+        "excessOverHold": -0.0322,
+        "worstSegmentNet": -0.4465,
+        "segments": 10,
         "costPct": 0.31,
         "retKey": "intra",
         "dim": "intradayT0",
@@ -435,26 +445,6 @@
         }
       },
       "models": [
-        {
-          "id": "hunt_r1_07",
-          "name": "T0·跳低日内回补",
-          "thesis": "对T+0跨境/黄金/债券ETF，开盘跳低0.8~3%后日内回补：开盘买入、收盘卖出，无隔夜风险地做日内流动性提供。",
-          "horizon": "intradayT0",
-          "verdict": "REJECT",
-          "reason": "规则不合法: gapPct between 缺 lo/hi",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
-        {
-          "id": "hunt_r1_08",
-          "name": "T0·溢价收敛(叙事)",
-          "thesis": "若补齐IOPV折溢价字段，跨境ETF溢价>2%的开盘追入是负alpha来源，溢价回落日(溢价收敛)的日内做多开盘到收盘有正超额——先保留方向，不工程化。",
-          "horizon": "intradayT0",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "metrics": null,
-          "at": "2026-12-02 13:26"
-        },
         {
           "id": "hunt_r2_05",
           "name": "T0·跳低日内回补(格式修复)",
@@ -511,7 +501,7 @@
           "thesis": "T0类ETF在前期上升趋势中跳空低开>0.65%，日内大概率部分回补缺口，开盘买入收盘卖出吃修复",
           "horizon": "intradayT0",
           "verdict": "REJECT",
-          "reason": "新特征: 不可复现[t0FadeScore]: 无样本可验",
+          "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-02 16:52"
         },
@@ -534,6 +524,16 @@
           "reason": "宪法封印失效",
           "metrics": null,
           "at": "2026-12-14 09:49"
+        },
+        {
+          "id": "free_20261214_06",
+          "name": "T0ETF缺口共振·叙事假设",
+          "thesis": "T0 ETF日内维度样本仅918、胜率0.2026极低，基线深度负值，暗示T收盘卖结构本身吃亏；需要开盘缺口/折溢价数据才能构建可验证规则",
+          "horizon": "intradayT0",
+          "verdict": "REJECT",
+          "reason": "宪法封印失效",
+          "metrics": null,
+          "at": "2026-12-14 12:31"
         }
       ],
       "passedCount": 0,

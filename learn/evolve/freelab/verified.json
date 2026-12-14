@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:49:19.839Z",
+  "generatedAt": "2026-12-14T04:31:12.897Z",
   "sealOk": false,
   "modelCount": 40,
   "passedCount": 0,
@@ -7,66 +7,6 @@
   "freeHypothesisCount": 2,
   "disclaimer": "全部为历史回测：信号级净收益已扣成本、含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。",
   "models": [
-    {
-      "id": "hunt_r1_05",
-      "thesis": "capitIdx>3.0(急跌且收在低位)后T+1日内修复，是比『深跌破均线+量价背离』更高频的等价修复结构，专攻日线最优唯一未过的覆盖率关(1.52%<2%)。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:26",
-      "verdict": "REJECT",
-      "reason": "新特征未过可复现检查: 不可复现[capitIdx]: 无样本可验",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r1_06",
-      "thesis": "20日波动收缩到全画像最优档(volSqueeze20≤0.772)背景下的温和回踩日，T+1博低波静默漂移——与5号的急跌缴械不同尾，互为兜底。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:26",
-      "verdict": "REJECT",
-      "reason": "规则不合法: pullback20 between 缺 lo/hi",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r1_07",
-      "thesis": "对T+0跨境/黄金/债券ETF，开盘跳低0.8~3%后日内回补：开盘买入、收盘卖出，无隔夜风险地做日内流动性提供。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:26",
-      "verdict": "REJECT",
-      "reason": "规则不合法: gapPct between 缺 lo/hi",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r1_08",
-      "thesis": "若补齐IOPV折溢价字段，跨境ETF溢价>2%的开盘追入是负alpha来源，溢价回落日(溢价收敛)的日内做多开盘到收盘有正超额——先保留方向，不工程化。",
-      "origin": "llm_hunt",
-      "modelType": "narrative",
-      "at": "2026-12-02 13:26",
-      "verdict": "FREE_HYPOTHESIS",
-      "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r2_01",
-      "thesis": "60日深跌+ATR长波收缩+收盘贴低点的票，其超跌修复需要15-25个交易日走完，T+20持有正好吃满主段。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:32",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r2_02",
-      "thesis": "贴近20日高点但未突破、且20日波动收缩+量能斜坡平静的平台，月线维度向上延续而非派发。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:32",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
     {
       "id": "hunt_r2_03",
       "thesis": "5日超跌+收盘贴低+量能中带的票，缴械后5日窗口正好走完反弹主段。",
@@ -314,7 +254,7 @@
       "modelType": "rule",
       "at": "2026-12-02 16:52",
       "verdict": "REJECT",
-      "reason": "新特征未过可复现检查: 不可复现[t0FadeScore]: 无样本可验",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
       "metrics": null
     },
     {
@@ -403,6 +343,66 @@
       "origin": "llm_free",
       "modelType": "narrative",
       "at": "2026-12-14 09:49",
+      "verdict": "FREE_HYPOTHESIS",
+      "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261214_01",
+      "thesis": "60日跌幅进入最深分位（<-20.36%）的样本，月线维度基线净收益转正(+0.13%、胜率0.463)，显著优于全体-2.40%基线，长持有期给足均值回归时间",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-14 12:31",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261214_02",
+      "thesis": "pvrDiv最浅分位（<-6.707，即价格跌而量能背离最弱区）月度净-0.265为全特征最好桶之一，该区跑赢月基线约+2.1个百分点",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-14 12:31",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261214_03",
+      "thesis": "20日突破幅度<-18.7%且5日量能温和放大(1.015~1.266)的样本，周维度相对基线有超额：breakout20桶1净-0.2185 vs 周基线-0.8023",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-14 12:31",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261214_04",
+      "thesis": "跳空>0.572%的样本日线净-0.1578(胜率0.441)显著优于日基线-0.4146，T+1惯性延续使高开缺口部分回补前仍有正漂移",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-14 12:31",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261214_05",
+      "thesis": "连阴1~2天(consecDown桶4)日线净-0.48优于日基线-0.41略差但胜率0.4186更高，配合实体占比高(bodyRatio>0.737)过滤弱势阴跌",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-14 12:31",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261214_06",
+      "thesis": "T0 ETF日内维度样本仅918、胜率0.2026极低，基线深度负值，暗示T收盘卖结构本身吃亏；需要开盘缺口/折溢价数据才能构建可验证规则",
+      "origin": "llm_free",
+      "modelType": "narrative",
+      "at": "2026-12-14 12:31",
       "verdict": "FREE_HYPOTHESIS",
       "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
       "metrics": null
