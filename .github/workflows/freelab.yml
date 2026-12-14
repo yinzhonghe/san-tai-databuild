@@ -155,6 +155,8 @@ jobs:
           echo "面板产物已即时落库 data 分支"
 
       - name: ⓪ 批量资金流回补（datacenter-web 全市场，含北交所；失败不阻塞）
+        timeout-minutes: 8
+        continue-on-error: true
         run: |
           # 2026-11-27 提速：push2his 逐票接口 IP 限流严重（40票/天太慢）。
           # datacenter RPT_DMSK_TS_FUNDFLOW 按交易日全市场出数，5000行/页约255页，
