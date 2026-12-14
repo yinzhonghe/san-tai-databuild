@@ -100,6 +100,13 @@ jobs:
 
           fi
 
+          # 2026-12-14 根治：panel.js 需 data.js 做标的白名单，main 分支无此文件。
+          # 此前不同步 → 代码0/样本0 → panel_sample 空，被 || echo 吞成 success。
+          if [ ! -s /tmp/state_sync/data.js ]; then
+            echo "::warning::data 分支缺 data.js，panel 将无法建立白名单"
+          else
+            cp /tmp/state_sync/data.js . && echo "已从 data 同步 data.js"
+          fi
 
 
       - name: 检查心跳（本地今天已跑完则跳过）
