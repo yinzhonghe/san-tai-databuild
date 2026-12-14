@@ -40,7 +40,7 @@ MODELS = os.path.join(LAB, 'models.jsonl')
 CALL_LOG = os.path.join(LAB, 'llm_call_log.jsonl')
 TRIGGER = os.path.join(LAB, 'llm_trigger.json')
 
-DEFAULT_MODEL = 'glm-5.3-flashx'
+DEFAULT_MODEL = 'glm-5.3-flash'  # 2026-12-05：flashx 资源包已耗尽(429)，flash 仍有 1132万 tokens
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 CN_TZ = timezone(timedelta(hours=8))
 
@@ -234,6 +234,9 @@ def parse_content(txt):
 def call_model(model, key, messages, max_tokens):
     body = {'model': model, 'messages': messages, 'temperature': 0.6,
             'max_tokens': max_tokens, 'response_format': {'type': 'json_object'}}
+    # GLM-5.3-FLASH 强制思考不支持 disabled，用 low 压推理量与耗时（2026-12-05 实测 1.1s vs 超时）
+    if 'flash' in model and 'flashx' not in model:
+        body['reasoning_effort'] = 'low'
     raw = json.dumps(body).encode('utf-8')
     last_err = ''
     usage = None
@@ -324,7 +327,7 @@ def main():
     # 思考额度吃满后正文零字（JSON 解析失败）。5.x 给 48000（支持 128K 输出），
     # 让思考+结构化正文都放得下；constitution 封印不动，仅在脚本侧按模型放大。
     _base_mt = int((cons.get('budget') or {}).get('maxTokensPerCall') or 8000)
-    max_tokens = 48000 if args.model.startswith('glm-5') else _base_mt
+    max_tokens = (24000 if ('flash' in args.model and 'flashx' not in args.model) else 48000) if args.model.startswith('glm-5') else _base_mt
     print('[freelab] max_tokens=%d（模型=%s）' % (max_tokens, args.model), flush=True)
     obj, usage, err = call_model(args.model, key, [
         {'role': 'system', 'content': system_prompt()},
