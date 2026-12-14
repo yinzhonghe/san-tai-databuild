@@ -129,6 +129,31 @@ jobs:
           ASOF=$(python -c 'import json;print(json.load(open("kline/index.json"))["asOf"])')
           echo "面板重建成功：$N 行采样，K线 asOf=$ASOF"
 
+      - name: 面板产物即时落库 data 分支（不受后续慢步骤阻塞）
+        # 2026-12-14：实测资金流全量回补会拖到 workflow 35min 超时，末尾统一推送步骤
+        # 被 skip → 面板重建成功但产物丢失、dataAsOf 依旧冻结。故重建完立刻落库。
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/fl_state || { echo "::error::data 分支快照缺失"; exit 1; }
+          git config user.name  "freelab-bot"
+          git config user.email "freelab-bot@users.noreply.github.com"
+          mkdir -p learn/evolve/freelab
+          test -s "$GITHUB_WORKSPACE/learn/evolve/panel_sample100k.jsonl" || { echo "::error::面板采样0字节"; exit 1; }
+          test -s "$GITHUB_WORKSPACE/learn/evolve/panel_gaps.json" || { echo "::error::面板缺口0字节"; exit 1; }
+          cp "$GITHUB_WORKSPACE/learn/evolve/panel_sample100k.jsonl" learn/evolve/
+          cp "$GITHUB_WORKSPACE/learn/evolve/panel_gaps.json" learn/evolve/
+          cp "$GITHUB_WORKSPACE/learn/evolve/freelab/horizon_sample.jsonl" learn/evolve/freelab/ 2>/dev/null || true
+          git add learn/evolve/panel_sample100k.jsonl learn/evolve/panel_gaps.json
+          if git diff --cached --quiet; then
+            echo "面板产物无变化，无需提交"
+          else
+            git commit -m "panel: 面板采样/缺口落库 $(date -u +%F)"
+            git push || { echo "::error::面板产物推送 data 分支失败"; exit 1; }
+          fi
+          cd "$GITHUB_WORKSPACE"
+          echo "面板产物已即时落库 data 分支"
+
       - name: ⓪ 批量资金流回补（datacenter-web 全市场，含北交所；失败不阻塞）
         run: |
           # 2026-11-27 提速：push2his 逐票接口 IP 限流严重（40票/天太慢）。
