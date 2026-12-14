@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T07:30:37.206Z",
-  "generatedOn": "2026-12-11",
+  "generatedAt": "2026-12-14T01:43:36.486Z",
+  "generatedOn": "2026-12-14",
   "source": "panel_sample100k_ff.jsonl",
   "dataAsOf": "20261127",
   "usage": "自由推演实验室的市场画像原料：全部来自真实样本的信号级净收益（已扣0.31%成本、一字板剔除）。缺数据标缺口，不估算。 基线口径：constitutionNet 是宪法冻结于 2026-11-26 的旧窗口(2026-01起)标尺，仅供参照不可比；measuredNet 才是本画像当前窗口(?~?)的实测基线，判胜负一律用绝对门槛(net>0且t>=3且跑赢持有)，不要拿两个基线相减当超额。",
@@ -185,7 +185,7 @@
     }
   ],
   "fundflow": {
-    "generatedAt": "2026-12-11T07:30:34.058Z",
+    "generatedAt": "2026-12-14T01:43:31.996Z",
     "source": "eastmoney datacenter RPT_DMSK_TS_FUNDFLOW(个股+北交所批量) + FTShare ETF资金流批量(2026-03-16起) + fflow/daykline(ETF逐票兜底)",
     "fetchedCodes": 0,
     "fundStatus": {
