@@ -1,92 +1,12 @@
 {
-  "generatedAt": "2026-12-14T07:40:29.676Z",
+  "generatedAt": "2026-12-15T07:41:10.025Z",
   "sealOk": false,
   "modelCount": 40,
   "passedCount": 0,
   "notProvenCount": 0,
-  "freeHypothesisCount": 4,
+  "freeHypothesisCount": 6,
   "disclaimer": "全部为历史回测：信号级净收益已扣成本、含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。",
   "models": [
-    {
-      "id": "hunt_r4_03",
-      "thesis": "板块相对强度为正但温和、自20日高点浅回踩3~6%、日内波动收缩的标的，未来5个交易日完成蓄势延续。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:59",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r4_04",
-      "thesis": "股价贴近20日高点但未创新高、60日波动持续收缩、量能萎缩的三角形末段形态，未来5日向上突破概率占优。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:59",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r4_05",
-      "thesis": "大幅高开(>0.466%)但收盘砸到全日最低14%区间、且5日量能收缩的单日，次日修复概率高于基线。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:59",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r4_06",
-      "thesis": "20日涨幅未过热(ret20<8.644)背景下的首板/二板(streakLimit 1~2)，次日存在小资金可吃的惯性残余。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:59",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r4_07",
-      "thesis": "T+0 ETF(跨境/黄金/债券/货币)在60日波动收缩状态下的温和低开(-2.5%~-0.6%)，日内倾向部分回补缺口。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 13:59",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r5_01",
-      "thesis": "温和跑赢行业(非极端领涨)且60日波动收缩的个股，在T+20持有期内延续结构行情，月线净收益超正基线+2pp。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 14:17",
-      "verdict": "REJECT",
-      "reason": "新特征未过可复现检查: 表达式编译失败[rsRank20]: 未注册特征: rank（禁止编造字段）",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r5_03",
-      "thesis": "收盘落在当日区间最底部且5日量能温和萎缩的个股，未来一周完成修复性反弹，周线净收益转正(超负基线)。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 14:17",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
-    {
-      "id": "hunt_r5_04",
-      "thesis": "10日相对强度温和为正且从20日高点仅浅回撤(-6%~-3%)的个股，一周内回踩收敛、恢复相对强势。",
-      "origin": "llm_hunt",
-      "modelType": "rule",
-      "at": "2026-12-02 14:17",
-      "verdict": "REJECT",
-      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-      "metrics": null
-    },
     {
       "id": "hunt_r5_06",
       "thesis": "有涨停基因但未进入高位连板(1~3板)且未爆量(volRatio5<1.28)的个股，次日存在涨停惯性溢价。",
@@ -403,6 +323,86 @@
       "origin": "llm_free",
       "modelType": "narrative",
       "at": "2026-12-14 15:40",
+      "verdict": "FREE_HYPOTHESIS",
+      "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_01",
+      "thesis": "60日均线深度偏离+60日深度回撤的个股，月线维度均值回归显著，能跑赢正基线",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-15 15:41",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_02",
+      "thesis": "量能温和放大(4/5档)叠加额能趋势放大(5/5档)的个股月线延续性更好",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-15 15:41",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_03",
+      "thesis": "pvrDiv 处于最低档(重度量价背离)的个股，周线维度出现超跌修复脉冲",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-15 15:41",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_04",
+      "thesis": "20日高点回撤最深(1/5档)且收盘位置低(收盘靠近日内低点)的个股，周线维度获得修复超额",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-15 15:41",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_05",
+      "thesis": "深度回撤个股若当日大幅低开(gapPct 1/5档)，次日情绪修复概率最高",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-15 15:41",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_06",
+      "thesis": "实体占比高(5/5档)+量能比中上的个股，当日有真实承接，次日延续",
+      "origin": "llm_free",
+      "modelType": "rule",
+      "at": "2026-12-15 15:41",
+      "verdict": "REJECT",
+      "reason": "[FATAL] 宪法封印失效，拒绝验证。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_07",
+      "thesis": "T0 ETF 日内基线胜率仅0.20、净-0.34，说明T开盘无条件买入是系统性逆风；唯一可想象的正超额来源是「个股信号极端日反向映射到对应ETF」的折价修复，但画像缺ETF折溢价与成分股联动数据",
+      "origin": "llm_free",
+      "modelType": "narrative",
+      "at": "2026-12-15 15:41",
+      "verdict": "FREE_HYPOTHESIS",
+      "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+      "metrics": null
+    },
+    {
+      "id": "free_20261215_08",
+      "thesis": "半导体材料(+0.55%)是唯一净收益为正的行业，水电/营销服务等低波动行业接近盈亏平衡；弱市中行业贝塔比个股形态更重要，但行业样本量偏小(300-2000)",
+      "origin": "llm_free",
+      "modelType": "narrative",
+      "at": "2026-12-15 15:41",
       "verdict": "FREE_HYPOTHESIS",
       "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
       "metrics": null
