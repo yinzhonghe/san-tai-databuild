@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-15T12:09:18",
- "asOf": "2026-12-15",
+ "updatedAt": "2026-12-16T12:12:41",
+ "asOf": "2026-12-16",
  "today": {
-  "nStock": 226,
+  "nStock": 220,
   "nEtf": 41,
   "params": {
    "stop": 8,
@@ -11,8 +11,8 @@
    "minScore": 6.37,
    "cutScore": 6.73,
    "keepPct": 70,
-   "model": "c2026-12-15-0.2-0.3-151-ef1415",
-   "trainedAt": "2026-12-15T12:08:57",
+   "model": "c2026-12-16-0.2-0.3-151-f63efd",
+   "trainedAt": "2026-12-16T12:12:22",
    "oos": {
     "n": 151,
     "win": 71.5,
@@ -190,7 +190,7 @@
   }
  },
  "chan": {
-  "ver": "c2026-12-15-0.2-0.3-151-ef1415",
+  "ver": "c2026-12-16-0.2-0.3-151-f63efd",
   "adopt": true,
   "hold": 20,
   "areaMin": 0.2,
@@ -198,7 +198,7 @@
   "keepPct": 70,
   "cutScore": 6.73,
   "nSignals": 488,
-  "trainedAt": "2026-12-15T12:08:57",
+  "trainedAt": "2026-12-16T12:12:22",
   "oos": {
    "n": 151,
    "win": 71.5,
@@ -446,17 +446,23 @@
   }
  },
  "live": {
-  "total": 0,
-  "ledger": 4877,
-  "byVer": {}
+  "total": 169,
+  "ledger": 5138,
+  "byVer": {
+   "c2026-11-19-0.2-0.3-151-429719": {
+    "n": 169,
+    "win20": 17.2,
+    "avg20": -4.9
+   }
+  }
  },
  "verdict": {
-  "updatedAt": "2026-12-15T12:09:18",
-  "total": 46,
-  "scored": 46,
-  "pending": 0,
+  "updatedAt": "2026-12-16T12:12:41",
+  "total": 49,
+  "scored": 48,
+  "pending": 1,
   "from": "2026-11-19",
-  "to": "2026-12-15",
+  "to": "2026-12-16",
   "byVerdict": {
    "偏消极": {
     "n": 12,
@@ -464,25 +470,25 @@
     "cover": 0
    },
    "偏积极": {
-    "n": 16,
-    "hit": 56.3,
+    "n": 17,
+    "hit": 52.9,
     "cover": 0
    },
    "中性": {
-    "n": 18,
-    "hit": 55.6,
+    "n": 19,
+    "hit": 57.9,
     "cover": 0
    }
   },
   "bySlot": {
    "morning": {
-    "n": 17,
-    "hit": 64.7,
+    "n": 18,
+    "hit": 66.7,
     "cover": 0
    },
    "noon": {
-    "n": 16,
-    "hit": 87.5,
+    "n": 17,
+    "hit": 82.4,
     "cover": null
    },
    "close": {
@@ -492,6 +498,22 @@
    }
   },
   "recent": [
+   {
+    "date": "2026-12-16",
+    "slot": "noon",
+    "verdict": "偏积极",
+    "ret": -0.15,
+    "hit": false,
+    "covered": null
+   },
+   {
+    "date": "2026-12-16",
+    "slot": "morning",
+    "verdict": "中性",
+    "ret": -0.15,
+    "hit": true,
+    "covered": null
+   },
    {
     "date": "2026-12-15",
     "slot": "morning",
@@ -539,35 +561,19 @@
     "ret": -0.65,
     "hit": false,
     "covered": null
-   },
-   {
-    "date": "2026-12-10",
-    "slot": "noon",
-    "verdict": "偏积极",
-    "ret": 0.49,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-12-10",
-    "slot": "morning",
-    "verdict": "中性",
-    "ret": 0.49,
-    "hit": true,
-    "covered": null
    }
   ]
  },
  "state": {
   "ready": false,
-  "updatedAt": "2026-12-15T12:09:18",
+  "updatedAt": "2026-12-16T12:12:41",
   "days": 1,
   "need": 20,
   "note": "样本累计中"
  },
  "headline": [
   "缠论一买模型 已启用：样本外 T+20 胜率 71.5%（基线 68.4%，n=151）",
-  "点评已对账 46 次，中性 命中 55.6%",
+  "点评已对账 48 次，中性 命中 57.9%",
   "三态校准：样本累计中（每日归档真实快照，20 个交易日后出胜率）"
  ]
 }
