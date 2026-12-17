@@ -293,6 +293,8 @@ jobs:
             echo "无变更，跳过提交"
           else
             git commit -m "livepool daily $(date -u +%F) (${{ github.event.inputs.reason }})"
+            # 2026-12-17 修复：push 前先 rebase data 分支，避免与其它 workflow 的 data 提交冲突被拒。
+            git pull --rebase origin data || { echo "::error::rebase data 分支失败"; exit 1; }
             git push
             echo "已推送到 data 分支"
           fi
