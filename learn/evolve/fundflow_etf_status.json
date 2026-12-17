@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-15 07:36:33",
+  "asOf": "2026-12-17 08:29:20",
   "source": "FTShare eastmoney-etf-flow (ETF 日资金流批量, 与 push2his 逐位一致)",
   "endpoint": "https://market.ft.tech/gateway/api/v1/market/data/eastmoney-etf-flow",
   "window": {
@@ -15,10 +15,10 @@
   "earlyGapRows": 444,
   "earlyGapNote": "2026-03-16 前 FTShare/push2his 均无 ETF 资金流数据，标缺口不填0",
   "stats": {
-    "pagesFetched": 144,
-    "pagesReused": 123,
-    "rowsTotal": 141609,
-    "rowsInPanel": 43574,
+    "pagesFetched": 0,
+    "pagesReused": 267,
+    "rowsTotal": 0,
+    "rowsInPanel": 0,
     "lastError": null
   },
   "note": "一行=一只ETF一个交易日；单位万元；缺口保留为空，不估算。"
