@@ -1,7 +1,7 @@
 /* 自动生成 by tools/evolve/daily_log.js，勿手改 */
 window.AB_EVOLVE_DAILY = {
   "at": "2026-12-17",
-  "generatedAt": "2026-12-17T07:26:20.044Z",
+  "generatedAt": "2026-12-17T07:39:36.366Z",
   "source": {
     "evolveReportAt": "2026-12-17",
     "freelabReportAt": "2026-12-15"
@@ -19,8 +19,8 @@ window.AB_EVOLVE_DAILY = {
     "evidence": {
       "generation": 174,
       "evaluated": 7850,
-      "active": 0,
-      "trialTotal": 20,
+      "active": 26,
+      "trialTotal": 40,
       "next": "本轮最该验证的是 washoutBody（连阴×大实体）+无派发（pvrDiv<0）组合：它同时踩中20特征里唯一AUC>0.5的consecDown(0.532)与上轮离第六关最近的内核（rule13 eliteLift 1.417），是五条里唯一不押注新信息源、纯把已验证同向弱信号结构化提纯的候选"
     },
     "freelab": {
@@ -39,8 +39,8 @@ window.AB_EVOLVE_DAILY = {
         {
           "date": "2026-12-17",
           "system": "证据包自进化",
-          "tone": "info",
-          "text": "跑到第 174 代，评估 7800 条规则，启用 0 条；其余留在影子区继续观察，不冒充战果。"
+          "tone": "good",
+          "text": "跑到第 174 代，评估 7800 条规则，启用 26 条；其余留在影子区继续观察，不冒充战果。"
         }
       ]
     },

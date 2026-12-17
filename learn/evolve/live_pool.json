@@ -978,77 +978,77 @@
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.2108,
-      "elo": 1426
+      "elo": 1377
     },
     {
       "id": "mut_g20261204_16_2fre",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1685
+      "elo": 1764
     },
     {
       "id": "mut_g20261204_8_y4b8",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -1.0333,
-      "elo": 1382
+      "elo": 1316
     },
     {
       "id": "v3sk_hlsdpje_v6",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.8861,
-      "elo": 1709
+      "elo": 1811
     },
     {
       "id": "mut_g20261204_10_1rnx",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1666
+      "elo": 1739
     },
     {
       "id": "mut_g20261204_2_0rcv",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 1.1617,
-      "elo": 1713
+      "elo": 1828
     },
     {
       "id": "mut_g20261205_12_2bgd",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.8846,
-      "elo": 1681
+      "elo": 1775
     },
     {
       "id": "mut_g20261205_11_8mh3",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1638
+      "elo": 1703
     },
     {
       "id": "v3sk_h362a2p_v0",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.5164,
-      "elo": 1552
+      "elo": 1578
     },
     {
       "id": "v3sk_h362a2p_v1",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.5271,
-      "elo": 1566
+      "elo": 1597
     },
     {
       "id": "v3sk_h362a2p_v2",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.4573,
-      "elo": 1501
+      "elo": 1507
     },
     {
       "id": "v3sk_h362a2p_v3",
@@ -1062,98 +1062,98 @@
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.3868,
-      "elo": 1448
+      "elo": 1429
     },
     {
       "id": "v3sk_h362a2p_v5",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.3898,
-      "elo": 1465
+      "elo": 1452
     },
     {
       "id": "v3sk_h362a2p_v6",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.3671,
-      "elo": 1410
+      "elo": 1368
     },
     {
       "id": "v3sk_h362a2p_v7",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.3761,
-      "elo": 1430
+      "elo": 1398
     },
     {
       "id": "mut_g20261205_1_qex4",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1616
+      "elo": 1680
     },
     {
       "id": "mut_g20261205_13_0rcg",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 1.1692,
-      "elo": 1728
+      "elo": 1873
     },
     {
       "id": "v37_grid_amt10_deep",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -2.2574,
-      "elo": 1218
+      "elo": 1079
     },
     {
       "id": "v37_grid_amt10_mid",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -2.1536,
-      "elo": 1252
+      "elo": 1125
     },
     {
       "id": "v37_grid_ret20_w18",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -1.0499,
-      "elo": 1343
+      "elo": 1260
     },
     {
       "id": "v37_grid_ret20_w22",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -0.85,
-      "elo": 1382
+      "elo": 1322
     },
     {
       "id": "v37_grid_squeeze_c3",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -1.199,
-      "elo": 1319
+      "elo": 1222
     },
     {
       "id": "mut_g20261208_9_2h5j",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6584,
-      "elo": 1605
+      "elo": 1655
     },
     {
       "id": "v3sk_hrca7bc_v3",
       "bornAt": "2026-12-17",
-      "loseStreak": 1,
+      "loseStreak": 2,
       "lastNet": -1.8184,
-      "elo": 1290
+      "elo": 1179
     },
     {
       "id": "mut_g20261214_8_9fvv",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.4881,
-      "elo": 1544
+      "elo": 1562
     }
   ],
   "history": [
@@ -2016,6 +2016,11 @@
       "at": "2026-12-16",
       "active": 0,
       "live": 139
+    },
+    {
+      "at": "2026-12-17",
+      "active": 26,
+      "live": 165
     },
     {
       "at": "2026-12-17",
