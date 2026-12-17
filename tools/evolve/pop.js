@@ -116,28 +116,145 @@ function mutate(parents, n) {
 }
 
 /* 草图批量变体（M4）：骨架带占位符 {f:..., op:'>', v:'@P1'} → 阈值网格展开 30~50 个
-   红线：变体在 kernel 之前生成，绝不看结算结果倒推条件。 */
+   红线：变体在 kernel 之前生成，绝不看结算结果倒推条件。
+   2026-12-05 严重修复：旧版把「任一侧是字符串」的 between 整条覆盖成 g*5±2.5，
+   导致智谱写的 breakout20 between(0,@P1)（创新高未涨停带）被展开成 -12.5~-7.5，
+   方向完全相反还消耗了一整轮验证。现改为：
+     ① between 作为「整段」展开，按特征给语义合理的带（量比不能是负数、突破带贴 0 等）；
+     ② 单个阈值 v 也按特征给网格；
+     ③ 核心条件（第一个 when）放在最内层，快跑每条只取前 8 个变体时也能扫到主方向。 */
 function expandSketch(sketch) {
   var out = [];
   var placeholders = [];
-  /* 2026-12-05 修复：原只展开 when 的占位符，unless 里的 @P5 等残留成字符串——
-     既让排除条件失效(恒不排除)，又在 mutate 里 (v||0)+random 拼字符串崩整代。
-     when/unless 一起展开，section 字段标记归属。 */
+  var genericGrid = sketch.grid || [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
+  /* 第125轮修复：智谱在 verifyNeed 里写「@P1∈[3,8]」这类显式阈值域，旧展开器完全无视，
+     一律用硬编码网格——模型给的搜索域从未生效。现在解析并按 5 档（含端点）展开。 */
+  var explicit = {};
+  (function () {
+    var txt = [sketch.verifyNeed, sketch.basis, sketch.desc].filter(Boolean).join(' ');
+    var re = /@P(\d+)\s*(?:∈|=|in)\s*\[\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*\]/g;
+    var m;
+    while ((m = re.exec(txt))) {
+      var lo = +m[2], hi = +m[3];
+      if (!(hi > lo)) continue;
+      var arr = [];
+      for (var i = 0; i < 5; i++) arr.push(+(lo + (hi - lo) * i / 4).toFixed(4));
+      explicit['@P' + m[1]] = arr;
+    }
+  })();
+  var VAL_GRID = {
+    volRatio5: [1, 1.2, 1.5, 2, 0.8, 2.5], volRamp: [1, 1.05, 1.1, 1.2, 0.9, 0.8],
+    volSqueeze20: [0.8, 0.9, 0.95, 1, 1.05, 1.1], volSqueeze60: [0.8, 0.9, 0.95, 1, 1.05, 1.1],
+    breakout20: [0, 0.25, 0.5, 1, 2, -1, -3], maGap20: [0, 2, 5, -2, -5, 8],
+    maGap60: [0, 2, 5, 8, 12, -2, -5], pullback20: [-3, -5, -8, -12, -1, 0, -15],
+    ret5: [0, 2, 5, -2, -5, 8], ret20: [0, 5, 10, -5, -10, 20], ret60: [0, 10, 20, -5, -10, 30],
+    closePos: [0.7, 0.8, 0.9, 1, 0.5, 0], bodyRatio: [0.2, 0.5, 0.8, 1, 1.5, 0],
+    consecDown: [0, 1, 2, 3, -1], streakLimit: [0, 1, 2],
+    pvrDiv: [-5, -2, 0, 2, 5, -10], rsSlope: [0, 2, 5, -2, -5], rsSlope20: [0, 2, 5, -2, -5],
+    amtTrend: [0, 2, 5, 10, -2, -5], gapPct: [0, 1, 2, -1, -2],
+    main5: [0, 0.5, 1, 2, -1], superRatio5: [0, 0.1, 0.3, 0.5, -0.1],
+    accel: [0, 0.2, 0.5, 1, -0.2], mainPctT: [0, 2, 5, 10, -2],
+    /* 2026-12-05 第123轮补：智谱常用动态新特征。旧版未登记→落到通用对称网格，
+       between(sqzFire) 展开出 -3.75~-2.5 这种恒空带，18/40 变体 n=0 白烧。 */
+    momAccel: [-2, -1, -0.5, 0, 0.25, 0.5, 1], nhighNoLim: [-2, -1, -0.5, 0],
+    sqzFire: [0.5, 1, 1.5, 2, 2.5, 3], sqVolPop: [1, 2, 3, 5, 8],
+    maConverge: [0, 1, 2, -1, -2, 3], revBody: [0.2, 0.5, 0.8, 1, 1.5], pvrFix: [-2.5, 0, 1.25, 3.75]
+  };
+  var BAND_GRID = {
+    breakout20: [[0, 0.25], [0, 0.5], [0, 1], [0, 2], [-1, 0], [-3, 0], [-5, 0]],
+    maGap60: [[0, 5], [2, 8], [0, 10], [5, 15], [-2, 2], [0, 3]],
+    maGap20: [[0, 3], [2, 5], [-2, 2], [-5, 0], [0, 8]],
+    volRatio5: [[1, 1.5], [1, 2], [1.2, 2.5], [0.8, 1.2], [1.5, 2.5]],
+    volRamp: [[1, 1.2], [1.05, 1.5], [0.9, 1.1], [1.2, 2]],
+    volSqueeze20: [[0.8, 0.95], [0.9, 1], [0.95, 1.05], [1, 1.1], [0.7, 0.9]],
+    volSqueeze60: [[0.8, 0.95], [0.9, 1], [0.95, 1.05], [1, 1.1], [0.7, 0.9]],
+    pullback20: [[-3, 0], [-5, -1], [-8, -3], [-12, -5], [-15, -8], [-2, 1]],
+    ret5: [[-2, 2], [0, 5], [-5, 0], [2, 8], [-8, -2]],
+    ret20: [[-5, 5], [0, 10], [5, 20], [-10, 0], [-20, -5]],
+    ret60: [[-5, 10], [0, 20], [10, 30], [-10, 0]],
+    pvrDiv: [[-10, -5], [-5, -2], [-2, 0], [0, 2], [2, 5]],
+    rsSlope: [[-2, 0], [0, 2], [2, 5], [-5, -2]], rsSlope20: [[-2, 0], [0, 2], [2, 5], [-5, -2]],
+    amtTrend: [[-2, 0], [0, 2], [2, 5], [5, 10], [-5, -2]],
+    closePos: [[0.7, 0.9], [0.8, 1], [0.5, 0.8], [0.9, 1.1]],
+    bodyRatio: [[0.2, 0.5], [0.5, 0.8], [0.8, 1.2], [0, 0.3]],
+    gapPct: [[0, 2], [0, 1], [-1, 0], [-2, 0]], consecDown: [[0, 1], [1, 2], [2, 3], [0, 2]],
+    accel: [[0, 0.5], [0.2, 1], [0.5, 2], [-0.2, 0]], mainPctT: [[0, 2], [2, 5], [5, 10], [-2, 0]],
+    sqzFire: [[0, 1], [0.5, 1.5], [1, 2], [1, 2.5], [0.5, 2], [1.5, 3]],
+    sqVolPop: [[1, 2], [2, 3], [3, 5], [1, 3], [2, 5]],
+    maConverge: [[0, 2], [-2, 0], [0, 5], [-5, 0]], revBody: [[0.2, 0.5], [0.5, 0.8], [0.8, 1.2], [0, 0.3]],
+    pvrFix: [[-2.5, 1.25], [-1.25, 3.75], [0, 5], [-5, 0]]
+  };
+
+  function isPh(x) { return typeof x === 'string' && /^@P\d+$/.test(x); }
+  function asNum(x) {
+    if (typeof x === 'number' && isFinite(x)) return x;
+    if (typeof x === 'string' && x.trim() !== '' && isFinite(+x)) return +x;
+    return null;
+  }
+  function normConds(list) {
+    return (list || []).map(function (c) {
+      var n = Object.assign({}, c || {});
+      ['v', 'lo', 'hi'].forEach(function (k) {
+        if (typeof n[k] === 'string' && n[k] !== 'between' && isFinite(+n[k])) n[k] = +n[k];
+      });
+      return n;
+    });
+  }
+  function gridFor(f) { return VAL_GRID[f] || genericGrid; }
+  function bandFor(f) {
+    if (BAND_GRID[f]) return BAND_GRID[f];
+    return genericGrid.map(function (g) { return [+(g * 5 - 2.5).toFixed(3), +(g * 5 + 2.5).toFixed(3)]; });
+  }
+  /* 单侧占位符：固定侧必须原样保留，只展开占位符侧。
+     第125轮血泪：智谱写 amtTrend between(2,@P2)（中高档放量非极端追高），
+     旧版整段覆盖成 [-2,0]，方向完全反；sqzFire 也被展开成负带恒空。 */
+  function sideValues(f, fixedSide, fixedVal) {
+    var arr = [];
+    bandFor(f).forEach(function (b) {
+      if (fixedSide === 'lo' && b[0] >= fixedVal - 0.001) arr.push(b[1]);
+      if (fixedSide === 'hi' && b[1] <= fixedVal + 0.001) arr.push(b[0]);
+    });
+    arr = Array.from(new Set(arr)).sort(function (a, b) { return a - b; });
+    if (arr.length >= 2) return arr.slice(0, 6);
+    return [1.5, 2, 3, 5, 8].map(function (k) {
+      return +(fixedSide === 'lo' ? fixedVal * k : fixedVal / k).toFixed(4);
+    });
+  }
   function collect(list, section) {
     (list || []).forEach(function (c, i) {
-      if (typeof c.v === 'string' && /^@P\d+$/.test(c.v)) placeholders.push({ section: section, cond: i, name: c.v });
-      /* 兼容两种占位符写法：'between'（旧测试/旧提示词）与 @P\d+（v3 提示词）。
-         只要 lo 或 hi 是字符串且非数值，就当占位符展开，绝不把字符串留进规则。 */
-      if (c.op === 'between' && ((typeof c.lo === 'string') || (typeof c.hi === 'string'))) {
-        placeholders.push({ section: section, cond: i, name: 'between' });
+      if (!c) return;
+      if (isPh(c.v)) placeholders.push({ section: section, cond: i, mode: 'value', values: explicit[c.v] || gridFor(c.f) });
+      if (c.op !== 'between') return;
+      var loPh = isPh(c.lo), hiPh = isPh(c.hi);
+      var loLegacy = c.lo === 'between', hiLegacy = c.hi === 'between';
+      if (loPh && hiPh) {
+        placeholders.push({ section: section, cond: i, mode: 'band', values: bandFor(c.f) });
+      } else if (loPh || hiPh) {
+        var phName = loPh ? c.lo : c.hi;
+        var fixed = asNum(loPh ? c.hi : c.lo);
+        var vals = explicit[phName] || (fixed !== null ? sideValues(c.f, loPh ? 'hi' : 'lo', fixed) : gridFor(c.f));
+        placeholders.push({ section: section, cond: i, mode: loPh ? 'lo' : 'hi', values: vals });
+      } else if (loLegacy || hiLegacy) {
+        placeholders.push({ section: section, cond: i, mode: 'band', values: bandFor(c.f) });
       }
     });
   }
-  collect(sketch.when, 'when');
-  collect(sketch.unless, 'unless');
-  var grid = sketch.grid || [-2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2];
+  var baseWhen = normConds(sketch.when), baseUnless = normConds(sketch.unless);
+  collect(baseWhen, 'when');
+  collect(baseUnless, 'unless');
+  // 第一个 when 条件放最内层：快跑每条只取前 8 个变体时，主方向也能拿到多个阈值。
+  placeholders.reverse();
+
+  function valid(conds) {
+    return conds.when.concat(conds.unless).every(function (c) {
+      if (!c || c.op !== 'between') return true;
+      var lo = asNum(c.lo), hi = asNum(c.hi);
+      return lo !== null && hi !== null && lo < hi;
+    });
+  }
   function walk(k, conds) {
     if (k >= placeholders.length) {
+      if (!valid(conds)) return;
       out.push(Object.assign({}, sketch, {
         id: sketch.id + '_v' + out.length,
         when: conds.when, unless: conds.unless, origin: 'sketch_variant',
@@ -146,22 +263,19 @@ function expandSketch(sketch) {
       return;
     }
     var ph = placeholders[k];
-    grid.forEach(function (g) {
+    ph.values.forEach(function (x) {
       var c2 = { when: conds.when.map(function (c) { return Object.assign({}, c); }),
                  unless: conds.unless.map(function (c) { return Object.assign({}, c); }) };
       var target = c2[ph.section][ph.cond];
-      if (ph.name === 'between') {
-        target.lo = +(g * 5 - 2.5).toFixed(3);
-        target.hi = +(g * 5 + 2.5).toFixed(3);
-      } else {
-        target.v = g;
-      }
+      if (ph.mode === 'band') { target.lo = x[0]; target.hi = x[1]; }
+      else if (ph.mode === 'lo') target.lo = x;
+      else if (ph.mode === 'hi') target.hi = x;
+      else target.v = x;
       walk(k + 1, c2);
     });
   }
-  walk(0, { when: (sketch.when || []).map(function (c) { return Object.assign({}, c); }),
-            unless: (sketch.unless || []).map(function (c) { return Object.assign({}, c); }) });
-  return out.slice(0, 50);  // 上限 50 变体（M4 定稿 30~50）
+  walk(0, { when: baseWhen, unless: baseUnless });
+  return out.slice(0, 50);
 }
 
 /* Elo 更新：只作繁殖权重（M3），绝不作采纳依据 */
@@ -179,15 +293,28 @@ function evalSig(rule, c, seal) {
   var panel = S.panelPath();
   var st = null;
   try { st = fs.statSync(panel); } catch (e) { /* 缺面板时 sig 仍变化，强制重算 */ }
+  /* 2026-12-05 教训：缓存键必须覆盖 hardGate 逻辑，不只是结算口径。
+     kernel/rules/expr/features 任一改动都会改变 HARD_PASS 判定（如新特征门槛放宽），
+     若 sig 不变，旧 HARD_REJECT 会一直复用，修复永假。 */
+  var logicMtime = {};
+  ['kernel.js', 'rules.js', 'expr.js', 'features.js'].forEach(function (fn) {
+    try { logicMtime[fn] = fs.statSync(path.join(__dirname, fn)).mtimeMs; } catch (e) { logicMtime[fn] = 0; }
+  });
   var payload = JSON.stringify({
     cond: { when: rule.when || [], unless: rule.unless || [], expect: rule.expect || '',
             newFeatures: rule.newFeatures || null },
     seal: seal && seal.hash ? seal.hash : seal,
     panel: path.basename(panel), mtime: st ? st.mtimeMs : 0,
     size: st ? st.size : 0,
+    /* v3.4 bug 教训：horizon 不能只看环境变量，必须用 settle 实际结算口径。
+       horizonOf()/retKeyOf() 一改（如 v6 连板面板判为 month/T+20），sig 自动失效重算，
+       避免"结算逻辑已修、缓存仍复用旧 T+3 指标"的静默错误。 */
+    settleHorizon: S.horizonOf ? S.horizonOf() : '',
+    settleRetKey: S.retKeyOf ? S.retKeyOf() : '',
     horizon: process.env.EVOLVE_HORIZON || '',
     panelMode: process.env.EVOLVE_PANEL || '',
-    benchmark: (c.target || {}).opportunityCost || null
+    benchmark: (c.target || {}).opportunityCost || null,
+    logicMtime: logicMtime
   });
   return crypto.createHash('sha1').update(payload).digest('hex');
 }

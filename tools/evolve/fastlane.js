@@ -14,7 +14,8 @@
  *   - 不重复已试规则：结构签名（when/unless/expect + 特征 + 归一阈值）命中即跳过
  *   - 强势分/事后规律绝不混进收益预测；本脚本只用历史已结算证据
  *   - 小资金前提：低覆盖精准信号、可空仓、零冲击
- *   - 默认只跑 1 轮即停（用户约定：每轮汇报、同意后再继续）
+ *   - 默认只跑 1 轮即停（每日例行训练的标准节奏，无需逐次授权；
+ *     连续多轮 --rounds N / 改宪法 才需用户单独确认）
  *
  * 用法：
  *   node tools/evolve/fastlane.js                    # 跑 1 轮（默认）
@@ -23,6 +24,13 @@
  *   node tools/evolve/fastlane.js --model glm-5.3-flash
  */
 'use strict';
+/* 2026-12-17 口径修复：宪法 v3.6+ target.metricMode=strongHit，裁判依赖 panel_v6 的
+   y.limitStreak(strong35) 强势标签做 hitZ/近段命中判定。此前本脚本未显式设面板口径，
+   process.env.EVOLVE_PANEL 缺省为空 → settle.panelPath 回落到 fast 面板（无 strong35
+   标签）→ universeElite=0/hitZ=null → softJudge 100% REFUTED → 7760 条规则全 shadow、
+   active 从 gen163(2026-12-06) 起永久归零。这里把默认口径固定为 v6（month/T+20 连板
+   标签轨），与宪法 strongHit 一致；显式传 EVOLVE_PANEL 时仍尊重调用方。 */
+if (!process.env.EVOLVE_PANEL) process.env.EVOLVE_PANEL = 'v6';
 var fs = require('fs');
 var path = require('path');
 var cp = require('child_process');

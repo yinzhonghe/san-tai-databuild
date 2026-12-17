@@ -65,7 +65,7 @@ function main() {
       var qq = q[s.code.split('.')[0]] || {};
       var lim = limitPct(s.code);
       var pct = qq.pct;
-      return { code: s.code, name: s.name, nmc: s.nmc, kept: s.kept, reason: s.reason,
+      return { code: s.code, name: s.name, ind: s.ind || '—', nmc: s.nmc, kept: s.kept, reason: s.reason,
         limitPct: lim, pct: pct, isLimitUp: pct != null && pct >= lim - 0.3,
         isBigUp: pct != null && pct >= 5, price: qq.price, quoteTime: qq.time,
         sigClose: s.sigClose, clusterCount: s.clusterCount, rule: s.rule, f: s.f };

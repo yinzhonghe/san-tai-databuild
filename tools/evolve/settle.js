@@ -33,13 +33,23 @@ var PANEL_FF_FULL = path.join(EVO, 'panel_ff.jsonl');
 /* 2026-12-04：宪法 primaryHorizon=month(T+20)，但原面板/结算器只有 sigRet3，月维从未有过实测。
    月线面板由 tools/evolve 外的补数脚本从 kline 生成，落在 D 盘（不污染 C 盘源码目录）。
    EVOLVE_PANEL=m|month 切换；缺未来20日数据的尾部样本 fail-closed 跳过，绝不编造。 */
-var PANEL_M = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_sample100k_m.jsonl';
+/* 2026-12-17 云端兼容：面板本地落 D 盘绝对路径，云端 checkout main 后落在仓库内 learn/evolve/。
+   优先用本地 D 盘（本机主力口径逐字节不变），缺则回落仓库相对路径（云端 runner 无 D 盘）。
+   pickPanel 返回存在的路径；都不存在时返回 D 盘路径让 eliteCut/panelPath 的 existsSync 判定 fail-closed。 */
+function pickPanel(file) {
+  var localD = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/' + file;
+  if (fs.existsSync(localD)) return localD;
+  var inRepo = path.join(EVO, file);
+  return fs.existsSync(inRepo) ? inRepo : localD;
+}
+var PANEL_M = pickPanel('panel_sample100k_m.jsonl');
 /* 2026-12-05 v3.1.0：v4 面板带真强势标签 y.eliteV4（真新发+涨幅前2%+连涨≥4天+回撤≤3%）。
    m 模式优先用它；缺则回退旧月线面板（ Elite 统计会退化为旧 ret20 top10 口径，但不会崩）。 */
-var PANEL_V4 = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_v4.jsonl';
+var PANEL_V4 = pickPanel('panel_v4.jsonl');
 /* 2026-12-05 v3.2.0：v5 面板把强势标签改成跨阶段口径——真新发→新发健康(d3~8)继续连涨3~10天，
    每天跌幅≤3% 且上涨段至少2天全市场涨幅前2%（严格版每天前2%另存 eliteV5s 仅供参考）。 */
-var PANEL_V5 = 'D:/WorkBuddyData/WorkBuddy/2026-12-01-16-31-57/panel_v5.jsonl';
+var PANEL_V5 = pickPanel('panel_v5.jsonl');
+var PANEL_V6 = pickPanel('panel_v6.jsonl');  // v3.4 连板标签（strong35 强势口径底座）
 var CONST = path.join(EVO, 'constitution.json');
 function loadJSON(p, d) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -62,6 +72,7 @@ function cons() {
    增强样本不存在时自动回退到对应普通样本，不编造。 */
 function panelPath() {
   var mode = process.env.EVOLVE_PANEL || '';
+  if (mode === 'v6' || mode === 'limit2') return fs.existsSync(PANEL_V6) ? PANEL_V6 : PANEL_V5;
   if (mode === 'm' || mode === 'month') {
     if (fs.existsSync(PANEL_V5)) return PANEL_V5;
     return fs.existsSync(PANEL_V4) ? PANEL_V4 : PANEL_M;
@@ -75,7 +86,9 @@ function panelPath() {
   return fs.existsSync(PANEL_FAST) ? PANEL_FAST : PANEL;
 }
 /* 持有期口径：m/month=宪法主口径 T+20；其余保持原 T+3 行为不变。 */
-function horizonOf() { return /^(m|month)$/.test(process.env.EVOLVE_PANEL || '') ? 'month' : 'day'; }
+/* v3.4 连板面板 v6/limit2 与月线同为 T+20 口径（连板是 E 后 T+20 窗口内的未来事件），
+   必须判为 month 并用 sigRet20 结算；否则用 T+3 收益结算 T+20 连板标签=口径错配。 */
+function horizonOf() { return /^(m|month|v6|limit2)$/.test(process.env.EVOLVE_PANEL || '') ? 'month' : 'day'; }
 function retKeyOf() { return horizonOf() === 'month' ? 'sigRet20' : 'sigRet3'; }
 function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 
@@ -140,11 +153,24 @@ function findBenchmarkRet(rows, retKey) {
 function eliteCut() {
   var e = ((cons().target || {}).eliteHunt || {});
   if (!e.enabled) return null;
+  var lr = e.labelRule || '';
+  /* v3.5.0（2026-12-06）：用户新口径「连板3~5天+跨入新发健康」。
+     strong35 = 面板 y.limitStreak∈[3,5]（E日起连续涨停3~5天，E+2起即 stateDays3~8 健康段）。
+     仍走 v6 面板，只是换更严的标签判定。 */
+  if (lr.indexOf('strong35') >= 0 && fs.existsSync(PANEL_V6)) return 'strong35';
+  if (lr.indexOf('limit2') >= 0 && fs.existsSync(PANEL_V6)) return 'v6';
   return fs.existsSync(PANEL_V5) ? 'v5' : 'v4';
+}
+function strong35(s) {
+  var st = s && s.y ? s.y.limitStreak : null;
+  return isNum(st) && st >= 3 && st <= 5;
 }
 function isElite(s) {
   if (!s || !s.y) return false;
-  return eliteCut() === 'v5' ? s.y.eliteV5 === true : s.y.eliteV4 === true;
+  var cut = eliteCut();
+  if (cut === 'strong35') return strong35(s);
+  return cut === 'v6' ? s.y.limit2 === true
+    : (cut === 'v5' ? s.y.eliteV5 === true : s.y.eliteV4 === true);
 }
 
 /* 2026-12-02：训练/holdout 时间切分（宪法 validation 从纸面落地）。
@@ -193,15 +219,32 @@ function settleStream(rule, filterFn, enrichFn) {
   return new Promise(function (resolve, reject) {
     try {
       var eCut = eliteCut();
-      var hitElite = eCut === 'v5'
-        ? function (s) { return !!(s && s.y && s.y.eliteV5 === true); }
-        : (eCut === 'v4'
+      var hitElite = eCut === 'strong35'
+        ? function (s) { return strong35(s); }
+        : (eCut === 'v6'
+        ? function (s) { return !!(s && s.y && s.y.limit2 === true); }
+        : (eCut === 'v5'
+          ? function (s) { return !!(s && s.y && s.y.eliteV5 === true); }
+          : (eCut === 'v4'
           ? function (s) { return !!(s && s.y && s.y.eliteV4 === true); }
-          : function () { return false; });
+            : function () { return false; })));
+      /* v3.7.0 近段窗口：全样本 alignRate 会被历史段稀释，规则可在 2025 年对齐 100 次、
+         2026 近段一次没抓到仍过关（实测 75 条 active 在 2026-09~11 强势命中全 0）。
+         近段单独统计命中/对齐，裁判据此淘汰「历史好看、近段失效」的过拟合规则。 */
+      var ehCfg = (cons().target || {}).eliteHunt || {};
+      var recentDays = isNum(ehCfg.recentWindowDays) ? ehCfg.recentWindowDays : 90;
+      var maxDate = '';
+      for (var di = 0; di < rows.length; di++) if (rows[di].date > maxDate) maxDate = rows[di].date;
+      var recentCutoff = '';
+      if (maxDate) {
+        var rt = Date.parse(maxDate + 'T00:00:00+08:00') - recentDays * 86400000 + 8 * 3600000;
+        if (isFinite(rt)) recentCutoff = new Date(rt).toISOString().slice(0, 10);
+      }
       var st = { n: 0, tradable: 0, eligible: 0, skippedOneWord: 0, skippedNoData: 0,
         sumNet: 0, netN: 0, wins: 0, rets: [], bySegment: {}, byDate: {},
         benchRet: null, universeRets: [], universeWins: 0, benchRets: [],
-        eliteHit: 0, universeElite: 0, eliteSumNet: 0, eliteWins: 0 };
+        eliteHit: 0, universeElite: 0, eliteSumNet: 0, eliteWins: 0,
+        strongSamples: [], recentN: 0, recentEliteHit: 0, recentStrongSamples: [] };
       for (var i = 0; i < rows.length; i++) {
         var s = rows[i];
         if (filterFn && !filterFn(s)) continue;
@@ -225,7 +268,18 @@ function settleStream(rule, filterFn, enrichFn) {
         if (net > 0) st.wins++;
         st.rets.push(net);
         /* v3.0.0：命中样本里的强势票命中数（事后验证，不参与 evalRule）。 */
-        if (hitElite(s)) { st.eliteHit++; st.eliteSumNet += net; if (net > 0) st.eliteWins++; }
+        if (hitElite(s)) {
+          st.eliteHit++; st.eliteSumNet += net; if (net > 0) st.eliteWins++;
+          if (eCut === 'strong35') st.strongSamples.push({ code: s.code, date: s.date, limitStreak: s.y.limitStreak });
+        }
+        /* v3.7.0 近段统计：规则在最近 N 天是否仍能命中真强势票（不可被历史段稀释）。 */
+        if (recentCutoff && s.date >= recentCutoff) {
+          st.recentN++;
+          if (hitElite(s)) {
+            st.recentEliteHit++;
+            if (eCut === 'strong35') st.recentStrongSamples.push({ code: s.code, date: s.date, limitStreak: s.y.limitStreak });
+          }
+        }
         var seg = s.date.slice(0, 7);
         var g = st.bySegment[seg] = st.bySegment[seg] || { n: 0, sum: 0, wins: 0 };
         g.n++; g.sum += net; if (net > 0) g.wins++;
@@ -252,6 +306,29 @@ function settleStream(rule, filterFn, enrichFn) {
       var eliteRate = st.n ? +(st.eliteHit / st.n).toFixed(4) : null;
       var universeEliteRate = st.eligible ? +(st.universeElite / st.eligible).toFixed(4) : null;
       var eliteLift = (eliteRate != null && universeEliteRate) ? +(eliteRate / universeEliteRate).toFixed(3) : null;
+      /* v3.6.0：命中强势票的统计显著性（替代 T+20 收益 t/Wilson 关）。
+         z = (命中率 - 基线强势率)/二项标准误；hitWilsonLower=命中强势票比例的单侧 Wilson 下界。
+         两者只度量「提前命中真强势票是否稳健地高于随机基线」，与 T+20 收益完全无关。 */
+      var hitZ = null, hitWilsonLower = null;
+      if (st.n > 0 && universeEliteRate && universeEliteRate > 0 && eliteRate != null) {
+        var se = Math.sqrt(universeEliteRate * (1 - universeEliteRate) / st.n);
+        hitZ = se > 0 ? +((eliteRate - universeEliteRate) / se).toFixed(3) : null;
+        hitWilsonLower = +K.wilsonLower(st.eliteHit, st.n).toFixed(4);
+      }
+      /* v3.5.0 对齐校验：强势命中票须对上真实新发启动台账（K线回放的E日+连板3~5）。
+         对不上率计入 alignRate，裁判据此淘汰「价量代理凑数」的规则。惰性引入避免常规模式开销。 */
+      var alignRate = null, alignedHits = null;
+      var recentAlignRate = null, recentAlignedHits = null;
+      if (eCut === 'strong35' && st.strongSamples && st.strongSamples.length) {
+        try {
+          var AC = require('./align_check.js');
+          var ar = AC.check(st.strongSamples, null);
+          alignRate = ar.alignRate; alignedHits = ar.alignedHits;
+          /* v3.7.0 近段对齐率：只用最近 N 天的强势命中票对台账，历史段不再替近段背书。 */
+          var rar = AC.check(st.recentStrongSamples || [], null);
+          recentAlignRate = rar.alignRate; recentAlignedHits = rar.alignedHits;
+        } catch (e) { alignRate = 0; alignedHits = 0; recentAlignRate = 0; recentAlignedHits = 0; }
+      }
       var segNets = Object.keys(st.bySegment).map(function (k) {
         var g = st.bySegment[k]; return g.n >= 20 ? g.sum / g.n : null;
       }).filter(isNum);
@@ -262,7 +339,12 @@ function settleStream(rule, filterFn, enrichFn) {
         coverage: coverage, benchmarkRet: bench.ret, benchmarkSource: bench.source,
         benchmarkN: bench.n, excessOverHold: excess,
         eliteRate: eliteRate, universeEliteRate: universeEliteRate, eliteLift: eliteLift,
+        hitZ: hitZ, hitWilsonLower: hitWilsonLower,
         eliteHit: st.eliteHit, universeElite: st.universeElite,
+        alignRate: alignRate, alignedHits: alignedHits,
+        recentWindowDays: recentDays, recentCutoff: recentCutoff,
+        recentN: st.recentN, recentEliteHit: st.recentEliteHit,
+        recentAlignRate: recentAlignRate, recentAlignedHits: recentAlignedHits,
         eliteAvgNet: st.eliteHit ? +(st.eliteSumNet / st.eliteHit).toFixed(4) : null,
         eliteWinRate: st.eliteHit ? +(st.eliteWins / st.eliteHit).toFixed(4) : null,
         horizon: horizon, baselineWinRate: st.eligible ? +(st.universeWins / st.eligible).toFixed(4) : null,
@@ -351,6 +433,6 @@ function main() {
   console.log('用法: --baseline | --rule <rule.json> | --ablate <rule.json>');
 }
 if (require.main === module) main();
-module.exports = { settleStream: settleStream, ablate: ablate, withOpportunityCost: withOpportunityCost,
+module.exports = { settleStream: settleStream, horizonOf: horizonOf, retKeyOf: retKeyOf, ablate: ablate, withOpportunityCost: withOpportunityCost,
   panelPath: panelPath, roundTripCostPct: roundTripCostPct, findBenchmarkRet: findBenchmarkRet,
   splitFilter: splitFilter, scanDateRange: scanDateRange };
