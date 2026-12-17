@@ -15,6 +15,13 @@
  *   node tools/evolve/daily.js --dry-run        # 只检查不执行
  */
 'use strict';
+/* 2026-12-17 口径兜底：与 fastlane.js 一致，默认固定 v6 面板口径。
+   本脚本是云端 evolve_daily.yml 的补跑入口（daily.js -> pop.js -> settle.js），
+   若不显式设口径，process.env.EVOLVE_PANEL 缺省为空 → settle.panelPath 回落 fast
+   面板（无 strong35 强势标签）→ universeElite=0/hitZ=null → softJudge 100% REFUTED
+   → active 全打回 shadow（gen163 起归零的根因）。此处固定为 v6，与宪法 strongHit
+   一致；显式传 EVOLVE_PANEL 时仍尊重调用方。注意：云端 runner 需保证能读到 v6 面板。 */
+if (!process.env.EVOLVE_PANEL) process.env.EVOLVE_PANEL = 'v6';
 var fs = require('fs');
 var path = require('path');
 var K = require('./kernel.js');
