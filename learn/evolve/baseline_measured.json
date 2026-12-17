@@ -1,0 +1,22 @@
+{
+  "n": 101843,
+  "tradable": 101843,
+  "eligible": 101843,
+  "skippedOneWord": 75,
+  "skippedNoData": 0,
+  "coverage": 100,
+  "benchmarkRet": -0.272,
+  "benchmarkSource": "CSI300_ETF",
+  "excessOverHold": 0.0713,
+  "grossAvg": 0.1092649863024471,
+  "costPct": 0.31,
+  "netRet3": -0.2007,
+  "winRate": 0.4434,
+  "wilsonLower": 0.4404,
+  "tStat": -11.833,
+  "worstSegmentNet": -1.9371,
+  "segments": 21,
+  "note": "当前窗口实测基线（全样本口径）；宪法 baseline 冻结于旧窗口仅作参照，勿相减当超额",
+  "generatedAt": "2026-12-02T02:05:49.058Z",
+  "panel": "panel_sample100k.jsonl"
+}
