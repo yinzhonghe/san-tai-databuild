@@ -1,0 +1,264 @@
+{
+  "at": "2026-12-17 15:26",
+  "model": "glm-5.3-flash",
+  "usage": {
+    "completion_tokens": 2035,
+    "completion_tokens_details": {
+      "reasoning_tokens": 106
+    },
+    "prompt_tokens": 8153,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 10188
+  },
+  "status": "candidate",
+  "generation": 174,
+  "trigger": "首批候选为空",
+  "disclaimer": "候选草图，未经 kernel 验证；不构成投资建议。",
+  "gate": "系统展开30~50变体→kernel硬验证→settle信号级结算→softJudge；本文件不改population/constitution",
+  "result": {
+    "sketches": [
+      {
+        "desc": "波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+        "when": [
+          {
+            "f": "volSqueeze60",
+            "op": ">",
+            "v": "@P1"
+          },
+          {
+            "f": "volRatio5",
+            "op": "between",
+            "lo": "@P2",
+            "hi": "@P3"
+          },
+          {
+            "f": "rsSlope20",
+            "op": ">",
+            "v": "@P4"
+          },
+          {
+            "f": "volRamp",
+            "op": ">",
+            "v": "@P5"
+          },
+          {
+            "f": "closePos",
+            "op": ">",
+            "v": "@P6"
+          },
+          {
+            "f": "bodyRatio",
+            "op": ">",
+            "v": "@P7"
+          }
+        ],
+        "unless": [
+          {
+            "f": "streakLimit",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [
+          "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+        ],
+        "basis": "改进 mut_g20261217_15_17rn：该条是近期唯一 eliteLift≥1.5(2.083) 的规则，但命中率0.25%仍低于0.3%精英线且t仅0.881；本草图保留其已验证的富集骨架，加 closePos(收在日内高位=吸筹承接)+bodyRatio(实体占比=主动性买盘)区分质量，目标把命中率抬过0.3%并压噪声提t",
+        "verifyNeed": "需全量panel_v6样本(约10万条)，命中≥5条强势票即可判lift"
+      },
+      {
+        "desc": "连阴末端吸筹簇·量价双确认：改进 mut_g20261217_18_eezv(lift恰1.5/t 4.386但HARD_REJECT)，把其裸consecDown∈[0,1]升级为「连阴幅度收敛+温和回量」复合：连阴后跌幅收窄(ret5温和为负)+volRatio5温和回升，捕捉洗盘末端浮筹出清，押E日放量突破后连板3~5",
+        "when": [
+          {
+            "f": "consecDown",
+            "op": "between",
+            "lo": "@P1",
+            "hi": "@P2"
+          },
+          {
+            "f": "ret5",
+            "op": "between",
+            "lo": "@P3",
+            "hi": "@P4"
+          },
+          {
+            "f": "volRatio5",
+            "op": "between",
+            "lo": "@P5",
+            "hi": "@P6"
+          },
+          {
+            "f": "volSqueeze20",
+            "op": "<",
+            "v": "@P7"
+          },
+          {
+            "f": "closePos",
+            "op": ">",
+            "v": "@P8"
+          }
+        ],
+        "unless": [
+          {
+            "f": "streakLimit",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "expect": "up",
+        "newFeatures": [
+          {
+            "name": "downEase",
+            "expr": "ret5/consecDown",
+            "reproducible": true
+          }
+        ],
+        "dataNeeds": [],
+        "basis": "改进 mut_g20261217_18_eezv：t值4.386已过但lift仅踩线1.5、胜率47.7%不足；新增 downEase(每根阴线平均跌幅，越接近0=洗盘越钝化不出新低)与volSqueeze20收缩，把「随便连阴后反弹」过滤成「阴线收敛+波动压缩的蓄势末端」，应抬命中率至≥0.3%",
+        "verifyNeed": "需≥8万样本，命中≥5条且hitZ≥3"
+      },
+      {
+        "desc": "贴20日前高蓄势+超大单吸筹(ff面板)：在突破前夜(breakout20接近0但为负=未破前高不追)，近5日主力净流入加速(accel>0)且超大单主导(superRatio5>0)，量未放大(volRatio5<1.5防抢跑)。资金流是本代未充分验证的独立信息源",
+        "when": [
+          {
+            "f": "breakout20",
+            "op": "between",
+            "lo": "@P1",
+            "hi": "@P2"
+          },
+          {
+            "f": "accel",
+            "op": ">",
+            "v": "@P3"
+          },
+          {
+            "f": "superRatio5",
+            "op": ">",
+            "v": "@P4"
+          },
+          {
+            "f": "volRatio5",
+            "op": "<",
+            "v": "@P5"
+          },
+          {
+            "f": "rsSlope20",
+            "op": ">",
+            "v": "@P6"
+          }
+        ],
+        "unless": [
+          {
+            "f": "streakLimit",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [
+          "EVOLVE_PANEL=ff，main5/superRatio5/accel/mainPctT覆盖约55%，缺值fail-closed"
+        ],
+        "basis": "改进 mut_g20261217_10_34j7(HARD_PASS但softJudge REFUTED，资金流条件阈值过宽无判别力)：收紧为 breakout20∈[-8%,-0.5%]贴高未破 + accel>0(吸筹加速) + superRatio5>0(超大单主导=机构吸筹)，假设吸筹完成后的贴前高票更易进E后连板3~5；55%覆盖下仍需命中率≥0.3%",
+        "verifyNeed": "需ff面板约5.5万样本，命中≥4条"
+      },
+      {
+        "desc": "揉洗深度归一·回撤与趋势的比值特征：新表达式 pullRatio = pullback20/max(ret60,1)——回撤占中期涨幅比例小(强趋势内的浅回踩)而非深回撤(普通票下跌)。改进 mut_g20261217_14_o0vg(HARD_PASS但softJudge REFUTED， eliteLift 0.792捡了普通回撤票)，用比值维度替代两条独立门槛",
+        "when": [
+          {
+            "f": "pullRatio",
+            "op": "<",
+            "v": "@P1"
+          },
+          {
+            "f": "pullback20",
+            "op": "between",
+            "lo": "@P2",
+            "hi": "@P3"
+          },
+          {
+            "f": "volSqueeze20",
+            "op": "<",
+            "v": "@P4"
+          },
+          {
+            "f": "volRamp",
+            "op": ">",
+            "v": "@P5"
+          },
+          {
+            "f": "closePos",
+            "op": ">",
+            "v": "@P6"
+          }
+        ],
+        "unless": [
+          {
+            "f": "streakLimit",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "expect": "up",
+        "newFeatures": [
+          {
+            "name": "pullRatio",
+            "expr": "pullback20/max(ret60,1)",
+            "reproducible": true
+          }
+        ],
+        "dataNeeds": [],
+        "basis": "改进 mut_g20261217_14_o0vg：其 ret60+rsSlope20 双地板未能区分强势票回踩与普通票下跌(eliteLift 0.792)。pullRatio 单一比值直接编码「回撤深度/趋势强度」，强趋势票浅回踩比值小，是比两条绝对门槛更本质的相对量；结合volSqueeze20收缩与volRamp温和回升的洗盘末端结构",
+        "verifyNeed": "需全量样本，命中≥5条强势票"
+      },
+      {
+        "desc": "缩量揉洗+次日缺口气质：gapPct>0(高开不深回落)配连阴末端与60日线上方趋势锚，押「揉洗结束首日承接强」进入新发。改进 mut_g20261217_9_w3c4/13_v3ut(bodyShrink两条均HARD_REJECT无数据/阈值空转)，放弃bodyShrink改用gapPct+closePos直接观测承接力",
+        "when": [
+          {
+            "f": "consecDown",
+            "op": ">=",
+            "v": "@P1"
+          },
+          {
+            "f": "gapPct",
+            "op": ">",
+            "v": "@P2"
+          },
+          {
+            "f": "closePos",
+            "op": ">",
+            "v": "@P3"
+          },
+          {
+            "f": "maGap60",
+            "op": ">",
+            "v": "@P4"
+          },
+          {
+            "f": "volRatio5",
+            "op": "between",
+            "lo": "@P5",
+            "hi": "@P6"
+          }
+        ],
+        "unless": [
+          {
+            "f": "streakLimit",
+            "op": ">",
+            "v": 0
+          }
+        ],
+        "expect": "up",
+        "newFeatures": [],
+        "dataNeeds": [],
+        "basis": "改进 mut_g20261217_9_w3c4 与 _13_v3ut：bodyShrink两条均HARD_REJECT(疑似表达式未注册或无数据)，consecDown是全特征AUC最高(0.53)的反向揉洗计数可用。改用T日可观测的 gapPct(高开=隔夜承接意愿)与closePos(日内高位收盘=买盘控盘)替代失效的实体表达式，连阴≥2提供揉洗前提",
+        "verifyNeed": "需全量样本约10万条，命中≥5条强势票且alignRate≥0.6"
+      }
+    ],
+    "oneLine": "优先验证草图1：在唯一实测lift=2.083的缩量+温和放量+强相对强度骨架上加收盘位置/实体质量过滤，是当前离精英关最近的可改进方向",
+    "weakestLink": "所有现有特征对连板3~5标签的真实AUC未知(v3.6事实包eliteAuc=null)，旧AUC结论来自v4标签可能失效，新表达式(pullRatio/downEase)的判别力纯属假设，须靠验证器实测命中率"
+  }
+}
