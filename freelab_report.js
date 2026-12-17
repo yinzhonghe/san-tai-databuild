@@ -1,13 +1,13 @@
 /* 自动生成 by tools/evolve/freelab/report.js，勿手改 */
 window.AB_FREELAB_REPORT = {
   "summary": {
-    "state": "自由推演实验室已就位：市场画像来自 109,182 条真实信号（扣0.31%成本、一字板剔除）；大模型已提 97 个模型；四维度分层验证共跑出 0 个（月0/周0/日0/日内0）/ T+3次级口径 0 个 / 未证明 0 个。",
-    "did": "把 109,269 条样本整理成「市场画像」——每个特征按真实取值分 5 档，逐档算信号级净收益/胜率/超额，再按月份、行业切片。让大模型读这份画像【自由推演】，不受六派种子/白名单草图约束，自己提出模型（可执行规则 / 新特征表达式 / 纯叙事假设皆可），然后用同一套真实结算器逐条验钱。",
-    "result": "大模型提了 97 个模型，但真实结算后【0 个跑出可交易模型】——0 个栽在净收益/t值/覆盖率/跑赢基准上，6 个还是无法回测的叙事假设。这是诚实结论，不是没跑。",
+    "state": "自由推演实验室已就位：市场画像来自 109,164 条真实信号（扣0.31%成本、一字板剔除）；大模型已提 105 个模型；四维度分层验证共跑出 3 个（月3/周0/日0/日内0）/ T+3次级口径 0 个 / 未证明 32 个。",
+    "did": "把 109,251 条样本整理成「市场画像」——每个特征按真实取值分 5 档，逐档算信号级净收益/胜率/超额，再按月份、行业切片。让大模型读这份画像【自由推演】，不受六派种子/白名单草图约束，自己提出模型（可执行规则 / 新特征表达式 / 纯叙事假设皆可），然后用同一套真实结算器逐条验钱。",
+    "result": "【按月主口径突破】分层验证跑出 3 个过五关模型（历史回测，非前瞻）：按月「深跌月线反转_60日」净1.855%、t=10.951、覆盖11.43%、超额5.414%；按月「深跌60日超卖·月线反转」净1.855%、t=10.951、覆盖11.43%、超额5.414%；按月「深度超跌·60日均线以下极端区(月)」净1.851%、t=10.94、覆盖11.45%、超额5.41%。T+3 次级口径仍 0 跑出（日线基线为负，符合预期）。注意：这些模型最差月份回撤仍大，且为历史回测含过拟合风险，须进活体前瞻考核，不构成投资建议。",
     "direction": "自由度放在「假设」——鼓励大模型跨特征组合、造新表达式、提市场状态机/分域模型；严格度放在「验证」——任何模型都要过净收益>0、t≥3、覆盖率≥2%、Wilson下界、跑赢持有基准五关。现已按【按月 / 按周 / 按日 / T0ETF·日内】四维度分类推演：每维度用真实 kline 算自己的基准（月T+20、周T+5、日T+1、日内开盘→收盘），模型只在自己声明的维度上结算，不拿T+3的旧尺子量所有持有期。下一步：补历史资金流维度（数据猎手抓取中），让大模型有更多真实素材可推演；叙事型假设先工程化成可执行规则再验。"
   },
-  "at": "2026-12-15",
-  "generatedAt": "2026-12-15T07:41:22.539Z",
+  "at": "2026-12-17",
+  "generatedAt": "2026-12-17T08:38:44.547Z",
   "version": "freelab-v2-horizons",
   "model": "glm-5.3-flash",
   "modelSource": "llm_call_log（真实调用）",
@@ -17,10 +17,10 @@ window.AB_FREELAB_REPORT = {
   "disclaimer": "自由推演是【研究性实验】：大模型假设 + 历史回测，含幸存者偏差与过拟合风险，非实盘前瞻收益，不构成投资建议。与 v2 证据包自进化相互独立、互不影响。",
   "baseline": {
     "constitutionNet": -0.5671,
-    "measuredNet": -0.6103,
-    "measuredWinRate": 0.4087,
-    "samples": 109269,
-    "tradable": 109182,
+    "measuredNet": -0.6052,
+    "measuredWinRate": 0.4082,
+    "samples": 109251,
+    "tradable": 109164,
     "costPct": 0.31,
     "skippedOneWord": 87,
     "skippedNoData": 0
@@ -38,138 +38,138 @@ window.AB_FREELAB_REPORT = {
     {
       "key": "ret60",
       "label": "60日涨幅",
-      "spread": 1.2395,
+      "spread": 1.2311,
       "bestBucket": "1/5",
-      "bestNet": 0.1324,
+      "bestNet": 0.1544,
       "worstBucket": "5/5",
-      "worstNet": -1.1071,
+      "worstNet": -1.0767,
       "coverage": 1
     },
     {
       "key": "maGap60",
       "label": "60日均线偏离",
-      "spread": 1.1302,
+      "spread": 1.1421,
       "bestBucket": "1/5",
-      "bestNet": 0.1925,
+      "bestNet": 0.2127,
       "worstBucket": "5/5",
-      "worstNet": -0.9377,
+      "worstNet": -0.9294,
       "coverage": 1
     },
     {
       "key": "ret20",
       "label": "20日涨幅",
-      "spread": 0.8797,
+      "spread": 0.8893,
       "bestBucket": "1/5",
-      "bestNet": -0.0283,
+      "bestNet": -0.0281,
       "worstBucket": "5/5",
-      "worstNet": -0.908,
-      "coverage": 1
-    },
-    {
-      "key": "maGap20",
-      "label": "20日均线偏离",
-      "spread": 0.738,
-      "bestBucket": "1/5",
-      "bestNet": -0.1254,
-      "worstBucket": "2/5",
-      "worstNet": -0.8634,
+      "worstNet": -0.9174,
       "coverage": 1
     },
     {
       "key": "gapPct",
       "label": "跳空幅度",
-      "spread": 0.6603,
+      "spread": 0.7128,
       "bestBucket": "5/5",
-      "bestNet": -0.1578,
+      "bestNet": -0.1403,
       "worstBucket": "4/5",
-      "worstNet": -0.8181,
+      "worstNet": -0.8531,
       "coverage": 1
     },
     {
-      "key": "ret5",
-      "label": "5日涨幅",
-      "spread": 0.5775,
+      "key": "maGap20",
+      "label": "20日均线偏离",
+      "spread": 0.7037,
       "bestBucket": "1/5",
-      "bestNet": -0.1945,
-      "worstBucket": "3/5",
-      "worstNet": -0.772,
+      "bestNet": -0.1273,
+      "worstBucket": "2/5",
+      "worstNet": -0.831,
+      "coverage": 1
+    },
+    {
+      "key": "breakout20",
+      "label": "20日突破幅度",
+      "spread": 0.5968,
+      "bestBucket": "1/5",
+      "bestNet": -0.1815,
+      "worstBucket": "2/5",
+      "worstNet": -0.7783,
       "coverage": 1
     }
   ],
   "byMonth": [
     {
       "key": "2026-03",
-      "n": 12351,
-      "net": -1.132,
+      "n": 12331,
+      "net": -1.1125,
       "winRate": 0.376
     },
     {
       "key": "2026-04",
-      "n": 12159,
-      "net": 1.0095,
-      "winRate": 0.5514
+      "n": 12160,
+      "net": 0.9873,
+      "winRate": 0.5471
     },
     {
       "key": "2026-05",
-      "n": 10463,
-      "net": -1.1609,
-      "winRate": 0.3265
+      "n": 10460,
+      "net": -1.1898,
+      "winRate": 0.3241
     },
     {
       "key": "2026-06",
-      "n": 12196,
-      "net": -0.7317,
-      "winRate": 0.3805
+      "n": 12190,
+      "net": -0.7296,
+      "winRate": 0.3783
     },
     {
       "key": "2026-07",
-      "n": 13407,
-      "net": -1.0546,
-      "winRate": 0.4381
+      "n": 13427,
+      "net": -1.0753,
+      "winRate": 0.437
     },
     {
       "key": "2026-08",
       "n": 12259,
-      "net": 0.4311,
-      "winRate": 0.4883
+      "net": 0.4623,
+      "winRate": 0.4897
     },
     {
       "key": "2026-09",
-      "n": 12339,
-      "net": -0.7479,
-      "winRate": 0.3831
+      "n": 12340,
+      "net": -0.76,
+      "winRate": 0.3842
     },
     {
       "key": "2026-10",
-      "n": 10024,
-      "net": -1.9448,
-      "winRate": 0.2975
+      "n": 10004,
+      "net": -1.9231,
+      "winRate": 0.2973
     },
     {
       "key": "2026-11",
-      "n": 11398,
-      "net": -0.5531,
-      "winRate": 0.3898
+      "n": 11404,
+      "net": -0.4901,
+      "winRate": 0.3921
     },
     {
       "key": "2026-12",
-      "n": 2259,
-      "net": 0.1706,
+      "n": 2261,
+      "net": 0.1246,
       "winRate": 0.4803
     },
     {
       "key": "2026-02",
-      "n": 324,
-      "net": -1.0971,
-      "winRate": 0.3611
+      "n": 327,
+      "net": -0.9375,
+      "winRate": 0.3761
     }
   ],
   "byIndustry": [
     {
       "key": "半导体材料",
       "n": 673,
-      "net": 0.5503,
-      "winRate": 0.4695
+      "net": 0.4183,
+      "winRate": 0.4651
     },
     {
       "key": "水电",
@@ -184,34 +184,34 @@ window.AB_FREELAB_REPORT = {
       "winRate": 0.4488
     },
     {
-      "key": "机床设备",
-      "n": 395,
-      "net": -0.0695,
-      "winRate": 0.481
-    },
-    {
-      "key": "集成电路",
-      "n": 1990,
-      "net": -0.0968,
-      "winRate": 0.4548
-    },
-    {
-      "key": "非金属新材料",
-      "n": 325,
-      "net": -0.1292,
-      "winRate": 0.4462
-    },
-    {
       "key": "股份制与城商行",
       "n": 694,
       "net": -0.1552,
       "winRate": 0.4582
     },
     {
+      "key": "非金属新材料",
+      "n": 324,
+      "net": -0.1574,
+      "winRate": 0.4599
+    },
+    {
+      "key": "其他电子器件",
+      "n": 748,
+      "net": -0.1715,
+      "winRate": 0.4425
+    },
+    {
       "key": "高速公路",
       "n": 357,
       "net": -0.2016,
       "winRate": 0.4314
+    },
+    {
+      "key": "集成电路",
+      "n": 1966,
+      "net": -0.2023,
+      "winRate": 0.4354
     },
     {
       "key": "服装",
@@ -265,99 +265,58 @@ window.AB_FREELAB_REPORT = {
   "verified": {
     "modelCount": 40,
     "passedCount": 0,
-    "notProvenCount": 0,
-    "freeHypothesisCount": 6,
-    "sealOk": false,
+    "notProvenCount": 32,
+    "freeHypothesisCount": 8,
+    "sealOk": true,
     "models": [
-      {
-        "id": "free_20261214_05",
-        "thesis": "量价背离度极低分位（深度负残差）的股票次日表现显著优于基线",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 15:40",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_06",
-        "thesis": "amtTrend高分位（放量但幅度可控的下跌）次日修复概率高于基线",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-14 15:40",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_07",
-        "thesis": "跳空>0.572%且实体占比>0.737的高确认突破，次日动量延续",
-        "origin": "llm_free",
-        "modelType": "narrative",
-        "at": "2026-12-14 15:40",
-        "verdict": "FREE_HYPOTHESIS",
-        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261214_08",
-        "thesis": "T0基线-0.3422/胜率20.26%表明开盘追买日内普遍亏损；假设黄金/债券类低波动T0 ETF的日内折溢价回归可跑赢该基线，但画像无ETF品种细分与日内折溢价数据，暂不可工程化",
-        "origin": "llm_free",
-        "modelType": "narrative",
-        "at": "2026-12-14 15:40",
-        "verdict": "FREE_HYPOTHESIS",
-        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261215_01",
-        "thesis": "60日均线深度偏离+60日深度回撤的个股，月线维度均值回归显著，能跑赢正基线",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-15 15:41",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261215_02",
-        "thesis": "量能温和放大(4/5档)叠加额能趋势放大(5/5档)的个股月线延续性更好",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-15 15:41",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261215_03",
-        "thesis": "pvrDiv 处于最低档(重度量价背离)的个股，周线维度出现超跌修复脉冲",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-15 15:41",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
-      {
-        "id": "free_20261215_04",
-        "thesis": "20日高点回撤最深(1/5档)且收盘位置低(收盘靠近日内低点)的个股，周线维度获得修复超额",
-        "origin": "llm_free",
-        "modelType": "rule",
-        "at": "2026-12-15 15:41",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
-      },
       {
         "id": "free_20261215_05",
         "thesis": "深度回撤个股若当日大幅低开(gapPct 1/5档)，次日情绪修复概率最高",
         "origin": "llm_free",
         "modelType": "rule",
         "at": "2026-12-15 15:41",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 5878,
+          "tradable": 5878,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 5.38,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.8613,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 2451,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": 0.5932670976522619,
+          "costPct": 0.31,
+          "netRet3": 0.2833,
+          "winRate": 0.4716,
+          "wilsonLower": 0.4588,
+          "tStat": 2.663,
+          "worstSegmentNet": -2.253,
+          "segments": 10,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
       },
       {
         "id": "free_20261215_06",
@@ -365,9 +324,48 @@ window.AB_FREELAB_REPORT = {
         "origin": "llm_free",
         "modelType": "rule",
         "at": "2026-12-15 15:41",
-        "verdict": "REJECT",
-        "reason": "[FATAL] 宪法封印失效，拒绝验证。",
-        "metrics": null
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: 净收益、t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 14502,
+          "tradable": 14502,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 13.28,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.2229,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 4359,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": -0.045064611777683894,
+          "costPct": 0.31,
+          "netRet3": -0.3551,
+          "winRate": 0.4299,
+          "wilsonLower": 0.4219,
+          "tStat": -6.021,
+          "worstSegmentNet": -1.6343,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
       },
       {
         "id": "free_20261215_07",
@@ -388,13 +386,418 @@ window.AB_FREELAB_REPORT = {
         "verdict": "FREE_HYPOTHESIS",
         "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
         "metrics": null
+      },
+      {
+        "id": "free_20261217_01",
+        "thesis": "60日均线偏离处于最深一档(-13.23%以下)的股票，未来20日显著跑赢整体基线(-2.40%)，单桶真实净收益+0.2127、胜率46.62%、n≈21832",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-17 16:38",
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 14231,
+          "tradable": 14231,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 13.04,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 1.0614,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 4547,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": 0.7933528213056009,
+          "costPct": 0.31,
+          "netRet3": 0.4834,
+          "winRate": 0.4747,
+          "wilsonLower": 0.4665,
+          "tStat": 6.899,
+          "worstSegmentNet": -2.556,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
+      },
+      {
+        "id": "free_20261217_02",
+        "thesis": "深度超跌(maGap60 q1)叠加60日波动收缩处于低位(volSqueeze60<0.743)，说明恐慌抛压衰竭，月线级别回复概率更高",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-17 16:38",
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 5722,
+          "tradable": 5722,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 5.24,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.7495,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 1688,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": 0.48153495281370157,
+          "costPct": 0.31,
+          "netRet3": 0.1715,
+          "winRate": 0.4813,
+          "wilsonLower": 0.4684,
+          "tStat": 2.074,
+          "worstSegmentNet": -3.1665,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
+      },
+      {
+        "id": "free_20261217_03",
+        "thesis": "close距20日最高点回撤超12.25%(pullback20 q1)的股票，未来5日反弹概率显著高于基线(单桶净-0.2302 vs 基线-0.7867，超额+0.56)",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-17 16:38",
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: 净收益、t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 43656,
+          "tradable": 43656,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 39.99,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.0862,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 14288,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": -0.18181436686824465,
+          "costPct": 0.31,
+          "netRet3": -0.4918,
+          "winRate": 0.423,
+          "wilsonLower": 0.4184,
+          "tStat": -14.329,
+          "worstSegmentNet": -2.309,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
+      },
+      {
+        "id": "free_20261217_04",
+        "thesis": "ret5<-5.963(5日深跌)且额能趋势处于高档(amtTrend>8.843，放量下跌)的组合，5日内出现技术性反弹，跑赢周基线",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-17 16:38",
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 10053,
+          "tradable": 10053,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 9.21,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.6406,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 3588,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": 0.3725939520541134,
+          "costPct": 0.31,
+          "netRet3": 0.0626,
+          "winRate": 0.4598,
+          "wilsonLower": 0.45,
+          "tStat": 0.742,
+          "worstSegmentNet": -2.0495,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
+      },
+      {
+        "id": "free_20261217_05",
+        "thesis": "开盘跳空>0.57%(gapPct q5)的信号，次日相对收益显著占优(单桶净-0.1403，胜率44.14%，为gapPct最优桶)，跑赢日基线-0.4107",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-17 16:38",
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: 净收益、t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 21818,
+          "tradable": 21818,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 19.99,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.4391,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 6549,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": 0.17105403795031787,
+          "costPct": 0.31,
+          "netRet3": -0.1389,
+          "winRate": 0.4414,
+          "wilsonLower": 0.4348,
+          "tStat": -2.661,
+          "worstSegmentNet": -2.3729,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
+      },
+      {
+        "id": "free_20261217_06",
+        "thesis": "收盘位置低于0.13(收在日内最低区)且连阴1-2天(consecDown between 1~2)的股票，次日出现日内级别修复",
+        "origin": "llm_free",
+        "modelType": "rule",
+        "at": "2026-12-17 16:38",
+        "verdict": "NOT_PROVEN",
+        "reason": "未过门槛: 净收益、t≥3、Wilson下界（历史回测，非前瞻收益）",
+        "metrics": {
+          "n": 15578,
+          "tradable": 15578,
+          "eligible": 109164,
+          "skippedOneWord": 87,
+          "skippedNoData": 0,
+          "coverage": 14.27,
+          "benchmarkRet": -0.578,
+          "benchmarkSource": "market_median_ambush",
+          "benchmarkN": 109164,
+          "excessOverHold": 0.2204,
+          "eliteRate": 0,
+          "universeEliteRate": 0,
+          "eliteLift": null,
+          "hitZ": null,
+          "hitWilsonLower": null,
+          "eliteHit": 0,
+          "universeElite": 0,
+          "alignRate": null,
+          "alignedHits": null,
+          "recentWindowDays": 90,
+          "recentCutoff": "2026-09-09",
+          "recentN": 5817,
+          "recentEliteHit": 0,
+          "recentAlignRate": null,
+          "recentAlignedHits": null,
+          "eliteAvgNet": null,
+          "eliteWinRate": null,
+          "horizon": "day",
+          "baselineWinRate": 0.4082,
+          "grossAvg": -0.04760906406470445,
+          "costPct": 0.31,
+          "netRet3": -0.3576,
+          "winRate": 0.4262,
+          "wilsonLower": 0.4185,
+          "tStat": -6.334,
+          "worstSegmentNet": -1.5941,
+          "segments": 11,
+          "note": "信号级口径(T+3日线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+        }
+      },
+      {
+        "id": "free_20261217_07",
+        "thesis": "跨境/黄金类T+0 ETF在开盘跳空(相对前收)幅度较大时，日内动量延续概率高于T0基线(净-0.3422、胜率仅20.26%)",
+        "origin": "llm_free",
+        "modelType": "narrative",
+        "at": "2026-12-17 16:38",
+        "verdict": "FREE_HYPOTHESIS",
+        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+        "metrics": null
+      },
+      {
+        "id": "free_20261217_08",
+        "thesis": "市场存在月度regime：2026年4月(+0.99/胜率54.7%)、8月(+0.46)、12月(+0.12)为修复月，其余月份普跌；修复月内任何多头条件超额都被放大，下跌月应空仓而非选股",
+        "origin": "llm_free",
+        "modelType": "narrative",
+        "at": "2026-12-17 16:38",
+        "verdict": "FREE_HYPOTHESIS",
+        "reason": "自由假设（叙事/无法直接执行的模型），尚未工程化为可回测规则；不计入「跑出模型」。",
+        "metrics": null
       }
     ]
   },
   "breakthrough": {
     "primaryHorizon": "month",
-    "passedCount": 0,
-    "models": [],
+    "passedCount": 3,
+    "models": [
+      {
+        "dim": "month",
+        "dimName": "按月",
+        "id": "free_20261214_01",
+        "name": "深跌月线反转_60日",
+        "thesis": "60日累计跌幅超20%的极端超跌股，持有一个月均值回归跑赢按月基线(-2.3954%)",
+        "metrics": {
+          "n": 11330,
+          "eligible": 99127,
+          "coverage": 11.43,
+          "netRet": 1.8552,
+          "winRate": 0.5214,
+          "wilsonLower": 0.5122,
+          "tStat": 10.951,
+          "benchmarkRet": -3.559,
+          "excessOverHold": 5.4142,
+          "worstSegmentNet": -11.4779,
+          "segments": 10,
+          "costPct": 0.31,
+          "retKey": "d20",
+          "dim": "month",
+          "gateApplied": {
+            "minCoveragePct": 0.5,
+            "minWilson": 0.3878,
+            "wilsonMode": "baselineRelative",
+            "baselineWinRate": 0.3678
+          }
+        },
+        "at": "2026-12-14 15:40"
+      },
+      {
+        "dim": "month",
+        "dimName": "按月",
+        "id": "free_20261215_01",
+        "name": "深跌60日超卖·月线反转",
+        "thesis": "60日均线深度偏离+60日深度回撤的个股，月线维度均值回归显著，能跑赢正基线",
+        "metrics": {
+          "n": 11330,
+          "eligible": 99127,
+          "coverage": 11.43,
+          "netRet": 1.8552,
+          "winRate": 0.5214,
+          "wilsonLower": 0.5122,
+          "tStat": 10.951,
+          "benchmarkRet": -3.559,
+          "excessOverHold": 5.4142,
+          "worstSegmentNet": -11.4779,
+          "segments": 10,
+          "costPct": 0.31,
+          "retKey": "d20",
+          "dim": "month",
+          "gateApplied": {
+            "minCoveragePct": 0.5,
+            "minWilson": 0.3878,
+            "wilsonMode": "baselineRelative",
+            "baselineWinRate": 0.3678
+          }
+        },
+        "at": "2026-12-15 15:41"
+      },
+      {
+        "dim": "month",
+        "dimName": "按月",
+        "id": "free_20261217_01",
+        "name": "深度超跌·60日均线以下极端区(月)",
+        "thesis": "60日均线偏离处于最深一档(-13.23%以下)的股票，未来20日显著跑赢整体基线(-2.40%)，单桶真实净收益+0.2127、胜率46.62%、n≈21832",
+        "metrics": {
+          "n": 11347,
+          "eligible": 99127,
+          "coverage": 11.45,
+          "netRet": 1.8514,
+          "winRate": 0.5215,
+          "wilsonLower": 0.5124,
+          "tStat": 10.94,
+          "benchmarkRet": -3.559,
+          "excessOverHold": 5.4104,
+          "worstSegmentNet": -11.4716,
+          "segments": 10,
+          "costPct": 0.31,
+          "retKey": "d20",
+          "dim": "month",
+          "gateApplied": {
+            "minCoveragePct": 0.5,
+            "minWilson": 0.3878,
+            "wilsonMode": "baselineRelative",
+            "baselineWinRate": 0.3678
+          }
+        },
+        "at": "2026-12-17 16:38"
+      }
+    ],
     "eliteCount": 0,
     "rolling": null,
     "caution": "历史回测含幸存者偏差与过拟合风险，最差月份回撤大，须经活体前瞻考核，不构成投资建议。"
@@ -481499,61 +481902,61 @@ window.AB_FREELAB_REPORT = {
       "desc": "T收盘买→T+20收盘卖（约1个月）",
       "retKey": "d20",
       "baseline": {
-        "netRet": -2.3954,
-        "tStat": -47.509,
-        "winRate": 0.368,
-        "samples": 99152,
+        "netRet": -2.3969,
+        "tStat": -47.566,
+        "winRate": 0.3678,
+        "samples": 99127,
         "coverage": 100,
         "note": ""
       },
-      "modelCount": 12,
-      "passedCount": 0,
-      "notProvenCount": 0,
+      "modelCount": 13,
+      "passedCount": 3,
+      "notProvenCount": 10,
       "models": [
-        {
-          "name": "深跌月线反转_60日",
-          "thesis": "60日累计跌幅超20%的极端超跌股，持有一个月均值回归跑赢按月基线(-2.3954%)",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "温和连跌_非恐慌月线",
-          "thesis": "连阴1-2天且非放量恐慌的股票月线表现相对抗跌，做多该域规避基线尾部亏损",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "深跌60日超卖·月线反转",
-          "thesis": "60日均线深度偏离+60日深度回撤的个股，月线维度均值回归显著，能跑赢正基线",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
         {
           "name": "温和放量·月线动量延续",
           "thesis": "量能温和放大(4/5档)叠加额能趋势放大(5/5档)的个股月线延续性更好",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.3878",
+          "netRet": -2.8233,
+          "tStat": -7.547,
+          "coverage": 3.3
         },
         {
           "name": "行业免疫·月线相对韧性",
           "thesis": "半导体材料(+0.55%)是唯一净收益为正的行业，水电/营销服务等低波动行业接近盈亏平衡；弱市中行业贝塔比个股形态更重要，但行业样本量偏小(300-2000)",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.3878",
+          "netRet": -2.3969,
+          "tStat": -47.566,
+          "coverage": 100
+        },
+        {
+          "name": "深度超跌·60日均线以下极端区(月)",
+          "thesis": "60日均线偏离处于最深一档(-13.23%以下)的股票，未来20日显著跑赢整体基线(-2.40%)，单桶真实净收益+0.2127、胜率46.62%、n≈21832",
+          "verdict": "PASSED",
+          "reason": "五关全过（历史回测，非前瞻）",
+          "netRet": 1.8514,
+          "tStat": 10.94,
+          "coverage": 11.45
+        },
+        {
+          "name": "超跌+缩量企稳(月)",
+          "thesis": "深度超跌(maGap60 q1)叠加60日波动收缩处于低位(volSqueeze60<0.743)，说明恐慌抛压衰竭，月线级别回复概率更高",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: t≥3",
+          "netRet": 0.1228,
+          "tStat": 0.558,
+          "coverage": 4.99
+        },
+        {
+          "name": "月度 regime 状态机·修复月加仓",
+          "thesis": "市场存在月度regime：2026年4月(+0.99/胜率54.7%)、8月(+0.46)、12月(+0.12)为修复月，其余月份普跌；修复月内任何多头条件超额都被放大，下跌月应空仓而非选股",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.3878",
+          "netRet": -2.3969,
+          "tStat": -47.566,
+          "coverage": 100
         }
       ]
     },
@@ -481563,61 +481966,61 @@ window.AB_FREELAB_REPORT = {
       "desc": "T收盘买→T+5收盘卖（约1周）",
       "retKey": "d5",
       "baseline": {
-        "netRet": -0.8023,
-        "tStat": -33.529,
+        "netRet": -0.7867,
+        "tStat": -32.773,
         "winRate": 0.4103,
-        "samples": 99152,
+        "samples": 99127,
         "coverage": 100,
         "note": ""
       },
-      "modelCount": 8,
+      "modelCount": 9,
       "passedCount": 0,
-      "notProvenCount": 0,
+      "notProvenCount": 9,
       "models": [
-        {
-          "name": "深位突破回撤·周线修复",
-          "thesis": "20日突破幅度<-18.7%且5日量能温和放大(1.015~1.266)的样本，周维度相对基线有超额：breakout20桶1净-0.2185 vs 周基线-0.8023",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "低跳空缺口周线",
-          "thesis": "跳空幅度处于极值两端（<-0.841%或>0.572%）的股票周线表现优于中段，做多极值域",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
         {
           "name": "深回撤周线反弹",
           "thesis": "距20日高点回撤超18%的深度回撤股，周线维度博超跌反弹",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3",
+          "netRet": -0.4845,
+          "tStat": -7.096,
+          "coverage": 18.28
         },
         {
           "name": "量价背离收敛·周线修复",
           "thesis": "pvrDiv 处于最低档(重度量价背离)的个股，周线维度出现超跌修复脉冲",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.4303",
+          "netRet": -0.7145,
+          "tStat": -11.252,
+          "coverage": 19.25
         },
         {
           "name": "深回撤收敛·周线二段买点",
           "thesis": "20日高点回撤最深(1/5档)且收盘位置低(收盘靠近日内低点)的个股，周线维度获得修复超额",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3",
+          "netRet": -0.4213,
+          "tStat": -2.983,
+          "coverage": 5.02
+        },
+        {
+          "name": "深回撤逼近20日低点(周)",
+          "thesis": "close距20日最高点回撤超12.25%(pullback20 q1)的股票，未来5日反弹概率显著高于基线(单桶净-0.2302 vs 基线-0.7867，超额+0.56)",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.4303",
+          "netRet": -0.7192,
+          "tStat": -16.766,
+          "coverage": 38.63
+        },
+        {
+          "name": "放量型5日深跌反弹(周)",
+          "thesis": "ret5<-5.963(5日深跌)且额能趋势处于高档(amtTrend>8.843，放量下跌)的组合，5日内出现技术性反弹，跑赢周基线",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3",
+          "netRet": -0.6481,
+          "tStat": -6.207,
+          "coverage": 8.55
         }
       ]
     },
@@ -481627,61 +482030,61 @@ window.AB_FREELAB_REPORT = {
       "desc": "T收盘买→T+1收盘卖（次日）",
       "retKey": "d1",
       "baseline": {
-        "netRet": -0.4146,
-        "tStat": -38.994,
-        "winRate": 0.4104,
-        "samples": 99152,
+        "netRet": -0.4107,
+        "tStat": -38.481,
+        "winRate": 0.4109,
+        "samples": 99127,
         "coverage": 100,
         "note": ""
       },
-      "modelCount": 12,
+      "modelCount": 11,
       "passedCount": 0,
-      "notProvenCount": 0,
+      "notProvenCount": 11,
       "models": [
-        {
-          "name": "远端量价背离日线",
-          "thesis": "量价背离度极低分位（深度负残差）的股票次日表现显著优于基线",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
-        {
-          "name": "温和放量下跌日线",
-          "thesis": "amtTrend高分位（放量但幅度可控的下跌）次日修复概率高于基线",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
         {
           "name": "强势突破日线_叙事核验",
           "thesis": "跳空>0.572%且实体占比>0.737的高确认突破，次日动量延续",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.4309",
+          "netRet": -0.4107,
+          "tStat": -38.481,
+          "coverage": 100
         },
         {
           "name": "超跌低开·日线隔夜修复",
           "thesis": "深度回撤个股若当日大幅低开(gapPct 1/5档)，次日情绪修复概率最高",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3",
+          "netRet": -0.0315,
+          "tStat": -0.539,
+          "coverage": 4.91
         },
         {
           "name": "放量长实体·日线承接",
           "thesis": "实体占比高(5/5档)+量能比中上的个股，当日有真实承接，次日延续",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.4309",
+          "netRet": -0.2798,
+          "tStat": -8.74,
+          "coverage": 12.94
+        },
+        {
+          "name": "隔夜跳空缺口日(日)",
+          "thesis": "开盘跳空>0.57%(gapPct q5)的信号，次日相对收益显著占优(单桶净-0.1403，胜率44.14%，为gapPct最优桶)，跑赢日基线-0.4107",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.4309",
+          "netRet": -0.2402,
+          "tStat": -8.798,
+          "coverage": 19.42
+        },
+        {
+          "name": "低位收盘+温和连阴(日)",
+          "thesis": "收盘位置低于0.13(收在日内最低区)且连阴1-2天(consecDown between 1~2)的股票，次日出现日内级别修复",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3",
+          "netRet": -0.2448,
+          "tStat": -8.054,
+          "coverage": 13.82
         }
       ]
     },
@@ -481698,54 +482101,54 @@ window.AB_FREELAB_REPORT = {
         "coverage": 100,
         "note": "仅放行名称命中跨境/黄金/债券/货币的T+0 ETF，其余标缺口不编造"
       },
-      "modelCount": 8,
+      "modelCount": 7,
       "passedCount": 0,
-      "notProvenCount": 0,
+      "notProvenCount": 7,
       "models": [
-        {
-          "name": "T0·平开趋势日顺势",
-          "thesis": "无隔夜跳空冲击(平开)+20日强趋势(>8.6%)的ETF，当日延续既有趋势的日内漂移，开盘买收盘卖",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
-        },
         {
           "name": "T0·ETF缩量阴线日内修复",
           "thesis": "对T+0 ETF（跨境/黄金/债券/货币），开盘弱势但昨日无极端跳空的标的，日内均值回复概率占优，开盘买收盘卖吃折价修复",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.2226、跑赢基准",
+          "netRet": -0.5884,
+          "tStat": -6.884,
+          "coverage": 15.9
         },
         {
           "name": "T0ETF缺口共振·叙事假设",
           "thesis": "T0 ETF日内维度样本仅918、胜率0.2026极低，基线深度负值，暗示T收盘卖结构本身吃亏；需要开盘缺口/折溢价数据才能构建可验证规则",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.2226、跑赢基准",
+          "netRet": -0.3422,
+          "tStat": -10.147,
+          "coverage": 100
         },
         {
           "name": "跨r境黄金ETF_T0叙事",
           "thesis": "T0基线-0.3422/胜率20.26%表明开盘追买日内普遍亏损；假设黄金/债券类低波动T0 ETF的日内折溢价回归可跑赢该基线，但画像无ETF品种细分与日内折溢价数据，暂不可工程化",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.2226、跑赢基准",
+          "netRet": -0.3422,
+          "tStat": -10.147,
+          "coverage": 100
         },
         {
           "name": "极端背离ETF·日内折价修复(叙述)",
           "thesis": "T0 ETF 日内基线胜率仅0.20、净-0.34，说明T开盘无条件买入是系统性逆风；唯一可想象的正超额来源是「个股信号极端日反向映射到对应ETF」的折价修复，但画像缺ETF折溢价与成分股联动数据",
-          "verdict": "REJECT",
-          "reason": "宪法封印失效",
-          "netRet": null,
-          "tStat": null,
-          "coverage": null
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.2226、跑赢基准",
+          "netRet": -0.3422,
+          "tStat": -10.147,
+          "coverage": 100
+        },
+        {
+          "name": "T0ETF·跳空动量(日内)",
+          "thesis": "跨境/黄金类T+0 ETF在开盘跳空(相对前收)幅度较大时，日内动量延续概率高于T0基线(净-0.3422、胜率仅20.26%)",
+          "verdict": "NOT_PROVEN",
+          "reason": "未过门槛: 净收益、t≥3、Wilson下界<0.2226、跑赢基准",
+          "netRet": -0.3422,
+          "tStat": -10.147,
+          "coverage": 100
         }
       ]
     }
@@ -481753,7 +482156,7 @@ window.AB_FREELAB_REPORT = {
   "horizonDisclaimer": "四维度收益来自真实 kline（月=T+20 / 周=T+5 / 日=T+1 / 日内=T开盘→收盘），已扣往返成本、剔除一字板；日内T0只对名称命中跨境/黄金/债券/货币的ETF放行。全部为历史回测，含幸存者偏差，非前瞻收益、不构成投资建议。",
   "plainLog": [
     {
-      "date": "2026-12-15",
+      "date": "2026-12-17",
       "items": [
         {
           "system": "自由推演",
@@ -481762,7 +482165,17 @@ window.AB_FREELAB_REPORT = {
         },
         {
           "system": "自由推演",
-          "text": "四维度真实结算：月线跑出 0 个、周线 0 个、日线 0 个、T0日内 0 个（历史回测，不是实盘收益）。",
+          "text": "四维度真实结算：月线跑出 3 个、周线 0 个、日线 0 个、T0日内 0 个（历史回测，不是实盘收益）。",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "items": [
+        {
+          "system": "自由推演",
+          "text": "大模型提出 8 个候选模型；候选不等于跑出，还要逐条验钱。",
           "tone": "info"
         }
       ]
@@ -481838,6 +482251,6 @@ window.AB_FREELAB_REPORT = {
       ]
     }
   ],
-  "oneLine": "全画像最强的可执行信号是60日尺度深度超卖(maGap60/ret60 最低档)在月线维度的均值回归，这是唯一有正收益锚点的分域",
-  "lastModelAt": "2026-12-15 15:41"
+  "oneLine": "最强的可执行边缘是月线级别深度超跌(maGap60<-13.23%)的均值回复，单桶+0.21%对基线-2.40%超额约2.6pp且样本2.2万",
+  "lastModelAt": "2026-12-17 16:38"
 };
