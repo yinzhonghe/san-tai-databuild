@@ -1,0 +1,410 @@
+{
+  "generation": 164,
+  "note": "v3.7 云端埋伏池专用精简种群：仅保留过八关的active规则，供 ambush_pool.js 扫描",
+  "rules": [
+    {
+      "id": "v37_grid_amt10_deep",
+      "desc": "[v3.7网格验证] 深回踩[-22,-5]+温和放量[1,1.8]+额能趋势amtTrend>10",
+      "when": [
+        {
+          "f": "pullback20",
+          "op": "between",
+          "lo": -22,
+          "hi": -5
+        },
+        {
+          "f": "volRatio5",
+          "op": "between",
+          "lo": 1,
+          "hi": 1.8
+        },
+        {
+          "f": "amtTrend",
+          "op": ">",
+          "v": 10
+        }
+      ],
+      "basis": "480组三条件网格+正式裁判：覆盖1.69%/lift3.58/z3.63/align71%/近段(2026-08-28起)命中2条align100%，八关全过。近段强势命中非历史段背书。",
+      "expect": "up",
+      "deps": [
+        "close",
+        "high",
+        "volume"
+      ],
+      "origin": "manual",
+      "status": "active",
+      "bornAt": "2026-12-06",
+      "lineage": [
+        "v37_grid_search"
+      ],
+      "parentIds": [],
+      "tStat": -4.675,
+      "lastMetrics": {
+        "n": 1646,
+        "tradable": 1646,
+        "eligible": 97268,
+        "skippedOneWord": 75,
+        "skippedNoData": 4575,
+        "coverage": 1.69,
+        "benchmarkRet": -0.3,
+        "benchmarkSource": "market_median_ambush",
+        "benchmarkN": 97268,
+        "excessOverHold": -1.9574,
+        "eliteRate": 0.0043,
+        "universeEliteRate": 0.0012,
+        "eliteLift": 3.583,
+        "hitZ": 3.633,
+        "hitWilsonLower": 0.0021,
+        "eliteHit": 7,
+        "universeElite": 117,
+        "alignRate": 0.7143,
+        "alignedHits": 5,
+        "recentWindowDays": 90,
+        "recentCutoff": "2026-08-28",
+        "recentN": 210,
+        "recentEliteHit": 2,
+        "recentAlignRate": 1,
+        "recentAlignedHits": 2,
+        "eliteAvgNet": 7.914,
+        "eliteWinRate": 0.7143,
+        "horizon": "month",
+        "baselineWinRate": 0.4688,
+        "grossAvg": -1.9474234507897923,
+        "costPct": 0.31,
+        "netRet3": -2.2574,
+        "winRate": 0.3682,
+        "wilsonLower": 0.3452,
+        "tStat": -4.675,
+        "worstSegmentNet": -15.7574,
+        "segments": 20,
+        "note": "信号级口径(T+20月线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+      },
+      "hardGate": "HARD_PASS",
+      "softJudge": "NOT_REFUTED",
+      "evalSig": null
+    },
+    {
+      "id": "v37_grid_amt10_mid",
+      "desc": "[v3.7网格验证] 深回踩[-18,-4]+放量[1,1.8]+amtTrend>10",
+      "when": [
+        {
+          "f": "pullback20",
+          "op": "between",
+          "lo": -18,
+          "hi": -4
+        },
+        {
+          "f": "volRatio5",
+          "op": "between",
+          "lo": 1,
+          "hi": 1.8
+        },
+        {
+          "f": "amtTrend",
+          "op": ">",
+          "v": 10
+        }
+      ],
+      "basis": "网格验证：覆盖1.79%/lift3.33/z3.38/align71%/近段命中2条align100%，八关全过。",
+      "expect": "up",
+      "deps": [
+        "close",
+        "high",
+        "volume"
+      ],
+      "origin": "manual",
+      "status": "active",
+      "bornAt": "2026-12-06",
+      "lineage": [
+        "v37_grid_search"
+      ],
+      "parentIds": [],
+      "tStat": -4.386,
+      "lastMetrics": {
+        "n": 1745,
+        "tradable": 1745,
+        "eligible": 97268,
+        "skippedOneWord": 75,
+        "skippedNoData": 4575,
+        "coverage": 1.79,
+        "benchmarkRet": -0.3,
+        "benchmarkSource": "market_median_ambush",
+        "benchmarkN": 97268,
+        "excessOverHold": -1.8536,
+        "eliteRate": 0.004,
+        "universeEliteRate": 0.0012,
+        "eliteLift": 3.333,
+        "hitZ": 3.379,
+        "hitWilsonLower": 0.0019,
+        "eliteHit": 7,
+        "universeElite": 117,
+        "alignRate": 0.7143,
+        "alignedHits": 5,
+        "recentWindowDays": 90,
+        "recentCutoff": "2026-08-28",
+        "recentN": 191,
+        "recentEliteHit": 2,
+        "recentAlignRate": 1,
+        "recentAlignedHits": 2,
+        "eliteAvgNet": 7.914,
+        "eliteWinRate": 0.7143,
+        "horizon": "month",
+        "baselineWinRate": 0.4688,
+        "grossAvg": -1.843635530085959,
+        "costPct": 0.31,
+        "netRet3": -2.1536,
+        "winRate": 0.3639,
+        "wilsonLower": 0.3416,
+        "tStat": -4.386,
+        "worstSegmentNet": -14.1182,
+        "segments": 20,
+        "note": "信号级口径(T+20月线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+      },
+      "hardGate": "HARD_PASS",
+      "softJudge": "NOT_REFUTED",
+      "evalSig": null
+    },
+    {
+      "id": "v37_grid_ret20_w18",
+      "desc": "[v3.7网格验证] 深回踩[-18,-4]+放量[1.1,2.2]+ret20>5",
+      "when": [
+        {
+          "f": "pullback20",
+          "op": "between",
+          "lo": -18,
+          "hi": -4
+        },
+        {
+          "f": "volRatio5",
+          "op": "between",
+          "lo": 1.1,
+          "hi": 2.2
+        },
+        {
+          "f": "ret20",
+          "op": ">",
+          "v": 5
+        }
+      ],
+      "basis": "网格验证：覆盖3.6%/lift2.58/z3.25/align64%/近段命中2条align50%，八关全过。第三条件ret20>5与amtTrend骨架语义不同。",
+      "expect": "up",
+      "deps": [
+        "close",
+        "high",
+        "volume"
+      ],
+      "origin": "manual",
+      "status": "active",
+      "bornAt": "2026-12-06",
+      "lineage": [
+        "v37_grid_search"
+      ],
+      "parentIds": [],
+      "tStat": -3.201,
+      "lastMetrics": {
+        "n": 3499,
+        "tradable": 3499,
+        "eligible": 97268,
+        "skippedOneWord": 75,
+        "skippedNoData": 4575,
+        "coverage": 3.6,
+        "benchmarkRet": -0.3,
+        "benchmarkSource": "market_median_ambush",
+        "benchmarkN": 97268,
+        "excessOverHold": -0.7499,
+        "eliteRate": 0.0031,
+        "universeEliteRate": 0.0012,
+        "eliteLift": 2.583,
+        "hitZ": 3.246,
+        "hitWilsonLower": 0.0018,
+        "eliteHit": 11,
+        "universeElite": 117,
+        "alignRate": 0.6364,
+        "alignedHits": 7,
+        "recentWindowDays": 90,
+        "recentCutoff": "2026-08-28",
+        "recentN": 313,
+        "recentEliteHit": 2,
+        "recentAlignRate": 0.5,
+        "recentAlignedHits": 1,
+        "eliteAvgNet": 19.1224,
+        "eliteWinRate": 0.7273,
+        "horizon": "month",
+        "baselineWinRate": 0.4688,
+        "grossAvg": -0.739898542440696,
+        "costPct": 0.31,
+        "netRet3": -1.0499,
+        "winRate": 0.3958,
+        "wilsonLower": 0.3797,
+        "tStat": -3.201,
+        "worstSegmentNet": -13.3584,
+        "segments": 20,
+        "note": "信号级口径(T+20月线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+      },
+      "hardGate": "HARD_PASS",
+      "softJudge": "NOT_REFUTED",
+      "evalSig": null
+    },
+    {
+      "id": "v37_grid_ret20_w22",
+      "desc": "[v3.7网格验证] 深回踩[-18,-4]+放量[1,2.5]+ret20>5",
+      "when": [
+        {
+          "f": "pullback20",
+          "op": "between",
+          "lo": -18,
+          "hi": -4
+        },
+        {
+          "f": "volRatio5",
+          "op": "between",
+          "lo": 1,
+          "hi": 2.5
+        },
+        {
+          "f": "ret20",
+          "op": ">",
+          "v": 5
+        }
+      ],
+      "basis": "网格验证：覆盖4.99%/lift2.25/z3.02/align62%/近段命中3条align67%，八关全过，近段命中数最多。",
+      "expect": "up",
+      "deps": [
+        "close",
+        "high",
+        "volume"
+      ],
+      "origin": "manual",
+      "status": "active",
+      "bornAt": "2026-12-06",
+      "lineage": [
+        "v37_grid_search"
+      ],
+      "parentIds": [],
+      "tStat": -3.104,
+      "lastMetrics": {
+        "n": 4851,
+        "tradable": 4851,
+        "eligible": 97268,
+        "skippedOneWord": 75,
+        "skippedNoData": 4575,
+        "coverage": 4.99,
+        "benchmarkRet": -0.3,
+        "benchmarkSource": "market_median_ambush",
+        "benchmarkN": 97268,
+        "excessOverHold": -0.55,
+        "eliteRate": 0.0027,
+        "universeEliteRate": 0.0012,
+        "eliteLift": 2.25,
+        "hitZ": 3.018,
+        "hitWilsonLower": 0.0016,
+        "eliteHit": 13,
+        "universeElite": 117,
+        "alignRate": 0.6154,
+        "alignedHits": 8,
+        "recentWindowDays": 90,
+        "recentCutoff": "2026-08-28",
+        "recentN": 429,
+        "recentEliteHit": 3,
+        "recentAlignRate": 0.6667,
+        "recentAlignedHits": 2,
+        "eliteAvgNet": 17.1803,
+        "eliteWinRate": 0.7692,
+        "horizon": "month",
+        "baselineWinRate": 0.4688,
+        "grossAvg": -0.5399835085549363,
+        "costPct": 0.31,
+        "netRet3": -0.85,
+        "winRate": 0.4022,
+        "wilsonLower": 0.3885,
+        "tStat": -3.104,
+        "worstSegmentNet": -12.5049,
+        "segments": 20,
+        "note": "信号级口径(T+20月线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+      },
+      "hardGate": "HARD_PASS",
+      "softJudge": "NOT_REFUTED",
+      "evalSig": null
+    },
+    {
+      "id": "v37_grid_squeeze_c3",
+      "desc": "[v3.7网格验证] 深回踩[-15,-3]+放量[1.1,2.2]+波动放大volSqueeze60>1.1",
+      "when": [
+        {
+          "f": "pullback20",
+          "op": "between",
+          "lo": -15,
+          "hi": -3
+        },
+        {
+          "f": "volRatio5",
+          "op": "between",
+          "lo": 1.1,
+          "hi": 2.2
+        },
+        {
+          "f": "volSqueeze60",
+          "op": ">",
+          "v": 1.1
+        }
+      ],
+      "expect": "up",
+      "deps": [
+        "close",
+        "high",
+        "volume"
+      ],
+      "origin": "manual",
+      "status": "active",
+      "bornAt": "2026-12-06",
+      "lineage": [
+        "v37_grid_search"
+      ],
+      "parentIds": [],
+      "basis": "第三语义簇(volSqueeze60与amtTrend/ret20签名不同)。完整八关：覆盖4.82%/lift2.19/z3.01/align100%/近段命中2条align100%。",
+      "tStat": -4.768,
+      "lastMetrics": {
+        "n": 4712,
+        "tradable": 4712,
+        "eligible": 97268,
+        "skippedOneWord": 75,
+        "skippedNoData": 4575,
+        "coverage": 4.84,
+        "benchmarkRet": -0.3,
+        "benchmarkSource": "market_median_ambush",
+        "benchmarkN": 97268,
+        "excessOverHold": -0.899,
+        "eliteRate": 0.0028,
+        "universeEliteRate": 0.0012,
+        "eliteLift": 2.333,
+        "hitZ": 3.172,
+        "hitWilsonLower": 0.0016,
+        "eliteHit": 13,
+        "universeElite": 117,
+        "alignRate": 0.6923,
+        "alignedHits": 9,
+        "recentWindowDays": 90,
+        "recentCutoff": "2026-08-28",
+        "recentN": 411,
+        "recentEliteHit": 1,
+        "recentAlignRate": 1,
+        "recentAlignedHits": 1,
+        "eliteAvgNet": 15.3151,
+        "eliteWinRate": 0.7692,
+        "horizon": "month",
+        "baselineWinRate": 0.4688,
+        "grossAvg": -0.8889912988115445,
+        "costPct": 0.31,
+        "netRet3": -1.199,
+        "winRate": 0.409,
+        "wilsonLower": 0.395,
+        "tStat": -4.768,
+        "worstSegmentNet": -11.0726,
+        "segments": 20,
+        "note": "信号级口径(T+20月线)：每个T日信号都算钱；一字板剔除；扣往返成本0.31%；基准=market_median_ambush；强势票富集仅事后验证不进预测；概率性结论非「正确」"
+      },
+      "hardGate": "HARD_PASS",
+      "softJudge": "NOT_REFUTED"
+    }
+  ]
+}
