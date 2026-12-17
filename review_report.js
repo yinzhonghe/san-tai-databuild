@@ -1,43 +1,43 @@
 /* 自动生成 by tools/evolve/daily_review.js，勿手改 */
 window.AB_MODEL_REVIEW = {
   "version": "1.0",
-  "asOf": "2026-12-11",
-  "from": "2026-09-11",
-  "generatedAt": "2026-12-11 08:21",
-  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-11 ~ 2026-12-11，早期无信号账本的强势票不计入，避免误判漏掉。",
+  "asOf": "2026-12-17",
+  "from": "2026-09-14",
+  "generatedAt": "2026-12-17 08:41",
+  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-14 ~ 2026-12-17，早期无信号账本的强势票不计入，避免误判漏掉。",
   "summary": {
-    "totalStrong": 143,
-    "caught": 2,
-    "caughtHit": 2,
-    "cutBySize": 10,
-    "missed": 131,
-    "withSignal": 12,
-    "caughtRate": 1.4,
-    "missRate": 91.6,
-    "cutRate": 83.3,
+    "totalStrong": 141,
+    "caught": 11,
+    "caughtHit": 9,
+    "cutBySize": 60,
+    "missed": 70,
+    "withSignal": 71,
+    "caughtRate": 7.8,
+    "missRate": 49.6,
+    "cutRate": 84.5,
     "enough": true,
     "minTotal": 20
   },
   "features": {
     "note": "有信号的强势票在信号日的特征中位数（来自账本 f 字段，仅描述不算门槛）",
-    "pullback20": -7.01,
+    "pullback20": 0,
     "ret60": null,
     "volRatio5": null,
-    "amtTrend": 27.45,
-    "rsSlope20": 27.47,
-    "nmc": 68.61
+    "amtTrend": 22.31,
+    "rsSlope20": 19.63,
+    "nmc": 34.83
   },
   "suggestions": [
     {
       "level": "主攻",
       "target": "规则覆盖",
-      "finding": "强势票中 131/143 条（91.6%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
+      "finding": "强势票中 70/141 条（49.6%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
       "action": "把这些漏掉强势票的信号日前特征整理成证据包，交给下一轮智谱快跑提草图；仍走 kernel+settle 正式八关，命中强势票显著性 + 近段对齐率都过才准进 active。不改门槛、不手工塞规则。"
     },
     {
       "level": "主攻",
       "target": "市值筛选层",
-      "finding": "被现有规则抓到但市值层砍掉 10 条（占有信号票 83.3%）。",
+      "finding": "被现有规则抓到但市值层砍掉 60 条（占有信号票 84.5%）。",
       "action": "按 strong35 标签在离线全样本上重新统计各市值档强势命中率，若小盘档系统性更高，用正式流程重标定下限；绝不因单日哪只涨停就临时改。"
     },
     {
@@ -54,8 +54,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 1,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -63,10 +63,10 @@ window.AB_MODEL_REVIEW = {
           "name": "泰慕士",
           "streak": 3,
           "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 18.2 亿不在 80~300 区间",
+          "sigDate": "2026-09-22",
+          "nmc": 18.2
         },
         {
           "code": "002238.SZ",
@@ -86,8 +86,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 3
+        "市值层砍掉": 1,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -95,10 +95,10 @@ window.AB_MODEL_REVIEW = {
           "name": "福建水泥",
           "streak": 3,
           "chg": 10.05,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 21.3 亿不在 80~300 区间",
+          "sigDate": "2026-09-23",
+          "nmc": 21.3
         },
         {
           "code": "603396.SH",
@@ -160,8 +160,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 3
+        "市值层砍掉": 1,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -179,10 +179,10 @@ window.AB_MODEL_REVIEW = {
           "name": "襄阳轴承",
           "streak": 3,
           "chg": 10.02,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 77.1 亿不在 80~300 区间",
+          "sigDate": "2026-09-28",
+          "nmc": 77.1
         },
         {
           "code": "301190.SZ",
@@ -200,10 +200,10 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-09-29",
       "strong": 4,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
         "市值层砍掉": 0,
-        "规则未命中": 4
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -221,10 +221,10 @@ window.AB_MODEL_REVIEW = {
           "name": "九阳股份",
           "streak": 5,
           "chg": 9.97,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-09-29",
+          "nmc": 243.8
         },
         {
           "code": "002866.SZ",
@@ -308,8 +308,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 5
+        "市值层砍掉": 2,
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -327,10 +327,10 @@ window.AB_MODEL_REVIEW = {
           "name": "百洋股份",
           "streak": 5,
           "chg": 10.08,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 21.9 亿不在 80~300 区间",
+          "sigDate": "2026-10-09",
+          "nmc": 21.9
         },
         {
           "code": "603096.SH",
@@ -347,10 +347,10 @@ window.AB_MODEL_REVIEW = {
           "name": "丽人丽妆",
           "streak": 3,
           "chg": 10.02,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 30.6 亿不在 80~300 区间",
+          "sigDate": "2026-10-09",
+          "nmc": 30.6
         },
         {
           "code": "605577.SH",
@@ -370,8 +370,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 3
+        "市值层砍掉": 2,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -389,20 +389,20 @@ window.AB_MODEL_REVIEW = {
           "name": "百洋股份",
           "streak": 4,
           "chg": 9.97,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 21.9 亿不在 80~300 区间",
+          "sigDate": "2026-10-09",
+          "nmc": 21.9
         },
         {
           "code": "603968.SH",
           "name": "醋化股份",
           "streak": 3,
           "chg": 10.03,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 18.5 亿不在 80~300 区间",
+          "sigDate": "2026-10-12",
+          "nmc": 18.5
         }
       ]
     },
@@ -432,9 +432,9 @@ window.AB_MODEL_REVIEW = {
           "streak": 3,
           "chg": 10.04,
           "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 32.6 亿不在 80~300 区间",
-          "sigDate": "2026-10-12",
-          "nmc": 32.6
+          "reason": "规则命中但流通市值 33.1 亿不在 80~300 区间",
+          "sigDate": "2026-10-13",
+          "nmc": 33.1
         }
       ]
     },
@@ -498,8 +498,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 4
+        "市值层砍掉": 2,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -507,10 +507,10 @@ window.AB_MODEL_REVIEW = {
           "name": "吉大正元",
           "streak": 3,
           "chg": 10.01,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 37.7 亿不在 80~300 区间",
+          "sigDate": "2026-10-16",
+          "nmc": 37.7
         },
         {
           "code": "600148.SH",
@@ -527,10 +527,10 @@ window.AB_MODEL_REVIEW = {
           "name": "东安动力",
           "streak": 4,
           "chg": 9.98,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 37.9 亿不在 80~300 区间",
+          "sigDate": "2026-10-13",
+          "nmc": 37.9
         },
         {
           "code": "600860.SH",
@@ -550,8 +550,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 3
+        "市值层砍掉": 2,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -569,20 +569,20 @@ window.AB_MODEL_REVIEW = {
           "name": "东安动力",
           "streak": 3,
           "chg": 10.05,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 37.9 亿不在 80~300 区间",
+          "sigDate": "2026-10-19",
+          "nmc": 37.9
         },
         {
           "code": "603278.SH",
           "name": "大业股份",
           "streak": 5,
           "chg": 9.99,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 40.1 亿不在 80~300 区间",
+          "sigDate": "2026-10-16",
+          "nmc": 40.1
         }
       ]
     },
@@ -592,8 +592,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 1
+        "市值层砍掉": 1,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -601,10 +601,10 @@ window.AB_MODEL_REVIEW = {
           "name": "星光股份",
           "streak": 3,
           "chg": 9.85,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 21.7 亿不在 80~300 区间",
+          "sigDate": "2026-10-20",
+          "nmc": 21.7
         }
       ]
     },
@@ -636,8 +636,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 6
+        "市值层砍掉": 5,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -645,20 +645,20 @@ window.AB_MODEL_REVIEW = {
           "name": "襄阳轴承",
           "streak": 5,
           "chg": 9.96,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 77.1 亿不在 80~300 区间",
+          "sigDate": "2026-10-20",
+          "nmc": 77.1
         },
         {
           "code": "002535.SZ",
           "name": "林州重机",
           "streak": 3,
           "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 15.9 亿不在 80~300 区间",
+          "sigDate": "2026-10-22",
+          "nmc": 15.9
         },
         {
           "code": "301502.SZ",
@@ -675,10 +675,10 @@ window.AB_MODEL_REVIEW = {
           "name": "上海九百",
           "streak": 4,
           "chg": 10.01,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 33.5 亿不在 80~300 区间",
+          "sigDate": "2026-10-22",
+          "nmc": 33.5
         },
         {
           "code": "603028.SH",
@@ -686,19 +686,19 @@ window.AB_MODEL_REVIEW = {
           "streak": 4,
           "chg": 10.07,
           "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 17.4 亿不在 80~300 区间",
-          "sigDate": "2026-10-21",
-          "nmc": 17.4
+          "reason": "规则命中但流通市值 17.7 亿不在 80~300 区间",
+          "sigDate": "2026-10-22",
+          "nmc": 17.7
         },
         {
           "code": "603089.SH",
           "name": "正裕工业",
           "streak": 3,
           "chg": 9.97,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 23.4 亿不在 80~300 区间",
+          "sigDate": "2026-10-22",
+          "nmc": 23.4
         },
         {
           "code": "603528.SH",
@@ -718,8 +718,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 2,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -727,20 +727,20 @@ window.AB_MODEL_REVIEW = {
           "name": "襄阳轴承",
           "streak": 4,
           "chg": 9.98,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 77.1 亿不在 80~300 区间",
+          "sigDate": "2026-10-20",
+          "nmc": 77.1
         },
         {
           "code": "603528.SH",
           "name": "多伦科技",
           "streak": 3,
           "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 46.5 亿不在 80~300 区间",
+          "sigDate": "2026-10-23",
+          "nmc": 46.5
         }
       ]
     },
@@ -772,8 +772,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 4
+        "市值层砍掉": 3,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -781,10 +781,10 @@ window.AB_MODEL_REVIEW = {
           "name": "青岛食品",
           "streak": 5,
           "chg": 9.99,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 28.8 亿不在 80~300 区间",
+          "sigDate": "2026-10-27",
+          "nmc": 28.8
         },
         {
           "code": "002708.SZ",
@@ -801,20 +801,20 @@ window.AB_MODEL_REVIEW = {
           "name": "文投控股",
           "streak": 3,
           "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 54.4 亿不在 80~300 区间",
+          "sigDate": "2026-10-23",
+          "nmc": 54.4
         },
         {
           "code": "601956.SH",
           "name": "东贝集团",
           "streak": 3,
           "chg": 9.92,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 28.4 亿不在 80~300 区间",
+          "sigDate": "2026-10-23",
+          "nmc": 28.4
         }
       ]
     },
@@ -824,8 +824,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 1,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -843,10 +843,10 @@ window.AB_MODEL_REVIEW = {
           "name": "上海沪工",
           "streak": 3,
           "chg": 10.02,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 44.8 亿不在 80~300 区间",
+          "sigDate": "2026-10-28",
+          "nmc": 44.8
         }
       ]
     },
@@ -854,10 +854,10 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-10-29",
       "strong": 4,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 3
+        "市值层砍掉": 3,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -865,40 +865,40 @@ window.AB_MODEL_REVIEW = {
           "name": "东方海洋",
           "streak": 4,
           "chg": 9.83,
-          "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 68.6 亿不在 80~300 区间",
-          "sigDate": "2026-10-27",
-          "nmc": 68.6
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-10-29",
+          "nmc": 110.3
         },
         {
           "code": "002172.SZ",
           "name": "澳洋健康",
           "streak": 3,
           "chg": 10.04,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.0 亿不在 80~300 区间",
+          "sigDate": "2026-10-29",
+          "nmc": 34
         },
         {
           "code": "002275.SZ",
           "name": "桂林三金",
           "streak": 3,
           "chg": 10.14,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 73.6 亿不在 80~300 区间",
+          "sigDate": "2026-10-29",
+          "nmc": 73.6
         },
         {
           "code": "600261.SH",
           "name": "阳光照明",
           "streak": 4,
           "chg": 10.06,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 46.6 亿不在 80~300 区间",
+          "sigDate": "2026-10-29",
+          "nmc": 46.6
         }
       ]
     },
@@ -906,9 +906,9 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-10-30",
       "strong": 2,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
-        "市值层砍掉": 2,
+        "市值层砍掉": 1,
         "规则未命中": 0
       },
       "detail": [
@@ -927,10 +927,10 @@ window.AB_MODEL_REVIEW = {
           "name": "东方海洋",
           "streak": 3,
           "chg": 10.12,
-          "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 68.6 亿不在 80~300 区间",
-          "sigDate": "2026-10-27",
-          "nmc": 68.6
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-10-30",
+          "nmc": 110.3
         }
       ]
     },
@@ -940,8 +940,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 5
+        "市值层砍掉": 1,
+        "规则未命中": 4
       },
       "detail": [
         {
@@ -969,10 +969,10 @@ window.AB_MODEL_REVIEW = {
           "name": "大晟文化",
           "streak": 3,
           "chg": 10.08,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 25.4 亿不在 80~300 区间",
+          "sigDate": "2026-10-29",
+          "nmc": 25.4
         },
         {
           "code": "601599.SH",
@@ -1002,8 +1002,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 2,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -1011,20 +1011,20 @@ window.AB_MODEL_REVIEW = {
           "name": "鲁阳节能",
           "streak": 4,
           "chg": 10.04,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.2 亿不在 80~300 区间",
+          "sigDate": "2026-11-03",
+          "nmc": 34.2
         },
         {
           "code": "603381.SH",
           "name": "永臻股份",
           "streak": 4,
           "chg": 10.03,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 20.3 亿不在 80~300 区间",
+          "sigDate": "2026-11-03",
+          "nmc": 20.3
         }
       ]
     },
@@ -1034,8 +1034,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 4
+        "市值层砍掉": 2,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -1043,10 +1043,10 @@ window.AB_MODEL_REVIEW = {
           "name": "鲁阳节能",
           "streak": 3,
           "chg": 9.96,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.2 亿不在 80~300 区间",
+          "sigDate": "2026-11-04",
+          "nmc": 34.2
         },
         {
           "code": "002388.SZ",
@@ -1063,10 +1063,10 @@ window.AB_MODEL_REVIEW = {
           "name": "永臻股份",
           "streak": 3,
           "chg": 10.01,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 20.3 亿不在 80~300 区间",
+          "sigDate": "2026-11-04",
+          "nmc": 20.3
         },
         {
           "code": "603657.SH",
@@ -1084,10 +1084,10 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-11-05",
       "strong": 1,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
         "市值层砍掉": 0,
-        "规则未命中": 1
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -1095,10 +1095,10 @@ window.AB_MODEL_REVIEW = {
           "name": "东方海洋",
           "streak": 3,
           "chg": 10.06,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-11-03",
+          "nmc": 110.3
         }
       ]
     },
@@ -1107,9 +1107,9 @@ window.AB_MODEL_REVIEW = {
       "strong": 4,
       "buckets": {
         "抓到且命中": 0,
-        "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 3
+        "抓到未命中强势": 1,
+        "市值层砍掉": 3,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -1117,20 +1117,20 @@ window.AB_MODEL_REVIEW = {
           "name": "东方新能",
           "streak": 3,
           "chg": 9.95,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到未命中强势",
+          "reason": "有信号但未演化成强势，属正常噪声",
+          "sigDate": "2026-11-06",
+          "nmc": 93.3
         },
         {
           "code": "600327.SH",
           "name": "大东方",
           "streak": 5,
           "chg": 10.09,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.7 亿不在 80~300 区间",
+          "sigDate": "2026-11-06",
+          "nmc": 34.7
         },
         {
           "code": "601188.SH",
@@ -1147,10 +1147,10 @@ window.AB_MODEL_REVIEW = {
           "name": "日出东方",
           "streak": 5,
           "chg": 10.04,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 67.2 亿不在 80~300 区间",
+          "sigDate": "2026-11-06",
+          "nmc": 67.2
         }
       ]
     },
@@ -1160,8 +1160,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 1,
         "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 3
+        "市值层砍掉": 3,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -1171,8 +1171,8 @@ window.AB_MODEL_REVIEW = {
           "chg": 10.02,
           "bucket": "抓到且命中",
           "reason": "信号日提前给信号且对上真启动",
-          "sigDate": "2026-11-04",
-          "nmc": 130.4
+          "sigDate": "2026-11-09",
+          "nmc": 151.2
         },
         {
           "code": "002931.SZ",
@@ -1189,10 +1189,10 @@ window.AB_MODEL_REVIEW = {
           "name": "大东方",
           "streak": 4,
           "chg": 9.98,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.7 亿不在 80~300 区间",
+          "sigDate": "2026-11-09",
+          "nmc": 34.7
         },
         {
           "code": "600715.SH",
@@ -1200,19 +1200,19 @@ window.AB_MODEL_REVIEW = {
           "streak": 3,
           "chg": 10.21,
           "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 78.7 亿不在 80~300 区间",
-          "sigDate": "2026-11-05",
-          "nmc": 78.7
+          "reason": "规则命中但流通市值 54.4 亿不在 80~300 区间",
+          "sigDate": "2026-11-09",
+          "nmc": 54.4
         },
         {
           "code": "603706.SH",
           "name": "东方环宇",
           "streak": 4,
           "chg": 10.03,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.8 亿不在 80~300 区间",
+          "sigDate": "2026-11-09",
+          "nmc": 34.8
         }
       ]
     },
@@ -1222,8 +1222,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 3
+        "市值层砍掉": 1,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -1241,10 +1241,10 @@ window.AB_MODEL_REVIEW = {
           "name": "东方环宇",
           "streak": 3,
           "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 34.8 亿不在 80~300 区间",
+          "sigDate": "2026-11-10",
+          "nmc": 34.8
         },
         {
           "code": "605255.SH",
@@ -1264,8 +1264,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 2
+        "市值层砍掉": 1,
+        "规则未命中": 1
       },
       "detail": [
         {
@@ -1283,10 +1283,10 @@ window.AB_MODEL_REVIEW = {
           "name": "天普股份",
           "streak": 3,
           "chg": 10.01,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 65.0 亿不在 80~300 区间",
+          "sigDate": "2026-11-11",
+          "nmc": 65
         }
       ]
     },
@@ -1296,8 +1296,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 3
+        "市值层砍掉": 1,
+        "规则未命中": 2
       },
       "detail": [
         {
@@ -1315,10 +1315,10 @@ window.AB_MODEL_REVIEW = {
           "name": "广百股份",
           "streak": 3,
           "chg": 10.07,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 35.1 亿不在 80~300 区间",
+          "sigDate": "2026-11-10",
+          "nmc": 35.1
         },
         {
           "code": "002205.SZ",
@@ -1336,10 +1336,10 @@ window.AB_MODEL_REVIEW = {
       "date": "2026-11-13",
       "strong": 1,
       "buckets": {
-        "抓到且命中": 0,
+        "抓到且命中": 1,
         "抓到未命中强势": 0,
         "市值层砍掉": 0,
-        "规则未命中": 1
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -1347,10 +1347,10 @@ window.AB_MODEL_REVIEW = {
           "name": "华东重机",
           "streak": 4,
           "chg": 9.92,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到且命中",
+          "reason": "信号日提前给信号且对上真启动",
+          "sigDate": "2026-11-13",
+          "nmc": 83.9
         }
       ]
     },
@@ -1359,9 +1359,9 @@ window.AB_MODEL_REVIEW = {
       "strong": 1,
       "buckets": {
         "抓到且命中": 0,
-        "抓到未命中强势": 0,
+        "抓到未命中强势": 1,
         "市值层砍掉": 0,
-        "规则未命中": 1
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -1369,10 +1369,10 @@ window.AB_MODEL_REVIEW = {
           "name": "华东重机",
           "streak": 3,
           "chg": 9.93,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "抓到未命中强势",
+          "reason": "有信号但未演化成强势，属正常噪声",
+          "sigDate": "2026-11-16",
+          "nmc": 83.9
         }
       ]
     },
@@ -1434,8 +1434,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 1
+        "市值层砍掉": 1,
+        "规则未命中": 0
       },
       "detail": [
         {
@@ -1443,10 +1443,10 @@ window.AB_MODEL_REVIEW = {
           "name": "真视通",
           "streak": 4,
           "chg": 10.02,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 24.2 亿不在 80~300 区间",
+          "sigDate": "2026-11-18",
+          "nmc": 24.2
         }
       ]
     },
@@ -1550,8 +1550,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 6
+        "市值层砍掉": 4,
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -1559,10 +1559,10 @@ window.AB_MODEL_REVIEW = {
           "name": "汇洲智能",
           "streak": 3,
           "chg": 10.04,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 57.2 亿不在 80~300 区间",
+          "sigDate": "2026-11-23",
+          "nmc": 57.2
         },
         {
           "code": "002164.SZ",
@@ -1589,10 +1589,10 @@ window.AB_MODEL_REVIEW = {
           "name": "金新农",
           "streak": 3,
           "chg": 10.11,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 29.9 亿不在 80~300 区间",
+          "sigDate": "2026-11-23",
+          "nmc": 29.9
         },
         {
           "code": "300703.SZ",
@@ -1609,10 +1609,10 @@ window.AB_MODEL_REVIEW = {
           "name": "杭州解百",
           "streak": 4,
           "chg": 10.05,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 49.9 亿不在 80~300 区间",
+          "sigDate": "2026-11-23",
+          "nmc": 49.9
         },
         {
           "code": "603926.SH",
@@ -1632,8 +1632,8 @@ window.AB_MODEL_REVIEW = {
       "buckets": {
         "抓到且命中": 0,
         "抓到未命中强势": 0,
-        "市值层砍掉": 0,
-        "规则未命中": 6
+        "市值层砍掉": 3,
+        "规则未命中": 3
       },
       "detail": [
         {
@@ -1651,10 +1651,10 @@ window.AB_MODEL_REVIEW = {
           "name": "天圣制药",
           "streak": 3,
           "chg": 10.07,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 14.3 亿不在 80~300 区间",
+          "sigDate": "2026-11-24",
+          "nmc": 14.3
         },
         {
           "code": "600180.SH",
@@ -1681,20 +1681,20 @@ window.AB_MODEL_REVIEW = {
           "name": "杭州解百",
           "streak": 3,
           "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 49.9 亿不在 80~300 区间",
+          "sigDate": "2026-11-23",
+          "nmc": 49.9
         },
         {
           "code": "603030.SH",
           "name": "全筑股份",
           "streak": 3,
           "chg": 10.23,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
+          "bucket": "市值层砍掉",
+          "reason": "规则命中但流通市值 28.8 亿不在 80~300 区间",
+          "sigDate": "2026-11-24",
+          "nmc": 28.8
         }
       ]
     }
