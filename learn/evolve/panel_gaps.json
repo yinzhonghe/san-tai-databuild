@@ -5,9 +5,9 @@
   "noVolume": 0,
   "noIndustry": 0,
   "etfNoIndustry": 461,
-  "stSkipped": 194,
-  "samples": 1083689,
-  "hits": 65235,
+  "stSkipped": 195,
+  "samples": 1083502,
+  "hits": 65229,
   "oneWordSkipped": 1188,
   "hitRate": 6.02
 }
