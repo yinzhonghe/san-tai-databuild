@@ -990,7 +990,7 @@
     {
       "id": "mut_g20261204_8_y4b8",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -1.0333,
       "elo": 1382
     },
@@ -1102,35 +1102,35 @@
     {
       "id": "v37_grid_amt10_deep",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -2.2574,
       "elo": 1218
     },
     {
       "id": "v37_grid_amt10_mid",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -2.1536,
       "elo": 1252
     },
     {
       "id": "v37_grid_ret20_w18",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -1.0499,
       "elo": 1343
     },
     {
       "id": "v37_grid_ret20_w22",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -0.85,
       "elo": 1382
     },
     {
       "id": "v37_grid_squeeze_c3",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -1.199,
       "elo": 1319
     },
@@ -1144,7 +1144,7 @@
     {
       "id": "v3sk_hrca7bc_v3",
       "bornAt": "2026-12-17",
-      "loseStreak": 2,
+      "loseStreak": 1,
       "lastNet": -1.8184,
       "elo": 1290
     },
@@ -2020,11 +2020,6 @@
     {
       "at": "2026-12-17",
       "active": 26,
-      "live": 165
-    },
-    {
-      "at": "2026-12-17",
-      "active": 0,
       "live": 165
     }
   ]
