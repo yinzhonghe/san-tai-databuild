@@ -134,8 +134,11 @@ jobs:
           const m=fs.readFileSync('data.js','utf8').match(/\"asOf\":\"(\\d{4}-\\d{2}-\\d{2})\"/);
           if(!m||!d.dataAsOf){ console.error('::error::报告或 data.js 缺 asOf'); process.exit(1); }
           const lag=Math.round((new Date(m[1])-new Date(d.dataAsOf))/86400000);
-          if(lag>2||lag<0){ console.error('::error::报告 asOf='+d.dataAsOf+' 与 data.js asOf='+m[1]+' 差 '+lag+' 天'); process.exit(1); }
-          console.log('报告门禁通过：asOf='+d.dataAsOf+' boards='+d.boards.map(b=>b.horizon+':'+b.count).join(','));
+          // 2026-12-17 修复：报告 asOf 允许 >= data.js asOf（报告用运行日、data.js 用真实交易日，
+          // 周五/节前报告可比 data.js 新1天，lag<0 是正常的，不能再当失败拦下整条链路）。
+          // 只拦「报告落后 data.js 超过2天」的真陈旧情形。
+          if(lag>2){ console.error('::error::报告 asOf='+d.dataAsOf+' 落后 data.js asOf='+m[1]+' 达 '+lag+' 天'); process.exit(1); }
+          console.log('报告门禁通过：asOf='+d.dataAsOf+' data.js='+m[1]+' lag='+lag+' boards='+d.boards.map(b=>b.horizon+':'+b.count).join(','));
           " || exit 1
 
       - name: 4b/5 生成白话日志小文件（板块⑦每日刷新）

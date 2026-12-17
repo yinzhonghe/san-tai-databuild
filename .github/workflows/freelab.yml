@@ -149,6 +149,10 @@ jobs:
             echo "面板产物无变化，无需提交"
           else
             git commit -m "panel: 面板采样/缺口落库 $(date -u +%F)"
+            # 2026-12-17 修复：push 前先 rebase 远端 data 分支。
+            # 此前每天 push 都被 reject(fetch first)——架构切换后别的 workflow 也在推 data，
+            # 本地 clone 落后即失败，导致 freelab 从 12-16 起连续断更。
+            git pull --rebase origin data || { echo "::error::面板产物 rebase data 分支失败"; exit 1; }
             git push || { echo "::error::面板产物推送 data 分支失败"; exit 1; }
           fi
           cd "$GITHUB_WORKSPACE"
@@ -269,7 +273,7 @@ jobs:
           mkdir -p learn/evolve/fundflow_etf_shards
           cp "$GITHUB_WORKSPACE"/learn/evolve/fundflow_etf_shards/*.json learn/evolve/fundflow_etf_shards/ 2>/dev/null || true
           git add -A
-          git diff --cached --quiet || { git commit -m "freelab state $(date -u +%F)"; git push; }
+          git diff --cached --quiet || { git commit -m "freelab state $(date -u +%F)"; git pull --rebase origin data || { echo "::error::state rebase data 失败"; exit 1; }; git push; }
 
       - name: 运行留痕
         if: always()
