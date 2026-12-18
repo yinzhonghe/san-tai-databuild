@@ -1,13 +1,13 @@
 /* 自动生成 by tools/evolve/report.js v2，勿手改 */
 window.AB_EVOLVE_REPORT = {
   "summary": {
-    "state": "第 174 代 · 跑了 40 次试验 · 评估 7850 条候选 · 启用 26 条 / 影子 7824 条",
+    "state": "第 175 代 · 跑了 60 次试验 · 评估 7920 条候选 · 启用 26 条 / 影子 7894 条",
     "did": "把六派理论拆成人类种子，自动变异出候选规则；每条都在 101,843 条历史信号上「逐条算钱」——T 日收盘买、T+3 收盘卖，一字板剔除，扣 0.31% 成本，再用封印的宪法做硬验证 + 软裁判。",
     "result": "追启动整体亏钱：基线净收益 -0.201%、胜率 0.443%。净收益最高的候选 v3sk_haplyd7_v3 达到 13.545%，但覆盖率仅 0.01%、t=0.851——这是少数样本碰巧撞出的高收益，不是可交易策略，已被新增的覆盖率闸门挡下。所以启用 26 条——不是没跑，是没一条够格。",
     "direction": "五关全过才准启用：净收益 > 0%、t ≥ 3、Wilson 胜率下界 ≥ 50%、覆盖率 ≥ 2%、跑赢持有基准。当前最高收益候选栽在【t 仅 0.851、Wilson 下界、覆盖率仅 0.01%】上——净收益能靠少数样本碰出来，t 值和覆盖率碰不出来。方向是给规则喂新特征（历史资金流）+ 用「现场课程」拆子问题找新构件，而不是在旧形态上继续微调阈值。"
   },
-  "at": "2026-12-17",
-  "generatedAt": "2026-12-17T07:39:35.634Z",
+  "at": "2026-12-18",
+  "generatedAt": "2026-12-18T00:05:24.010Z",
   "dataAsOf": "20261211",
   "version": "v2",
   "sealOk": true,
@@ -26,7 +26,7 @@ window.AB_EVOLVE_REPORT = {
       "note": "宪法冻结于旧窗口(2026-01起)的固定标尺，仅供参考；不可与实测基线相减当超额"
     }
   },
-  "totalSamples": 1083689,
+  "totalSamples": 1083502,
   "improvements": [
     {
       "id": "v3sk_haplyd7_v3",
@@ -34261,6 +34261,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261218_9_ccla",
+      "desc": "[变异] [变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 8082,
+      "netRet3": 0.6241,
+      "netDelta": 0.825,
+      "winRate": 47.87,
+      "wilson": 46.78,
+      "tStat": 4.186,
+      "coverage": 8.31,
+      "worstSeg": -10.2009,
+      "excessOverHold": 0.9241,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_18_pdih"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "v3sk_hmzz7o1_v2",
       "desc": "[v3草图] 均线收敛发散点火：长期60日趋势线上方但20日线与价格距离收敛（粘合），T日出现小阳实体+温和放量，押注粘合后向上发散进真新发。改进上代 momAccel 系列（净过但连板0条）：把「短动量加速」换成「中期均线距离压缩」这一结构上不同的前兆——粘合意味着换手充分、上方套牢盘少，一旦启动更可能跨阶段连涨而非一次性冲高",
       "status": "shadow",
@@ -36359,6 +36383,30 @@ window.AB_EVOLVE_REPORT = {
       "softJudge": "REFUTED",
       "elo": null,
       "parentIds": [],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_11_aiop",
+      "desc": "[变异] [v3草图] [v3草图][month] 跑赢行业的强势股回撤不深者：rsSlope20>@P1(网格3~15)+maGap60>@P2(网格3~12)+volSqueeze60>0+amtTrend>@P4(网格8~16)，unless排除已逼近新高(breakout20>@P5，网格-1.5~0)与连板=只埋伏不追板。改进 mut_g20261205_15_sg3c：rsSlope 无信息中位带(-5~5)虽 t=13.9 高频但 eliteLift 0.708 只富集普通票——卡elite故改用 rsSlope20(AUC 0.567，个股ret20-行业ret20中位数)的高尾做方向性选择：强势票启动前跑赢行业，中位带没有区分度、高尾才有",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 56455,
+      "netRet3": 0.5673,
+      "netDelta": 0.768,
+      "winRate": 46.43,
+      "wilson": 46.02,
+      "tStat": 8.708,
+      "coverage": 58.04,
+      "worstSeg": -9.468,
+      "excessOverHold": 0.8673,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hq67td5_v2"
+      ],
       "ablation": null,
       "dataNeeds": []
     },
@@ -45165,6 +45213,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261218_7_gyk4",
+      "desc": "[变异] [v3草图] 深回踩+volSqueeze60波动已收缩档：pullback20深带内ATR10/ATR60<1表示波动已压缩到低位，T日缩量蓄势而非派发，押注收缩后首日进入新发。第三条件volSqueeze60与amtTrend/ret20/pvrDiv均不同签名",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 9266,
+      "netRet3": 0.4022,
+      "netDelta": 0.603,
+      "winRate": 47.63,
+      "wilson": 46.61,
+      "tStat": 2.69,
+      "coverage": 9.53,
+      "worstSeg": -9.6459,
+      "excessOverHold": 0.7022,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_htmk4gx_v2"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "mut_g20261205_9_0b9o",
       "desc": "[变异] [v3草图] [month] 20日相对强度+60日线上方+未远离高点：中期动量高覆盖结构，专修上代短周期RS草案的t值噪音问题",
       "status": "shadow",
@@ -45613,6 +45685,30 @@ window.AB_EVOLVE_REPORT = {
       "elo": null,
       "parentIds": [
         "mut_g20261205_14_7sta"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_19_zeqx",
+      "desc": "[变异] [变异] [变异] [变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 85228,
+      "netRet3": 0.3865,
+      "netDelta": 0.587,
+      "winRate": 46.7,
+      "wilson": 46.37,
+      "tStat": 7.592,
+      "coverage": 87.62,
+      "worstSeg": -7.7345,
+      "excessOverHold": 0.6865,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_10_sow6"
       ],
       "ablation": null,
       "dataNeeds": []
@@ -49683,6 +49779,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261218_6_v5xz",
+      "desc": "[变异] [变异] [v3草图] [v3草图][month·主攻] 波动收敛带×中期强势×温和放量：volSqueeze60 有效收缩带(网格下界0~0.1、上界0.7~1.0)+maGap60>@P3(网格3~12)+amtTrend>@P4(网格8~18)。改进 mut_g20261205_11_edco：其 eliteLift 1.458/eliteRate 0.70% 已过精英关、t=8.17，但胜率46.42%低于Wilson线(月基线46.88%+2pp=48.88%)被REFUTED——卡Wilson故收紧：叠加 amtTrend(AUC 0.564，强势均值15.3 vs 普通11.1)与 maGap60 收紧网格(AUC 0.583)提胜率稳定性，保留已验证的精英富集骨架不放松",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 30586,
+      "netRet3": 0.2488,
+      "netDelta": 0.45,
+      "winRate": 44.82,
+      "wilson": 44.27,
+      "tStat": 2.512,
+      "coverage": 31.45,
+      "worstSeg": -10.699,
+      "excessOverHold": 0.5488,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_2_mr0f"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "v3sk_hkqc9si_v4",
       "desc": "[v3草图] [month·新特征·缩量末段+首日异动] 长期深缩量后温和首放量但避开前高追近：volSqueeze60 深压缩(<0.75) + volRatio5∈[1,1.4] 首日异动 + breakout20∈[-12,-4](远离前高，非突破带追价，126轮证明突破带不富连板) + amtTrend∈[4,12] 量能先行。与126轮失败版区别：去掉 pullback20 条件、把突破带改为远离前高的深位，押「缩量蓄势+量先价动」而非「缩量放量负相关」的旧解释",
       "status": "shadow",
@@ -51877,6 +51997,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v18",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1638,
+      "netRet3": 0.1456,
+      "netDelta": 0.346,
+      "winRate": 44.14,
+      "wilson": 41.75,
+      "tStat": 0.339,
+      "coverage": 1.68,
+      "worstSeg": -13.0529,
+      "excessOverHold": 0.4456,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261204_12_ofsa",
       "desc": "[变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
       "status": "shadow",
@@ -53515,6 +53659,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v20",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1327,
+      "netRet3": 0.1077,
+      "netDelta": 0.308,
+      "winRate": 42.88,
+      "wilson": 40.24,
+      "tStat": 0.216,
+      "coverage": 1.36,
+      "worstSeg": -13.3947,
+      "excessOverHold": 0.4077,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261204_10_41gh",
       "desc": "[变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
       "status": "shadow",
@@ -54142,6 +54310,30 @@ window.AB_EVOLVE_REPORT = {
       "ablation": null,
       "dataNeeds": [
         "panel_v6.jsonl 连板标签 limit2"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v19",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1432,
+      "netRet3": 0.0914,
+      "netDelta": 0.292,
+      "winRate": 43.16,
+      "wilson": 40.61,
+      "tStat": 0.193,
+      "coverage": 1.47,
+      "worstSeg": -13.3376,
+      "excessOverHold": 0.3914,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
       ]
     },
     {
@@ -58024,6 +58216,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v48",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1367,
+      "netRet3": -0.0573,
+      "netDelta": 0.143,
+      "winRate": 44.33,
+      "wilson": 41.72,
+      "tStat": -0.119,
+      "coverage": 1.41,
+      "worstSeg": -14.3931,
+      "excessOverHold": 0.2427,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261205_9_lzkj",
       "desc": "[变异] [v3草图] [v3草图][month·主攻] 高elite贴新高基座+波动收缩降噪：承接 mut_g20261205_12_2bgd（全场唯一 eliteLift 3.792/eliteRate 1.82%/净+0.88% 的骨架，仅 t=2.10<3、Wilson 差约1.4pp、worstSegment -16.79）——保留 maGap60+pullback20 贴/越20日高双条件，加 volSqueeze60 收缩切高波动尾部以提胜率、降方差推 t≥3",
       "status": "shadow",
@@ -58849,6 +59065,54 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v49",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1220,
+      "netRet3": -0.1076,
+      "netDelta": 0.093,
+      "winRate": 43.44,
+      "wilson": 40.69,
+      "tStat": -0.206,
+      "coverage": 1.25,
+      "worstSeg": -14.5165,
+      "excessOverHold": 0.1924,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v21",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1240,
+      "netRet3": -0.1077,
+      "netDelta": 0.093,
+      "winRate": 41.77,
+      "wilson": 39.06,
+      "tStat": -0.205,
+      "coverage": 1.27,
+      "worstSeg": -13.7795,
+      "excessOverHold": 0.1923,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_h1xevep_v7",
@@ -63230,6 +63494,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v22",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1135,
+      "netRet3": -0.4421,
+      "netDelta": -0.241,
+      "winRate": 41.06,
+      "wilson": 38.23,
+      "tStat": -0.808,
+      "coverage": 1.17,
+      "worstSeg": -14.9715,
+      "excessOverHold": -0.1421,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_howu8pz_v2",
       "desc": "[v3草图] [month·连阴转阳点火] 洗盘末端弱转强：consecDown∈[2,4](显式连阴计数) + closePos∈[0.6,0.85](阴后强收在振幅上半区=承接) + amtTrend∈[3,10](揉洗期未派发温和放量) + ret20>0(趋势内洗盘非崩跌)，unless 排除涨停。改进 mut_g20261206_11_mupt——该条 when 里 consecDown between(-12.5,-7.5) 与 (-5,5) 恒真摆设且阈值错乱，本版把连阴锚收紧为真实计数域",
       "status": "shadow",
@@ -64523,6 +64811,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v23",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1040,
+      "netRet3": -0.6668,
+      "netDelta": -0.466,
+      "winRate": 40.58,
+      "wilson": 37.63,
+      "tStat": -1.15,
+      "coverage": 1.07,
+      "worstSeg": -16.1402,
+      "excessOverHold": -0.3668,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261204_5_46wd",
       "desc": "[变异] [变异] [v3草图] [month][候选] 月维趋势内缩量回调+当日止跌反抽：用pvrDiv识别良性量价背离替换无约束宽松条件",
       "status": "shadow",
@@ -64708,6 +65020,30 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v24",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 689,
+      "netRet3": -0.6779,
+      "netDelta": -0.477,
+      "winRate": 40.93,
+      "wilson": 37.32,
+      "tStat": -1.082,
+      "coverage": 0.71,
+      "worstSeg": -12.0782,
+      "excessOverHold": -0.3779,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hm0jyzd_v4",
@@ -65473,6 +65809,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v6",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1921,
+      "netRet3": -0.7885,
+      "netDelta": -0.588,
+      "winRate": 42.11,
+      "wilson": 39.92,
+      "tStat": -2.019,
+      "coverage": 1.97,
+      "worstSeg": -12.7775,
+      "excessOverHold": -0.4885,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261205_14_dkfu",
       "desc": "[变异] [v3草图] [v3草图][month][中期动量带内浅回踩] ret60介于@P1~@P2（建议10~35，中期强但未极端）、pullback20介于@P3~@P4（建议-8~0，上升结构内浅回踩而非深跌补跌）、amtTrend>@P5（建议8，回踩期量能未枯竭=无派发）。吸取 mut_g20261205_18_muio 教训（volRatio5<0.25 极端缩量导致 eliteLift=0、HARD_REJECT）：弃用极端缩量，改用 amtTrend 下界确保回踩是健康蓄势",
       "status": "shadow",
@@ -65751,6 +66111,30 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "mut_g20261218_8_y175",
+      "desc": "[变异] [v3草图] 深回踩+放量+缩量后首日放量交叉态：pullback20[-22,-5] + volRatio5[1,1.8] + volSqueeze60>@P3（近段强势票volSqueeze60中位1.06>全市场0.92=波动放大而非收缩，条件取>1的方向），第三条件用波动放大替代amtTrend",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 8178,
+      "netRet3": -0.8405,
+      "netDelta": -0.64,
+      "winRate": 42.83,
+      "wilson": 41.77,
+      "tStat": -4.793,
+      "coverage": 8.41,
+      "worstSeg": -9.0269,
+      "excessOverHold": -0.5405,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hvwrgmu_v5"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "v3sk_hjc5z3x_v2",
       "desc": "[v3草图] 深回踩+温和放量+量能阶跃先行簇：volRamp=前5日均量/前20日均量>1.05，即点火前5日量能中枢已台阶式抬升（量能阶跃事件，非当日爆量），第三条件与 amtTrend(需当日) 不同在「先行5日」",
       "status": "shadow",
@@ -65795,6 +66179,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": [
         "panel_v6.jsonl",
         "learn/newphase_track.jsonl台账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v0",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1417,
+      "netRet3": -0.8472,
+      "netDelta": -0.646,
+      "winRate": 42.55,
+      "wilson": 40,
+      "tStat": -1.835,
+      "coverage": 1.46,
+      "worstSeg": -13.1918,
+      "excessOverHold": -0.5472,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
       ]
     },
     {
@@ -65936,6 +66344,30 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v2",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1154,
+      "netRet3": -0.8922,
+      "netDelta": -0.692,
+      "winRate": 41.33,
+      "wilson": 38.53,
+      "tStat": -1.652,
+      "coverage": 1.19,
+      "worstSeg": -13.5978,
+      "excessOverHold": -0.5922,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hmzz7o1_v1",
@@ -66095,6 +66527,54 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v8",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1568,
+      "netRet3": -0.9395,
+      "netDelta": -0.739,
+      "winRate": 40.69,
+      "wilson": 38.28,
+      "tStat": -2.079,
+      "coverage": 1.61,
+      "worstSeg": -12.9385,
+      "excessOverHold": -0.6395,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v36",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1666,
+      "netRet3": -0.9396,
+      "netDelta": -0.739,
+      "winRate": 42.08,
+      "wilson": 39.73,
+      "tStat": -2.186,
+      "coverage": 1.71,
+      "worstSeg": -14.2087,
+      "excessOverHold": -0.6396,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261206_7_ldp8",
       "desc": "[变异] [变异] [变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
       "status": "shadow",
@@ -66139,6 +66619,54 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v9",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1449,
+      "netRet3": -0.9551,
+      "netDelta": -0.754,
+      "winRate": 40.3,
+      "wilson": 37.81,
+      "tStat": -2.011,
+      "coverage": 1.49,
+      "worstSeg": -13.3518,
+      "excessOverHold": -0.6551,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v1",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1251,
+      "netRet3": -0.9561,
+      "netDelta": -0.755,
+      "winRate": 41.73,
+      "wilson": 39.02,
+      "tStat": -1.88,
+      "coverage": 1.29,
+      "worstSeg": -13.4747,
+      "excessOverHold": -0.6561,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hy3g0xe_v6",
@@ -66423,6 +66951,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v3",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1071,
+      "netRet3": -0.9932,
+      "netDelta": -0.792,
+      "winRate": 40.52,
+      "wilson": 37.62,
+      "tStat": -1.748,
+      "coverage": 1.1,
+      "worstSeg": -14.0175,
+      "excessOverHold": -0.6932,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_hy63y6i_v3",
       "desc": "[v3草图] 均线粘合后发散点火：maGap20与maGap60都收窄在±3%内（长期横盘粘合，非已发散的高趋势近亲），T日volRatio5首次温和放大+强收盘，押注粘合末端选择方向向上进入真新发。与高趋势+浅回踩簇签名完全不同（两条件都是区间而非单边>）",
       "status": "shadow",
@@ -66467,6 +67019,30 @@ window.AB_EVOLVE_REPORT = {
       ],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v7",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1697,
+      "netRet3": -0.9993,
+      "netDelta": -0.799,
+      "winRate": 41.19,
+      "wilson": 38.87,
+      "tStat": -2.343,
+      "coverage": 1.74,
+      "worstSeg": -12.9969,
+      "excessOverHold": -0.6993,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "mut_g20261204_17_x1lf",
@@ -66773,6 +67349,30 @@ window.AB_EVOLVE_REPORT = {
         "panel_v6.jsonl y.strong35",
         "行业ret20中位数数据（rsSlope20 依赖，已verified）",
         "learn/newphase_track.jsonl 台账对齐"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v30",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1222,
+      "netRet3": -1.054,
+      "netDelta": -0.853,
+      "winRate": 42.39,
+      "wilson": 39.65,
+      "tStat": -2.078,
+      "coverage": 1.26,
+      "worstSeg": -14.3351,
+      "excessOverHold": -0.754,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
       ]
     },
     {
@@ -67241,6 +67841,54 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "v3sk_huikq7z_v25",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 608,
+      "netRet3": -1.0975,
+      "netDelta": -0.897,
+      "winRate": 39.8,
+      "wilson": 35.99,
+      "tStat": -1.64,
+      "coverage": 0.63,
+      "worstSeg": -12.0904,
+      "excessOverHold": -0.7975,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v12",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1412,
+      "netRet3": -1.1027,
+      "netDelta": -0.902,
+      "winRate": 41.71,
+      "wilson": 39.17,
+      "tStat": -2.451,
+      "coverage": 1.45,
+      "worstSeg": -12.9025,
+      "excessOverHold": -0.8027,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_hemzqd1_v5",
       "desc": "[v3草图] [month·主攻] 连阴末端弱转强点火：T日处于连阴2~4天后的首根放量阳线，收盘位置高（当日买盘承接）、实体占比大（非长上下影晃线）、5日量比温和放大但未爆量、60日线上方保证中期趋势托底、T日未涨停排除追板。押注「洗盘末端点火后3日内进真新发E」，转阳首日的结构性强于突破带的追价",
       "status": "shadow",
@@ -67283,6 +67931,54 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v27",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 517,
+      "netRet3": -1.1237,
+      "netDelta": -0.923,
+      "winRate": 39.65,
+      "wilson": 35.53,
+      "tStat": -1.542,
+      "coverage": 0.53,
+      "worstSeg": -11.8975,
+      "excessOverHold": -0.8237,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v32",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1021,
+      "netRet3": -1.1387,
+      "netDelta": -0.938,
+      "winRate": 40.84,
+      "wilson": 37.87,
+      "tStat": -1.948,
+      "coverage": 1.05,
+      "worstSeg": -14.8655,
+      "excessOverHold": -0.8387,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hy7kskn_v2",
@@ -67405,6 +68101,102 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v38",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1393,
+      "netRet3": -1.1563,
+      "netDelta": -0.956,
+      "winRate": 40.27,
+      "wilson": 37.73,
+      "tStat": -2.364,
+      "coverage": 1.43,
+      "worstSeg": -14.4686,
+      "excessOverHold": -0.8563,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v31",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1099,
+      "netRet3": -1.1566,
+      "netDelta": -0.956,
+      "winRate": 41.31,
+      "wilson": 38.43,
+      "tStat": -2.099,
+      "coverage": 1.13,
+      "worstSeg": -14.6177,
+      "excessOverHold": -0.8566,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v39",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1302,
+      "netRet3": -1.1612,
+      "netDelta": -0.961,
+      "winRate": 39.78,
+      "wilson": 37.16,
+      "tStat": -2.27,
+      "coverage": 1.34,
+      "worstSeg": -14.856,
+      "excessOverHold": -0.8612,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v42",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1244,
+      "netRet3": -1.1716,
+      "netDelta": -0.971,
+      "winRate": 41.24,
+      "wilson": 38.53,
+      "tStat": -2.365,
+      "coverage": 1.28,
+      "worstSeg": -14.3751,
+      "excessOverHold": -0.8716,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_hp8lu85_v6",
       "desc": "[v3草图] 连阴末端弱转强点火+趋势未破+强收盘：consecDown∈[1,3]连阴后T日转阳，收盘收在区间上三分之(high实体确认)，60日线仍在上方(未破位)，量比温和放大非爆量——上次tig4版本closePos>0.55过松且maGap60>3过宽，本轮收紧到事件语义更纯的档位",
       "status": "shadow",
@@ -67425,6 +68217,30 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v37",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1498,
+      "netRet3": -1.1829,
+      "netDelta": -0.982,
+      "winRate": 40.85,
+      "wilson": 38.39,
+      "tStat": -2.557,
+      "coverage": 1.54,
+      "worstSeg": -14.4752,
+      "excessOverHold": -0.8829,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "mut_g20261204_8_udp4",
@@ -67476,6 +68292,54 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "v3sk_huikq7z_v33",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 954,
+      "netRet3": -1.2062,
+      "netDelta": -1.006,
+      "winRate": 40.04,
+      "wilson": 36.98,
+      "tStat": -1.961,
+      "coverage": 0.98,
+      "worstSeg": -15.3694,
+      "excessOverHold": -0.9062,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v10",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1327,
+      "netRet3": -1.2237,
+      "netDelta": -1.023,
+      "winRate": 39.86,
+      "wilson": 37.26,
+      "tStat": -2.492,
+      "coverage": 1.36,
+      "worstSeg": -13.8191,
+      "excessOverHold": -0.9237,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "mut_g20261204_5_b5mj",
       "desc": "[变异] [变异] [v3草图] [month·主攻] MA20回落但MA60趋势未破的缩量回调：跌破MA20但限定不深，60日线之上保护，回调伴随ATR收缩与企稳收盘。month逻辑：中期趋势内的回档买点，靠 MA60 锚表达持有结构而非固定持有期",
       "status": "shadow",
@@ -67520,6 +68384,78 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v4",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 979,
+      "netRet3": -1.2528,
+      "netDelta": -1.052,
+      "winRate": 40.25,
+      "wilson": 37.22,
+      "tStat": -2.139,
+      "coverage": 1.01,
+      "worstSeg": -14.4773,
+      "excessOverHold": -0.9528,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v26",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 560,
+      "netRet3": -1.2851,
+      "netDelta": -1.084,
+      "winRate": 38.93,
+      "wilson": 34.98,
+      "tStat": -1.845,
+      "coverage": 0.58,
+      "worstSeg": -11.6286,
+      "excessOverHold": -0.9851,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v28",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 469,
+      "netRet3": -1.2892,
+      "netDelta": -1.088,
+      "winRate": 38.81,
+      "wilson": 34.5,
+      "tStat": -1.666,
+      "coverage": 0.48,
+      "worstSeg": -12.2094,
+      "excessOverHold": -0.9892,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hrca7bc_v4",
@@ -67712,6 +68648,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v40",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1210,
+      "netRet3": -1.4162,
+      "netDelta": -1.216,
+      "winRate": 39.67,
+      "wilson": 36.95,
+      "tStat": -2.716,
+      "coverage": 1.24,
+      "worstSeg": -15.3703,
+      "excessOverHold": -1.1162,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_hvwrgmu_v4",
       "desc": "[v3草图] 深回踩+放量+缩量后首日放量交叉态：pullback20[-22,-5] + volRatio5[1,1.8] + volSqueeze60>@P3（近段强势票volSqueeze60中位1.06>全市场0.92=波动放大而非收缩，条件取>1的方向），第三条件用波动放大替代amtTrend",
       "status": "shadow",
@@ -67762,6 +68722,30 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "v3sk_huikq7z_v13",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1259,
+      "netRet3": -1.4347,
+      "netDelta": -1.234,
+      "winRate": 40.67,
+      "wilson": 37.99,
+      "tStat": -2.952,
+      "coverage": 1.29,
+      "worstSeg": -13.3469,
+      "excessOverHold": -1.1347,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_h5pydq_v5",
       "desc": "[v3草图] 连阴末端弱转强点火：consecDown∈[2,4]后T日收阳且收盘价收在当日区间上半部，60日趋势仍为正（未破位），押注洗盘末端最后一跌后的点火进E。consecDown是AUC包最高分(0.532)，但从未与结构条件组合过——单独用无连板命中（momAccel教训），本条用'趋势未破+强收盘转阳'给它一个事件语义",
       "status": "shadow",
@@ -67784,6 +68768,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v34",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 886,
+      "netRet3": -1.4694,
+      "netDelta": -1.269,
+      "winRate": 40.18,
+      "wilson": 37,
+      "tStat": -2.357,
+      "coverage": 0.91,
+      "worstSeg": -16.004,
+      "excessOverHold": -1.1694,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_h262rug_v5",
       "desc": "[v3草图] [month·主攻] 上行趋势中的无派发回踩·修复版：改进 mut_g20261204_16_kzvo（T+3 netRet -0.398、胜率37.4%，败因缺中期趋势保护且 breakout20>0 强制追新高、回踩常落在派发段）。迁month并换锚：maGap60>0 作月度趋势锚替代追高条件，ret5 限定回踩带，pvrDiv 继续度量'价跌量不增'的回踩质量，closePos 强收盘确认，按月维结构持有",
       "status": "shadow",
@@ -67802,6 +68810,30 @@ window.AB_EVOLVE_REPORT = {
       "softJudge": "REFUTED",
       "elo": null,
       "parentIds": [],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_12_529o",
+      "desc": "[变异] [v3草图] [month·主攻] 上行趋势中的无派发回踩·修复版：改进 mut_g20261204_16_kzvo（T+3 netRet -0.398、胜率37.4%，败因缺中期趋势保护且 breakout20>0 强制追新高、回踩常落在派发段）。迁month并换锚：maGap60>0 作月度趋势锚替代追高条件，ret5 限定回踩带，pvrDiv 继续度量'价跌量不增'的回踩质量，closePos 强收盘确认，按月维结构持有",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 1016,
+      "netRet3": -1.4754,
+      "netDelta": -1.275,
+      "winRate": 40.16,
+      "wilson": 37.19,
+      "tStat": -2.653,
+      "coverage": 1.04,
+      "worstSeg": -16.8723,
+      "excessOverHold": -1.1754,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_h262rug_v5"
+      ],
       "ablation": null,
       "dataNeeds": []
     },
@@ -67896,6 +68928,30 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "v3sk_huikq7z_v15",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1075,
+      "netRet3": -1.5066,
+      "netDelta": -1.306,
+      "winRate": 40,
+      "wilson": 37.11,
+      "tStat": -2.814,
+      "coverage": 1.11,
+      "worstSeg": -13.3709,
+      "excessOverHold": -1.2066,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_h9369kd_v2",
       "desc": "[v3草图] 连阴后转阳点火：T日刚结束2~5连阴且当日收阳（ret5转正、实体占比高、收盘位置高），押注洗盘末端弱转强点火，1~3日后进真新发E并连板3~5天",
       "status": "shadow",
@@ -67918,6 +68974,78 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v43",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1130,
+      "netRet3": -1.511,
+      "netDelta": -1.31,
+      "winRate": 40,
+      "wilson": 37.18,
+      "tStat": -2.866,
+      "coverage": 1.16,
+      "worstSeg": -14.8738,
+      "excessOverHold": -1.211,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v11",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1217,
+      "netRet3": -1.5149,
+      "netDelta": -1.314,
+      "winRate": 39.28,
+      "wilson": 36.57,
+      "tStat": -2.921,
+      "coverage": 1.25,
+      "worstSeg": -14.994,
+      "excessOverHold": -1.2149,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v14",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1164,
+      "netRet3": -1.5194,
+      "netDelta": -1.319,
+      "winRate": 40.03,
+      "wilson": 37.26,
+      "tStat": -2.974,
+      "coverage": 1.2,
+      "worstSeg": -13.3469,
+      "excessOverHold": -1.2194,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_hnmztz6_v6",
       "desc": "[v3草图] [month·主攻] 修18_x9yo恒真条件的趋势内回踩：改进 mut_g20261204_18_x9yo（净-0.0755/胜47.53%，上轮最接近硬门者，但其closePos>-2恒真、ret60>-2弱锚未提供区分度）及其祖先v3sk_hm5hqzd系（净+0.0931%但卡Wilson 46.46%）。本版保留骨架、把恒真位换成真实阈值：ret60正动量锚、回踩至MA20附近不深破、强收盘、正量纲缩量过滤。month持有逻辑=中期上升趋势内的浅回踩均值修复，全靠when表达。建议域：P1∈[0,6]，P2∈[-8,-4]，P3∈[-2,0]，P4∈[0.55,0.8]，P5∈[0.6,1.1]",
       "status": "shadow",
@@ -67938,6 +69066,30 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v5",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 901,
+      "netRet3": -1.5383,
+      "netDelta": -1.338,
+      "winRate": 39.73,
+      "wilson": 36.59,
+      "tStat": -2.495,
+      "coverage": 0.93,
+      "worstSeg": -15.7671,
+      "excessOverHold": -1.2383,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hvwrgmu_v5",
@@ -67965,6 +69117,78 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "v3sk_huikq7z_v45",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 986,
+      "netRet3": -1.5703,
+      "netDelta": -1.37,
+      "winRate": 39.35,
+      "wilson": 36.35,
+      "tStat": -2.734,
+      "coverage": 1.01,
+      "worstSeg": -15.0838,
+      "excessOverHold": -1.2703,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v41",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1128,
+      "netRet3": -1.6031,
+      "netDelta": -1.402,
+      "winRate": 39.27,
+      "wilson": 36.46,
+      "tStat": -2.927,
+      "coverage": 1.16,
+      "worstSeg": -15.5302,
+      "excessOverHold": -1.3031,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v44",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 1054,
+      "netRet3": -1.6043,
+      "netDelta": -1.404,
+      "winRate": 39.47,
+      "wilson": 36.56,
+      "tStat": -2.909,
+      "coverage": 1.08,
+      "worstSeg": -15.0838,
+      "excessOverHold": -1.3043,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_hkqc9si_v6",
       "desc": "[v3草图] [month·新特征·缩量末段+首日异动] 长期深缩量后温和首放量但避开前高追近：volSqueeze60 深压缩(<0.75) + volRatio5∈[1,1.4] 首日异动 + breakout20∈[-12,-4](远离前高，非突破带追价，126轮证明突破带不富连板) + amtTrend∈[4,12] 量能先行。与126轮失败版区别：去掉 pullback20 条件、把突破带改为远离前高的深位，押「缩量蓄势+量先价动」而非「缩量放量负相关」的旧解释",
       "status": "shadow",
@@ -67985,6 +69209,30 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v35",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 830,
+      "netRet3": -1.611,
+      "netDelta": -1.41,
+      "winRate": 39.88,
+      "wilson": 36.6,
+      "tStat": -2.465,
+      "coverage": 0.85,
+      "worstSeg": -16.3273,
+      "excessOverHold": -1.311,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_howu8pz_v5",
@@ -68121,6 +69369,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "v3sk_huikq7z_v16",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 979,
+      "netRet3": -1.7249,
+      "netDelta": -1.524,
+      "winRate": 39.43,
+      "wilson": 36.41,
+      "tStat": -3.082,
+      "coverage": 1.01,
+      "worstSeg": -13.6525,
+      "excessOverHold": -1.4249,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
       "id": "v3sk_h262rug_v6",
       "desc": "[v3草图] [month·主攻] 上行趋势中的无派发回踩·修复版：改进 mut_g20261204_16_kzvo（T+3 netRet -0.398、胜率37.4%，败因缺中期趋势保护且 breakout20>0 强制追新高、回踩常落在派发段）。迁month并换锚：maGap60>0 作月度趋势锚替代追高条件，ret5 限定回踩带，pvrDiv 继续度量'价跌量不增'的回踩质量，closePos 强收盘确认，按月维结构持有",
       "status": "shadow",
@@ -68141,6 +69413,54 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v46",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 909,
+      "netRet3": -1.7427,
+      "netDelta": -1.542,
+      "winRate": 39.16,
+      "wilson": 36.04,
+      "tStat": -2.93,
+      "coverage": 0.93,
+      "worstSeg": -15.3439,
+      "excessOverHold": -1.4427,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v29",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 420,
+      "netRet3": -1.7722,
+      "netDelta": -1.571,
+      "winRate": 37.38,
+      "wilson": 32.89,
+      "tStat": -2.141,
+      "coverage": 0.43,
+      "worstSeg": -12.5506,
+      "excessOverHold": -1.4722,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "mut_g20261217_17_oacf",
@@ -68429,6 +69749,54 @@ window.AB_EVOLVE_REPORT = {
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
+    },
+    {
+      "id": "v3sk_huikq7z_v47",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 834,
+      "netRet3": -2.0684,
+      "netDelta": -1.868,
+      "winRate": 38.49,
+      "wilson": 35.25,
+      "tStat": -3.293,
+      "coverage": 0.86,
+      "worstSeg": -15.2331,
+      "excessOverHold": -1.7684,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
+    },
+    {
+      "id": "v3sk_huikq7z_v17",
+      "desc": "[v3草图] 波动收缩+温和放量精英骨架的实体增强版：在唯一lift≥2的种子(17_5v27, eliteLift 2.083)基础上，新增 T 日收盘位置(closePos)与实体占比(bodyRatio)组合，区分「温和吸筹小阳」与「温和放量出货阴」，押注随后E日放量突破连板3~5",
+      "status": "shadow",
+      "origin": "sketch_variant",
+      "generation": null,
+      "n": 889,
+      "netRet3": -2.0828,
+      "netDelta": -1.882,
+      "winRate": 38.58,
+      "wilson": 35.44,
+      "tStat": -3.502,
+      "coverage": 0.91,
+      "worstSeg": -14.7334,
+      "excessOverHold": -1.7828,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [],
+      "ablation": null,
+      "dataNeeds": [
+        "panel_v6.jsonl 需含 streakLimit 供 eliteTrack 对账"
+      ]
     },
     {
       "id": "v3sk_hmcsmoo_v4",
@@ -181936,6 +183304,318 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261218_0_l526",
+      "desc": "[变异] [变异] [变异] [v3草图] [month] 上升趋势内缩量回撤5~15%：T+3大样本证伪的回撤结构整体迁移到month正基线维度重验，加60日线趋势过滤与崩跌排除提胜率",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_8_3bb3"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_1_gcwi",
+      "desc": "[变异] [v3草图] 【新特征·压缩后释放比 squeezeRel】新特征 squeezeRel=volRatio5/max(volSqueeze60,0.5)：捕捉「长期波动/量能压缩(ATR比小)后单日量能显著释放」的点火前夜。深回踩票里只有从压缩中释放量能的才是真启动蓄势，而不是阴跌放量出货；squeezeRel 同时剥离了基线波动水平，比裸 volRatio5 更能区分「首日异动」与「持续放量」。叠加深回踩带+中期偏弱锁定近段画像",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_huxl0dy_v4"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_2_wnb2",
+      "desc": "[变异] [变异] [变异] [变异] [v3草图] [month] 连阴揉洗后强收：连阴2~4天（显式计数锚点，弃用占位符防展开器把计数推入负区间）、当日收在振幅上半区(closePos>@P1)、未深崩(pullback20>@P2)、60日线上方——月维押注揉洗结束后的恢复延续",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_13_8g9e"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_3_7bov",
+      "desc": "[变异] [v3草图] 均线粘合后发散起点：maGap20 与 maGap60 距离极窄（粘合，|maGap20-maGap60|<1pp）但 ret20 已为正（粘合中蓄势向上），当日 bodyRatio 阳线+closePos 强收，押注粘合末端发散即新发启动前夜。与高趋势+浅回踩骨架结构无关",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hz5yq2h_v2"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_4_aba3",
+      "desc": "[变异] [v3草图] [month·主攻] 临突破蓄势·长周期收缩：贴近但未破前20日高点、60日ATR比收缩（长期盘整末端）、60日动量为正作month锚，剔除已连板标的防追高。month逻辑：长周期波动压缩后的中期动量释放",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_htb8wd0_v1"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_5_huky",
+      "desc": "[变异] [变异] [变异] [变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_2_g7ui"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_10_e4n6",
+      "desc": "[变异] [变异] [v3草图] [v3草图][month·ff面板] 吸筹确认精英版：volSqueeze60>@P1(网格0~0.1)+maGap60>@P2(网格3~12)精英骨架(实测eliteLift 1.458)+main5>@P3(近5日主力净流入为正)+superRatio5>@P4(网格0.2~0.6，超大单主导吸筹)。改进 mut_g20261205_12_q7j9：同骨架上轮因普通面板缺 main5 被 fail-closed 跳过、零指标产出——本次显式声明增强面板重验『温和放量=主力悄悄吸筹』能否在精英富集之上再抬胜率过Wilson线",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_6_c8l2"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_13_z9zy",
+      "desc": "[变异] [v3草图] [month·新簇·动量加速度拐头] 新特征 momAcc=ret5-ret20/4 表达短期动量相对中期动量的加速度，在高趋势+浅回踩骨架上要求加速度由负转正区间（回踩减速、即将重启），非 momAccel 单条件老路（其连板命中0已证伪）",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_haplyd7_v2"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_14_kil1",
+      "desc": "[变异] [变异] [v3草图] [month] 趋势内浅回调+首日企稳：重跑上代v3草图但修复其不可满足条件（volSqueeze20<0恒假致覆盖为0），用ATR比收缩区间换回覆盖率",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261204_18_ezlh"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_15_1a5s",
+      "desc": "[变异] [变异] [v3草图] [v3草图][month·主攻] 双均线多头×强于行业×波动收敛：上代 mut_g20261205_17_evt5 的 maGap20 between -2~1 区间 eliteLift 0.646属反向选择(恰把maGap20>1的强势票排除在外)。本次反转方向为maGap60>@P1且maGap20>@P2的多头排列，加rsSlope20>@P3(跑赢行业中位数，AUC 0.567)与volSqueeze60<@P4，构成'启动前已处中期强势+均线多头排列'实测共性的纯画像。建议网格：@P1取3~12、@P2取0~5、@P3取0~8(均为百分比)、@P4取0.9~1.05",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_4_5ijp"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_16_eym7",
+      "desc": "[变异] [变异] [v3草图] [v3草图] [month·资金流增强轨] 主力净流入为正+中期强势带+温和放量+禁连板：用最简吸筹证据 main5>0 替代 rule8 的 superRatio5/accel 双条件，降低资金流形态过拟合风险",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261206_1_cq3o"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_17_6j48",
+      "desc": "[变异] [变异] [v3草图] [month·主攻] 强中期趋势内浅回踩+地量：针对上轮条件恒真退化为全样本基线的问题做三重收紧，月度持有逻辑=强60日趋势未被破坏+浅幅缩量回踩",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_2_oeiz"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261218_18_i8pu",
+      "desc": "[变异] [v3草图] 资金先行价格滞涨（ff增强面板）：近5日主力净流入较前5日加速（accel>0）但价格滞涨（ret5 温和近零带）+ 当日主力净流入占比为正 + 超大单主导，即吸筹在启动前留下痕迹而价格未动。事件类型④，与价量骨架语义独立",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hhfgt9a_v7"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "mut_g20261205_13_0rcg",
       "desc": "[变异] [变异] [v3草图] [候选][month·主攻] 温和缩量上行的锁筹缓涨（pvrDiv 正方向的 month 化）：修 mut_g20261204_18_qmut（T+3净收益-0.2047，为全部实测中最接近转正的弱负、未被强证伪）与 mut_g20261204_11_x3ig（REFUTED 无实测）——锁筹缓涨本质是中期现象，T+3 口径系统性低估其价值；本版迁 month 正基线维度，pvrDiv 取温和正区间防极端值，加 rsSlope 相对强度锚排除弱股阴缩、量能上下界防地量虚涨与放量对倒，unless 排短期乖离过大；month 持有逻辑：筹码锁定下的中期缓涨趋势，靠 maGap60+rsSlope 表达",
       "status": "active",
@@ -181952,7 +183632,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.4692,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1873,
+      "elo": 1975,
       "parentIds": [
         "mut_g20261204_2_0rcv"
       ],
@@ -181976,7 +183656,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.4617,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1828,
+      "elo": 1913,
       "parentIds": [
         "v3sk_hc88n2q_v2"
       ],
@@ -182000,7 +183680,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.1861,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1811,
+      "elo": 1885,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182022,7 +183702,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.1846,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1775,
+      "elo": 1842,
       "parentIds": [
         "v3sk_hlsdpje_v6"
       ],
@@ -182046,7 +183726,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1764,
+      "elo": 1819,
       "parentIds": [
         "mut_g20261204_10_0j91"
       ],
@@ -182070,7 +183750,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1739,
+      "elo": 1789,
       "parentIds": [
         "mut_g20261204_16_2fre"
       ],
@@ -182094,7 +183774,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1703,
+      "elo": 1749,
       "parentIds": [
         "mut_g20261204_16_2fre"
       ],
@@ -182118,7 +183798,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1680,
+      "elo": 1722,
       "parentIds": [
         "mut_g20261205_11_8mh3"
       ],
@@ -182142,7 +183822,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9584,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1655,
+      "elo": 1684,
       "parentIds": [
         "v3sk_h362a2p_v6"
       ],
@@ -182166,7 +183846,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.8271,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1597,
+      "elo": 1619,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182188,7 +183868,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.8164,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1578,
+      "elo": 1594,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182210,7 +183890,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.7881,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1562,
+      "elo": 1572,
       "parentIds": [
         "mut_g20261205_9_rctk"
       ],
@@ -182234,7 +183914,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.7573,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1507,
+      "elo": 1510,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182256,7 +183936,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.7019,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1484,
+      "elo": 1482,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182278,7 +183958,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6898,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1452,
+      "elo": 1445,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182300,7 +183980,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6868,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1429,
+      "elo": 1412,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182322,7 +184002,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6761,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1398,
+      "elo": 1376,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182344,7 +184024,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6671,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1368,
+      "elo": 1340,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182366,7 +184046,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.5108,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1377,
+      "elo": 1340,
       "parentIds": [
         "mut_g20261204_15_ffde"
       ],
@@ -182390,7 +184070,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.55,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1322,
+      "elo": 1282,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182412,7 +184092,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.7333,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1316,
+      "elo": 1268,
       "parentIds": [
         "v3sk_hlq7438_v6"
       ],
@@ -182436,7 +184116,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.7499,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1260,
+      "elo": 1205,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182458,7 +184138,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.899,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1222,
+      "elo": 1156,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182480,7 +184160,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -1.5184,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1179,
+      "elo": 1103,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": [
@@ -182505,7 +184185,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -1.8536,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1125,
+      "elo": 1038,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182527,7 +184207,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -1.9574,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1079,
+      "elo": 982,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -182541,11 +184221,11 @@ window.AB_EVOLVE_REPORT = {
     "模型建议：优先验证草图1：在唯一实测lift=2.083的缩量+温和放量+强相对强度骨架上加收盘位置/实体质量过滤，是当前离精英关最近的可改进方向"
   ],
   "population": {
-    "generation": 174,
-    "total": 7850,
+    "generation": 175,
+    "total": 7920,
     "active": 26,
-    "shadow": 7774,
-    "trialTotal": 40,
+    "shadow": 7844,
+    "trialTotal": 60,
     "needTestTime": false
   },
   "validation": {
@@ -182559,15 +184239,15 @@ window.AB_EVOLVE_REPORT = {
   },
   "heartbeat": {
     "status": "done",
-    "date": "2026-12-17",
-    "gen": 174
+    "date": "2026-12-18",
+    "gen": 175
   },
   "dailyHistory": [
     {
-      "at": "2026-12-17T15:39:34.106Z",
-      "gen": 174,
+      "at": "2026-12-18T08:05:22.928Z",
+      "gen": 175,
       "active": 26,
-      "evaluated": 7800
+      "evaluated": 7870
     }
   ],
   "llmOneLine": "优先验证草图1：在唯一实测lift=2.083的缩量+温和放量+强相对强度骨架上加收盘位置/实体质量过滤，是当前离精英关最近的可改进方向"
