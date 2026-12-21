@@ -1373,11 +1373,11 @@ TIER = (os.environ.get('LLM_TIER') or 'high').strip().lower()
 # 各档位的候选模型：5.x 是「高质量档」，始终思考（思考链要吃掉上万 token 才动笔）；
 # 4.x 是标准档，可关闭思考、速度快。降级链一律保留，避免 429 时直接失败。
 TIER_MODELS = {
-    # 2026-12-02 更新：glm-4.7 已欠费(1113)、4.7-flash 会 1305 限流，不再作为候选。
-    # glm-5.3-flash 实测超时；glm-5.3-flashx 稳定可用（295万 token 专享包）。
+    # 2026-12-21 更新：flashx 专享包已耗尽(429 余额不足)；实名认证新包 500万 tokens
+    # 适用于 glm-5.3-flash，故 flash 提前为第一候选。glm-4.7 欠费(1113)、4.7-flash 限流(1305)，不用。
     # 用户明确要求：线上一律用 5.x 最新模型，不用 4.x 凑合。
-    'high': 'glm-5.3-flashx,glm-5.3-flash',
-    'std': 'glm-5.3-flashx,glm-5.3-flash',
+    'high': 'glm-5.3-flash,glm-5.3-flashx',
+    'std': 'glm-5.3-flash,glm-5.3-flashx',
 }
 
 
