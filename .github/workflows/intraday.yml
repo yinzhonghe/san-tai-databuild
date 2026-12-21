@@ -19,7 +19,7 @@ on:
         type: choice
         options: ['false', 'true']
       model:
-        description: '强制模型（留空用 glm-4.7）'
+        description: '强制模型（留空用 glm-5.3-flash，新额度包）'
         required: false
         default: ''
         type: string
@@ -65,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODELS: ${{ github.event.inputs.model || 'glm-5.3-flashx' }}
+          LLM_MODELS: ${{ github.event.inputs.model || 'glm-5.3-flash' }}
         run: |
           set -o pipefail
           FORCE=""
