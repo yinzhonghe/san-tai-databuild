@@ -40,7 +40,7 @@ MODELS = os.path.join(LAB, 'models.jsonl')
 CALL_LOG = os.path.join(LAB, 'llm_call_log.jsonl')
 TRIGGER = os.path.join(LAB, 'llm_trigger.json')
 
-DEFAULT_MODEL = 'glm-5.3-flash'  # 2026-12-05：flashx 资源包已耗尽(429)，flash 仍有 1132万 tokens
+DEFAULT_MODEL = 'glm-5.3-flash'  # 2026-12-21：实名认证新包 500万 tokens 适用于 glm-5.3-flash，flashx/4.7 已无额度
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 CN_TZ = timezone(timedelta(hours=8))
 
