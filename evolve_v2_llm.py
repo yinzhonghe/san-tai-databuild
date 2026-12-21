@@ -38,7 +38,7 @@ HUNTER = os.path.join(EVO, 'data_sources.json')
 OUT_JSON = os.path.join(EVO, 'llm_candidates.json')
 TRIGGER_JSON = os.path.join(EVO, 'llm_trigger.json')
 
-DEFAULT_MODEL = 'glm-5.3-flashx'
+DEFAULT_MODEL = 'glm-5.3-flash'  # 2026-12-21：实名认证新包 500万 tokens 适用于 glm-5.3-flash，flashx 已耗尽(429)
 API_BASE = os.environ.get('LLM_API_BASE') or 'https://open.bigmodel.cn/api/paas/v4/chat/completions'
 MIN_SETTLED = 30           # 与 judge.MIN_N 对齐
 NEW_SAMPLES_TRIGGER = 50   # 距上次调用新增结算样本阈值
@@ -220,7 +220,7 @@ def main():
     if not key:
         sys.exit('[evolve-v2] 缺 LLM_API_KEY')
     if '4.7' in args.model:
-        sys.exit('[evolve-v2] 拒绝 glm-4.7：用户要求有额度的 glm-5.3-flashx')
+        sys.exit('[evolve-v2] 拒绝 glm-4.7：用户要求有额度的 glm-5.3-flash')
 
     facts = build_facts(reg, gaps, hunter)
     obj, usage, err = call_model(args.model, key, [
