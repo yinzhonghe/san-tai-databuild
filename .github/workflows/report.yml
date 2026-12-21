@@ -21,13 +21,13 @@ on:
         type: choice
         options: ['false', 'true']
       tier:
-        description: '模型档位：high=glm-5.3-flash 质量优先（一次约 4 分钟）/ std=glm-4.7 快速'
+        description: '模型档位：high=glm-5.3-flash 质量优先（一次约 4 分钟）/ std=glm-5.3-flash 同一新额度包'
         required: true
         default: 'high'
         type: choice
         options: [high, std]
       model:
-        description: '强制模型（留空按档位默认；质量补救可填 glm-4.7）'
+        description: '强制模型（留空按档位默认 glm-5.3-flash；勿填 4.7/flashx 已无额度）'
         required: false
         default: ''
         type: string
