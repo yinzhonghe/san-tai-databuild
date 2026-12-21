@@ -1370,11 +1370,11 @@ def system_prompt(slot):
 
 TIER = (os.environ.get('LLM_TIER') or 'high').strip().lower()
 
-# 各档位的候选模型：5.x 是「高质量档」，始终思考（思考链要吃掉上万 token 才动笔）；
-# 4.x 是标准档，可关闭思考、速度快。降级链一律保留，避免 429 时直接失败。
+# 各档位的候选模型：统一用 glm-5.3-flash（实名认证新包 500万 tokens）。
+# 5.x 始终思考（思考链要吃掉上万 token 才动笔），降级链保留同名 flash 重试，避免 429 直接失败。
 TIER_MODELS = {
     # 2026-12-21 更新：flashx 专享包已耗尽(429 余额不足)；实名认证新包 500万 tokens
-    # 适用于 glm-5.3-flash，故 flash 提前为第一候选。glm-4.7 欠费(1113)、4.7-flash 限流(1305)，不用。
+    # 适用于 glm-5.3-flash，故 flash 为第一候选。旧 glm-4.7 / 4.7-flash 已全部无额度(1113/1305)，不用。
     # 用户明确要求：线上一律用 5.x 最新模型，不用 4.x 凑合。
     'high': 'glm-5.3-flash,glm-5.3-flashx',
     'std': 'glm-5.3-flash,glm-5.3-flashx',
@@ -1387,7 +1387,7 @@ def max_tokens_for(model):
     2026-11-30 修正：5.x 强制思考，思考链本身要吃上万 token。原来 24000 里
     思考先占用、正文被挤到 length 截断。提到 48000（glm-5.3-flash 支持 128K 输出），
     给思考留 2 万、正文留 2 万以上，实测才能稳定出完整 JSON。
-    4.7 可关思考，12000 足够。
+    历史：旧 4.x 可关思考，12000 足够（当前候选全是 glm-5，此分支仅保留兼容）。
     """
     return 48000 if model.startswith('glm-5') else 12000
 
@@ -1395,8 +1395,8 @@ def max_tokens_for(model):
 def llm_config():
     """有 LLM_API_KEY 就走真模型（OpenAI 兼容协议）；没有才退回 GitHub Models。
 
-    默认通道是智谱 BigModel。LLM_TIER=high 走 glm-5.3（质量优先），
-    LLM_TIER=std 走 glm-4.7（速度与成本优先）。模型会换代，所以候选写成串、逐个试。
+    默认通道是智谱 BigModel。LLM_TIER=high/std 均走 glm-5.3-flash（实名认证新包 500万 tokens，
+    旧 4.7/flashx 包已全部无额度）。模型会换代，所以候选写成串、逐个试。
 
     GitHub Models 在 Actions runner 上会被出网代理截成 text/plain "OK"，实测不可用，
     所以它只是「理论上存在」的兜底，真跑必须配 LLM_API_KEY。
@@ -1417,7 +1417,7 @@ def call_model(facts, slot, extra_note='', prefer_fast=False, force_models=None)
         return None, None, '没有可用的 LLM_API_KEY'
     if force_models:
         # 人工补跑 / 质量兜底用：跳过档位默认与「重写轮自动加速」，
-        # 例如把收盘档强制交给 glm-4.7，避免 flash 降级稿直接上线。
+        # 例如把收盘档强制交给指定模型，避免降级稿直接上线（当前统一 glm-5.3-flash）。
         models = [m.strip() for m in str(force_models).split(',') if m.strip()]
     elif prefer_fast:
         # 2026-12-01 修复：旧逻辑无条件把 glm-5* 踢出重写轮，造成
@@ -1450,8 +1450,8 @@ def call_model(facts, slot, extra_note='', prefer_fast=False, force_models=None)
         raw = b''
         err = ''
         is5 = model.startswith('glm-5')
-        # 2026-11-30 修正：5.x 强制思考，240s 读超时是历史失败主因（日志实证
-        # glm-5.3-flash 超时而 glm-4.7 57.8s 成功）。job 上限 30 分钟，
+        # 2026-11-30 历史修正：当时 5.x 强制思考，240s 读超时是失败主因
+        # （那次日志里 flash 超时、当时的 4.7 57.8s 成功；4.7 现已无额度不再用）。job 上限 30 分钟，
         # 放宽到 480s 并允许 1 次重试；素材已压到约 2 万字，思考+成文够用。
         timeout = 480 if is5 else 120
         delays = [0, 8] if is5 else RETRY_DELAYS
@@ -2144,14 +2144,14 @@ def main():
                 else:
                     print('[校验] 重写稿未采用：数字 %d→%d 字数 %d→%d 风格 %d→%d'
                           % (len(unverified), len(u2), t1, t2, len(issues), len(i2)))
-            # 2026-11-24 收盘档事故：5.3 超时、4.7 首版 JSON 坏，落到 flash 后风格问题 4 项
-            # 却被「问题数不增加」的规则放过。flash 只配当救急，不能在风格不过关时直接上线。
-            # 2026-12-01：5.3-flash 虽带 flash 后缀，但它是高质量档，不能在风格
-            # 有小瑕疵时被 4.7 整篇替换（正是这次质量倒退的直接原因）。
-            # 只有快速档 flash（4.7-flash / 4-flash）才需要 4.7 补写救急。
+            # 2026-11-24 收盘档事故（历史）：曾是 5.3 超时/4.7 首版 JSON 坏，落到 flash 后
+            # 风格问题 4 项却被「问题数不增加」规则放过。旧 4.7 现已全部无额度，不再参与。
+            # 当前统一 glm-5.3-flash：它虽带 flash 后缀但是高质量档，风格有小瑕疵时
+            # 走同模型自我修订，不再降级替换（旧 4.x 降级链已废弃）。
             if model and model.endswith('flash') and not model.startswith('glm-5') and issues:
                 note3 = '；'.join(note + ['上一版由 flash 生成且风格不过关，这次必须按时段写，收盘稿禁止盘前预测句式。'])
-                # 2026-12-02：4.7 已欠费，改为同模型(flashx)自我修订，不再降级到 4.x
+                # 该分支仅兼容旧的非 5.x flash；当前候选全是 glm-5，实际不会进入。
+                # 自我修订统一用同模型，不再降级到 4.x。
                 content3, model3, _ = call_model(facts, args.slot, note3, force_models=model)
                 if content3:
                     u3 = unmatched_numbers(content3, facts)
