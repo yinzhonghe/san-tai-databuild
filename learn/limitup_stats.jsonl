@@ -59,3 +59,6 @@
 {"type":"watch","date":"2026-12-21","asOf":"2026-12-18","ruleVersion":2,"total":19,"settled":0,"tradable":18,"untradable":1,"winRate":null,"avgRet5":null}
 {"type":"observe","date":"2026-12-21","asOf":"2026-12-18","ruleVersion":2,"n":114,"boardN":29,"weakN":85,"boardWin":6.9,"weakWin":0}
 {"at":"2026-12-21 20:01","asOf":"2026-12-18","settled":523,"baseN":513,"baseRate":1.6,"criteria":{"a":1.6,"b":3.3,"c":46.8,"d":0},"comparison":{"A":1.6,"B":1.7,"C":1},"primary":"sumAll","fallback":false,"top":null}
+{"type":"watch","date":"2026-12-22","asOf":"2026-12-21","ruleVersion":2,"total":13,"settled":0,"tradable":11,"untradable":2,"winRate":null,"avgRet5":null}
+{"type":"observe","date":"2026-12-22","asOf":"2026-12-21","ruleVersion":2,"n":128,"boardN":39,"weakN":89,"boardWin":7.7,"weakWin":0}
+{"at":"2026-12-22 20:03","asOf":"2026-12-21","settled":548,"baseN":538,"baseRate":1.9,"criteria":{"a":1.9,"b":4.5,"c":48.7,"d":0},"comparison":{"A":1.9,"B":1.7,"C":1.9},"primary":"sumAll","fallback":false,"top":null}
