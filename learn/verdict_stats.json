@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-22T12:03:49",
- "total": 59,
- "scored": 59,
- "pending": 0,
+ "updatedAt": "2026-12-23T12:08:18",
+ "total": 62,
+ "scored": 61,
+ "pending": 1,
  "from": "2026-11-19",
- "to": "2026-12-22",
+ "to": "2026-12-23",
  "byVerdict": {
   "偏消极": {
    "n": 12,
@@ -17,20 +17,20 @@
    "cover": 0
   },
   "中性": {
-   "n": 24,
-   "hit": 66.7,
+   "n": 26,
+   "hit": 61.5,
    "cover": 0
   }
  },
  "bySlot": {
   "morning": {
-   "n": 22,
-   "hit": 59.1,
+   "n": 23,
+   "hit": 56.5,
    "cover": 0
   },
   "noon": {
-   "n": 20,
-   "hit": 80,
+   "n": 21,
+   "hit": 76.2,
    "cover": null
   },
   "close": {
@@ -41,6 +41,22 @@
  },
  "recent": [
   {
+   "date": "2026-12-23",
+   "slot": "noon",
+   "verdict": "中性",
+   "ret": -0.68,
+   "hit": false,
+   "covered": null
+  },
+  {
+   "date": "2026-12-23",
+   "slot": "morning",
+   "verdict": "中性",
+   "ret": -0.68,
+   "hit": false,
+   "covered": null
+  },
+  {
    "date": "2026-12-22",
    "slot": "noon",
    "verdict": "中性",
@@ -83,22 +99,6 @@
   {
    "date": "2026-12-18",
    "slot": "noon",
-   "verdict": "中性",
-   "ret": 0.1,
-   "hit": true,
-   "covered": null
-  },
-  {
-   "date": "2026-12-18",
-   "slot": "morning",
-   "verdict": "偏积极",
-   "ret": 0.1,
-   "hit": false,
-   "covered": null
-  },
-  {
-   "date": "2026-12-17",
-   "slot": "close",
    "verdict": "中性",
    "ret": 0.1,
    "hit": true,
