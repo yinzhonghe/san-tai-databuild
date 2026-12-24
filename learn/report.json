@@ -1,18 +1,18 @@
 {
- "updatedAt": "2026-12-23T12:08:18",
- "asOf": "2026-12-23",
+ "updatedAt": "2026-12-24T12:16:25",
+ "asOf": "2026-12-24",
  "today": {
-  "nStock": 124,
-  "nEtf": 33,
+  "nStock": 28,
+  "nEtf": 10,
   "params": {
    "stop": 8,
    "hold": 20,
    "areaMin": 0.2,
    "minScore": 6.37,
-   "cutScore": 6.71,
+   "cutScore": 6.38,
    "keepPct": 70,
-   "model": "c2026-12-23-0.2-0.3-151-8bd31c",
-   "trainedAt": "2026-12-23T12:07:55",
+   "model": "c2026-12-24-0.2-0.3-151-8b4757",
+   "trainedAt": "2026-12-24T12:16:06",
    "oos": {
     "n": 151,
     "win": 71.5,
@@ -190,15 +190,15 @@
   }
  },
  "chan": {
-  "ver": "c2026-12-23-0.2-0.3-151-8bd31c",
+  "ver": "c2026-12-24-0.2-0.3-151-8b4757",
   "adopt": true,
   "hold": 20,
   "areaMin": 0.2,
   "minScore": 6.37,
   "keepPct": 70,
-  "cutScore": 6.71,
+  "cutScore": 6.38,
   "nSignals": 488,
-  "trainedAt": "2026-12-23T12:07:55",
+  "trainedAt": "2026-12-24T12:16:06",
   "oos": {
    "n": 151,
    "win": 71.5,
@@ -446,47 +446,47 @@
   }
  },
  "live": {
-  "total": 555,
-  "ledger": 6024,
+  "total": 782,
+  "ledger": 6062,
   "byVer": {
    "c2026-11-19-0.2-0.3-151-429719": {
-    "n": 231,
-    "win20": 38.1,
-    "avg20": -1.6
+    "n": 238,
+    "win20": 36.6,
+    "avg20": -1.44
    },
    "c2026-11-20-0.2-0.3-151-48d215": {
-    "n": 81,
-    "win20": 79,
-    "avg20": 2.57
+    "n": 83,
+    "win20": 85.5,
+    "avg20": 3.33
    },
    "c2026-11-23-0.2-0.3-151-d9c20c": {
-    "n": 20,
-    "win20": 65,
-    "avg20": 1.58
+    "n": 22,
+    "win20": 63.6,
+    "avg20": 1.51
    },
    "c2026-11-24-0.2-0.3-151-77d152": {
     "n": 78,
-    "win20": 88.5,
-    "avg20": 5.18
+    "win20": 87.2,
+    "avg20": 5.55
    },
    "c2026-11-25-0.2-0.3-151-32e2e9": {
-    "n": 145,
-    "win20": 85.5,
-    "avg20": 7.79
+    "n": 361,
+    "win20": 90,
+    "avg20": 8.82
    }
   }
  },
  "verdict": {
-  "updatedAt": "2026-12-23T12:08:18",
-  "total": 62,
-  "scored": 61,
-  "pending": 1,
+  "updatedAt": "2026-12-24T12:16:25",
+  "total": 64,
+  "scored": 64,
+  "pending": 0,
   "from": "2026-11-19",
-  "to": "2026-12-23",
+  "to": "2026-12-24",
   "byVerdict": {
    "偏消极": {
-    "n": 12,
-    "hit": 75,
+    "n": 13,
+    "hit": 69.2,
     "cover": 0
    },
    "偏积极": {
@@ -495,30 +495,54 @@
     "cover": 0
    },
    "中性": {
-    "n": 26,
-    "hit": 61.5,
+    "n": 28,
+    "hit": 64.3,
     "cover": 0
    }
   },
   "bySlot": {
    "morning": {
-    "n": 23,
-    "hit": 56.5,
+    "n": 24,
+    "hit": 58.3,
     "cover": 0
    },
    "noon": {
-    "n": 21,
-    "hit": 76.2,
+    "n": 22,
+    "hit": 77.3,
     "cover": null
    },
    "close": {
-    "n": 17,
-    "hit": 29.4,
+    "n": 18,
+    "hit": 27.8,
     "cover": null
    }
   },
   "recent": [
    {
+    "date": "2026-12-24",
+    "slot": "noon",
+    "verdict": "中性",
+    "ret": 0.14,
+    "hit": true,
+    "covered": null
+   },
+   {
+    "date": "2026-12-24",
+    "slot": "morning",
+    "verdict": "中性",
+    "ret": 0.14,
+    "hit": true,
+    "covered": null
+   },
+   {
+    "date": "2026-12-23",
+    "slot": "close",
+    "verdict": "偏消极",
+    "ret": 0.14,
+    "hit": false,
+    "covered": null
+   },
+   {
     "date": "2026-12-23",
     "slot": "noon",
     "verdict": "中性",
@@ -556,44 +580,20 @@
     "verdict": "偏积极",
     "ret": -0.59,
     "hit": false,
-    "covered": null
-   },
-   {
-    "date": "2026-12-21",
-    "slot": "morning",
-    "verdict": "偏积极",
-    "ret": 0.12,
-    "hit": false,
-    "covered": null
-   },
-   {
-    "date": "2026-12-18",
-    "slot": "close",
-    "verdict": "中性",
-    "ret": 0.12,
-    "hit": true,
-    "covered": null
-   },
-   {
-    "date": "2026-12-18",
-    "slot": "noon",
-    "verdict": "中性",
-    "ret": 0.1,
-    "hit": true,
     "covered": null
    }
   ]
  },
  "state": {
   "ready": false,
-  "updatedAt": "2026-12-23T12:08:18",
+  "updatedAt": "2026-12-24T12:16:25",
   "days": 1,
   "need": 20,
   "note": "样本累计中"
  },
  "headline": [
   "缠论一买模型 已启用：样本外 T+20 胜率 71.5%（基线 68.4%，n=151）",
-  "点评已对账 61 次，中性 命中 61.5%",
+  "点评已对账 64 次，中性 命中 64.3%",
   "三态校准：样本累计中（每日归档真实快照，20 个交易日后出胜率）"
  ]
 }
