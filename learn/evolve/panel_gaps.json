@@ -1,13 +1,13 @@
 {
-  "asOf": "20261223",
+  "asOf": "20261224",
   "totalCodes": 6052,
   "shortHistory": 1,
   "noVolume": 0,
   "noIndustry": 0,
   "etfNoIndustry": 461,
   "stSkipped": 196,
-  "samples": 1083622,
-  "hits": 65073,
+  "samples": 1083683,
+  "hits": 65010,
   "oneWordSkipped": 1184,
-  "hitRate": 6.01
+  "hitRate": 6
 }
