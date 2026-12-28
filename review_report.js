@@ -1,20 +1,20 @@
 /* 自动生成 by tools/evolve/daily_review.js，勿手改 */
 window.AB_MODEL_REVIEW = {
   "version": "1.0",
-  "asOf": "2026-12-25",
-  "from": "2026-09-22",
-  "generatedAt": "2026-12-25 08:22",
-  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-22 ~ 2026-12-25，早期无信号账本的强势票不计入，避免误判漏掉。",
+  "asOf": "2026-12-28",
+  "from": "2026-09-23",
+  "generatedAt": "2026-12-28 08:21",
+  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-23 ~ 2026-12-28，早期无信号账本的强势票不计入，避免误判漏掉。",
   "summary": {
-    "totalStrong": 117,
+    "totalStrong": 115,
     "caught": 9,
     "caughtHit": 7,
-    "cutBySize": 50,
-    "missed": 58,
-    "withSignal": 59,
-    "caughtRate": 7.7,
+    "cutBySize": 49,
+    "missed": 57,
+    "withSignal": 58,
+    "caughtRate": 7.8,
     "missRate": 49.6,
-    "cutRate": 84.7,
+    "cutRate": 84.5,
     "enough": true,
     "minTotal": 20
   },
@@ -25,19 +25,19 @@ window.AB_MODEL_REVIEW = {
     "volRatio5": null,
     "amtTrend": 22.31,
     "rsSlope20": 21.32,
-    "nmc": 35.11
+    "nmc": 37.73
   },
   "suggestions": [
     {
       "level": "主攻",
       "target": "规则覆盖",
-      "finding": "强势票中 58/117 条（49.6%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
+      "finding": "强势票中 57/115 条（49.6%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
       "action": "把这些漏掉强势票的信号日前特征整理成证据包，交给下一轮智谱快跑提草图；仍走 kernel+settle 正式八关，命中强势票显著性 + 近段对齐率都过才准进 active。不改门槛、不手工塞规则。"
     },
     {
       "level": "主攻",
       "target": "市值筛选层",
-      "finding": "被现有规则抓到但市值层砍掉 50 条（占有信号票 84.7%）。",
+      "finding": "被现有规则抓到但市值层砍掉 49 条（占有信号票 84.5%）。",
       "action": "按 strong35 标签在离线全样本上重新统计各市值档强势命中率，若小盘档系统性更高，用正式流程重标定下限；绝不因单日哪只涨停就临时改。"
     },
     {
@@ -48,38 +48,6 @@ window.AB_MODEL_REVIEW = {
     }
   ],
   "days": [
-    {
-      "date": "2026-09-22",
-      "strong": 2,
-      "buckets": {
-        "抓到且命中": 0,
-        "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 1
-      },
-      "detail": [
-        {
-          "code": "001234.SZ",
-          "name": "泰慕士",
-          "streak": 3,
-          "chg": 10,
-          "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 18.2 亿不在 80~300 区间",
-          "sigDate": "2026-09-22",
-          "nmc": 18.2
-        },
-        {
-          "code": "002238.SZ",
-          "name": "天威视讯",
-          "streak": 3,
-          "chg": 9.95,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
-        }
-      ]
-    },
     {
       "date": "2026-09-23",
       "strong": 3,
