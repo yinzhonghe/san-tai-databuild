@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-29T08:20:58.286Z",
-  "at": "2026-12-29",
-  "dataAsOf": "2026-12-29",
-  "totalSignals": 37586,
-  "totalSettled": 28629,
-  "totalPending": 8957,
+  "generatedAt": "2026-12-30T08:20:45.833Z",
+  "at": "2026-12-30",
+  "dataAsOf": "2026-12-30",
+  "totalSignals": 38819,
+  "totalSettled": 29028,
+  "totalPending": 9791,
   "retireAfter": 3,
   "models": [
     {
@@ -12,13 +12,13 @@
       "name": "深跌破均线+量价背离",
       "horizon": "day",
       "elite": false,
-      "total": 10824,
-      "settled": 10818,
-      "pending": 6,
+      "total": 10840,
+      "settled": 10829,
+      "pending": 11,
       "winRate": 0.436,
-      "avgNet": -0.511,
+      "avgNet": -0.512,
       "excessRate": 0.41,
-      "loseStreak": 7,
+      "loseStreak": 12,
       "retireCandidate": true,
       "byMonth": [
         {
@@ -38,7 +38,7 @@
         },
         {
           "month": "2026-12",
-          "n": 7692,
+          "n": 7703,
           "avgNet": -0.99
         }
       ]
@@ -48,11 +48,11 @@
       "name": "月线·三重超跌洗盘(排除爆波)",
       "horizon": "month",
       "elite": false,
-      "total": 9266,
-      "settled": 6137,
-      "pending": 3129,
+      "total": 9381,
+      "settled": 6138,
+      "pending": 3243,
       "winRate": 0.382,
-      "avgNet": -2.586,
+      "avgNet": -2.588,
       "excessRate": 0.461,
       "loseStreak": 0,
       "retireCandidate": false,
@@ -69,8 +69,8 @@
         },
         {
           "month": "2026-11",
-          "n": 3148,
-          "avgNet": 2.524
+          "n": 3149,
+          "avgNet": 2.519
         }
       ]
     },
@@ -79,13 +79,13 @@
       "name": "周线·60日深缺口温和回调(低波压缩)",
       "horizon": "week",
       "elite": false,
-      "total": 5917,
-      "settled": 4895,
-      "pending": 1022,
-      "winRate": 0.298,
-      "avgNet": -3.155,
-      "excessRate": 0.416,
-      "loseStreak": 4,
+      "total": 6486,
+      "settled": 5243,
+      "pending": 1243,
+      "winRate": 0.285,
+      "avgNet": -3.238,
+      "excessRate": 0.417,
+      "loseStreak": 11,
       "retireCandidate": true,
       "byMonth": [
         {
@@ -105,8 +105,8 @@
         },
         {
           "month": "2026-12",
-          "n": 1910,
-          "avgNet": -2.521
+          "n": 2258,
+          "avgNet": -2.811
         }
       ]
     },
@@ -115,13 +115,13 @@
       "name": "月线·沉寂深坑反转",
       "horizon": "month",
       "elite": false,
-      "total": 8587,
-      "settled": 3817,
-      "pending": 4770,
+      "total": 9102,
+      "settled": 3825,
+      "pending": 5277,
       "winRate": 0.289,
-      "avgNet": -5.028,
-      "excessRate": 0.425,
-      "loseStreak": 0,
+      "avgNet": -5.037,
+      "excessRate": 0.424,
+      "loseStreak": 1,
       "retireCandidate": false,
       "byMonth": [
         {
@@ -136,8 +136,8 @@
         },
         {
           "month": "2026-11",
-          "n": 2377,
-          "avgNet": -1.269
+          "n": 2385,
+          "avgNet": -1.297
         }
       ]
     },
@@ -146,14 +146,14 @@
       "name": "日线·低位首板次日惯性",
       "horizon": "day",
       "elite": true,
-      "total": 1694,
-      "settled": 1687,
-      "pending": 7,
+      "total": 1705,
+      "settled": 1694,
+      "pending": 11,
       "winRate": 0.469,
-      "avgNet": 0.543,
+      "avgNet": 0.541,
       "excessRate": 0.501,
-      "loseStreak": 1,
-      "retireCandidate": false,
+      "loseStreak": 4,
+      "retireCandidate": true,
       "byMonth": [
         {
           "month": "2026-09",
@@ -172,8 +172,8 @@
         },
         {
           "month": "2026-12",
-          "n": 647,
-          "avgNet": -1.22
+          "n": 654,
+          "avgNet": -1.205
         }
       ]
     },
@@ -182,12 +182,12 @@
       "name": "日线·首板温和量惯性",
       "horizon": "day",
       "elite": true,
-      "total": 1298,
-      "settled": 1275,
-      "pending": 23,
-      "winRate": 0.443,
-      "avgNet": 0.326,
-      "excessRate": 0.5,
+      "total": 1305,
+      "settled": 1299,
+      "pending": 6,
+      "winRate": 0.439,
+      "avgNet": 0.268,
+      "excessRate": 0.497,
       "loseStreak": 0,
       "retireCandidate": false,
       "byMonth": [
@@ -208,8 +208,8 @@
         },
         {
           "month": "2026-12",
-          "n": 590,
-          "avgNet": -0.773
+          "n": 614,
+          "avgNet": -0.852
         }
       ]
     }
