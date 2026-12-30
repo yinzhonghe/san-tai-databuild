@@ -1,9 +1,9 @@
-time: 2026-12-29T00:09Z
+time: 2026-12-30T00:08Z
 trigger: workflow_dispatch / mode=full
 --- files ---
--rw-r--r-- 1 runner runner 9.3M Dec 29 00:09 data.js
+-rw-r--r-- 1 runner runner 9.3M Dec 30 00:08 data.js
 --- info ---
-"asOf":"2026-12-28"
+"asOf":"2026-12-29"
 code count: 6105
 --- run log (tail 40) ---
 [info] 首次构建：用 _engine_cfg.json 作为引擎配置（含行业表/阈值）
@@ -39,6 +39,6 @@ compute_engine: 已重算 4 只
   合并全市场估值：6074 只（PE/PB/换手/总市值）
   行业中位 PE：166 个行业（样本≥5 只）
 组装完成：6087 只（其中 0 只已存在→保留原有策展/舆情字段）
-全市场基准 bm = {'m20': -5.5901, 'm60': -18.1736}（用于 RRG 相对强度）
+全市场基准 bm = {'m20': -4.2602, 'm60': -18.1711}（用于 RRG 相对强度）
 data.js 已全市场重算并覆盖：6087 只 A 股。
 exit=0
