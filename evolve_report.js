@@ -1,14 +1,14 @@
 /* 自动生成 by tools/evolve/report.js v2，勿手改 */
 window.AB_EVOLVE_REPORT = {
   "summary": {
-    "state": "第 179 代 · 跑了 140 次试验 · 评估 8150 条候选 · 启用 27 条 / 影子 8123 条",
+    "state": "第 180 代 · 跑了 160 次试验 · 评估 8170 条候选 · 启用 27 条 / 影子 8143 条",
     "did": "把六派理论拆成人类种子，自动变异出候选规则；每条都在 101,843 条历史信号上「逐条算钱」——T 日收盘买、T+3 收盘卖，一字板剔除，扣 0.31% 成本，再用封印的宪法做硬验证 + 软裁判。",
     "result": "追启动整体亏钱：基线净收益 -0.201%、胜率 0.443%。净收益最高的候选 v3sk_haplyd7_v3 达到 13.545%，但覆盖率仅 0.01%、t=0.851——这是少数样本碰巧撞出的高收益，不是可交易策略，已被新增的覆盖率闸门挡下。所以启用 27 条——不是没跑，是没一条够格。",
     "direction": "五关全过才准启用：净收益 > 0%、t ≥ 3、Wilson 胜率下界 ≥ 50%、覆盖率 ≥ 2%、跑赢持有基准。当前最高收益候选栽在【t 仅 0.851、Wilson 下界、覆盖率仅 0.01%】上——净收益能靠少数样本碰出来，t 值和覆盖率碰不出来。方向是给规则喂新特征（历史资金流）+ 用「现场课程」拆子问题找新构件，而不是在旧形态上继续微调阈值。"
   },
-  "at": "2026-12-29",
-  "generatedAt": "2026-12-29T00:06:50.797Z",
-  "dataAsOf": "20261225",
+  "at": "2026-12-30",
+  "generatedAt": "2026-12-30T00:05:22.729Z",
+  "dataAsOf": "20261228",
   "version": "v2",
   "sealOk": true,
   "disclaimer": "数据来自历史回测+kernel裁判，非实盘前瞻收益；净收益已扣0.31%成本，含幸存者偏差、回测偏乐观；不构成投资建议。",
@@ -26,7 +26,7 @@ window.AB_EVOLVE_REPORT = {
       "note": "宪法冻结于旧窗口(2026-01起)的固定标尺，仅供参考；不可与实测基线相减当超额"
     }
   },
-  "totalSamples": 1083744,
+  "totalSamples": 1083804,
   "improvements": [
     {
       "id": "v3sk_haplyd7_v3",
@@ -8853,6 +8853,30 @@ window.AB_EVOLVE_REPORT = {
       ]
     },
     {
+      "id": "mut_g20261230_6_92mb",
+      "desc": "[变异] [v3草图] [month·主攻] 高趋势+浅回踩+中期动量确认收紧版：在 maGap60 高趋势骨架上叠 ret20>10 与 pullback20∈[-2,0] 更紧回踩带，离线实测覆盖0.93%/净+1.99%/Wilson0.470/lift3.95/连板命中15条，命中率远超0.3%门槛，重点攻 Wilson",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 2287,
+      "netRet3": 1.62,
+      "netDelta": 1.821,
+      "winRate": 48.97,
+      "wilson": 46.93,
+      "tStat": 4.123,
+      "coverage": 2.35,
+      "worstSeg": -21.9054,
+      "excessOverHold": 1.92,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_h9h8vz_v0"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "v3sk_hfczzbr_v3",
       "desc": "[v3草图] 突破前夜·趋势中高分位簇：贴新高带+maGap60中高趋势(非Q10极端)+行业相对强度为正——按第136轮方向纠错，在全市场预测场景 maGap60/ret60 为正向(AUC~0.64)，但需限制在中高分位避免追高净为负；rsSlope20>0 确认强于行业",
       "status": "shadow",
@@ -8985,6 +9009,30 @@ window.AB_EVOLVE_REPORT = {
       "softJudge": "REFUTED",
       "elo": null,
       "parentIds": [],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_0_dtyl",
+      "desc": "[变异] [v3草图] [v3草图][month·主攻·提前埋伏] 强趋势内浅回踩揉洗：maGap60>@P1(高位锚换掉16_2hru的maGap20弱锚)、pullback20 between @P2~@P3(距20日高点近、浅回踩不破位，量纲与16_2hru实测网格同口径)、amtTrend>@P4(揉洗期不缩势)、volSqueeze60<@P5；unless排除连板。建议网格：P1∈[8,18](%)，P2∈[-10,-5]，P3∈[-3,-1]，P4∈[8,15]，P5∈[0.85,1.05]。改进 mut_g20261205_16_2hru(lift 0.125近期最低)+剔除18_9uqk的closePos弱因子",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 76,
+      "netRet3": 1.6107,
+      "netDelta": 1.811,
+      "winRate": 50,
+      "wilson": 39.03,
+      "tStat": 1.331,
+      "coverage": 0.08,
+      "worstSeg": 7.002,
+      "excessOverHold": 1.9107,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hhevdiu_v6"
+      ],
       "ablation": null,
       "dataNeeds": []
     },
@@ -21074,6 +21122,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261230_18_ni96",
+      "desc": "[变异] [v3草图] 深回踩带[-18,-4]+放量[1,1.8]，第三条件换「连阴未深consecDown between(1,3)」（语义：连续阴跌末段的洗盘末端，consecDown是AUC榜最高特征0.532，与amtTrend/ret20簇不同）",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 2548,
+      "netRet3": 1.1456,
+      "netDelta": 1.346,
+      "winRate": 50.35,
+      "wilson": 48.41,
+      "tStat": 3.596,
+      "coverage": 2.62,
+      "worstSeg": -18.8168,
+      "excessOverHold": 1.4456,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hkxyw38_v5"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "v3sk_hcmtomj_v1",
       "desc": "[v3草图] 均线粘合后发散初期：20日线与60日线距离收敛到极窄(粘合)，且20日线刚上穿走平发散、当日温和放量——粘合末端的方向选择前夜，与贴前高突破带结构不同",
       "status": "shadow",
@@ -27462,6 +27534,30 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261230_4_jeo1",
+      "desc": "[变异] [v3草图] 深回踩带[-18,-4]+放量[1,1.8]，第三条件换「连阴未深consecDown between(1,3)」（语义：连续阴跌末段的洗盘末端，consecDown是AUC榜最高特征0.532，与amtTrend/ret20簇不同）",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 7292,
+      "netRet3": 0.8657,
+      "netDelta": 1.066,
+      "winRate": 48.33,
+      "wilson": 47.18,
+      "tStat": 4.699,
+      "coverage": 7.5,
+      "worstSeg": -14.0107,
+      "excessOverHold": 1.1657,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hkxyw38_v7"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "v3sk_hfozccf_v1",
       "desc": "[v3草图] 揉洗深度归一·回撤与趋势的比值特征：新表达式 pullRatio = pullback20/max(ret60,1)——回撤占中期涨幅比例小(强趋势内的浅回踩)而非深回撤(普通票下跌)。改进 mut_g20261217_14_o0vg(HARD_PASS但softJudge REFUTED， eliteLift 0.792捡了普通回撤票)，用比值维度替代两条独立门槛",
       "status": "shadow",
@@ -33810,6 +33906,30 @@ window.AB_EVOLVE_REPORT = {
       "softJudge": "REFUTED",
       "elo": null,
       "parentIds": [],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_5_a7ns",
+      "desc": "[变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 10908,
+      "netRet3": 0.6944,
+      "netDelta": 0.895,
+      "winRate": 48.51,
+      "wilson": 47.58,
+      "tStat": 5.722,
+      "coverage": 11.21,
+      "worstSeg": -10.8789,
+      "excessOverHold": 0.9944,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261204_17_n7oh"
+      ],
       "ablation": null,
       "dataNeeds": []
     },
@@ -53660,6 +53780,30 @@ window.AB_EVOLVE_REPORT = {
       "elo": null,
       "parentIds": [
         "mut_g20261126_18_n1tw"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_17_w0gn",
+      "desc": "[变异] [变异] [变异] [变异] [人类种子] 20日高点回撤5~15%+缩量",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 46901,
+      "netRet3": 0.168,
+      "netDelta": 0.369,
+      "winRate": 47.65,
+      "wilson": 47.2,
+      "tStat": 2.798,
+      "coverage": 48.22,
+      "worstSeg": -9.7004,
+      "excessOverHold": 0.468,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_10_o0oe"
       ],
       "ablation": null,
       "dataNeeds": []
@@ -190012,6 +190156,342 @@ window.AB_EVOLVE_REPORT = {
       "dataNeeds": []
     },
     {
+      "id": "mut_g20261230_1_qu9z",
+      "desc": "[变异] [v3草图] 均线收敛发散点火：长期60日趋势线上方但20日线与价格距离收敛（粘合），T日出现小阳实体+温和放量，押注粘合后向上发散进真新发。改进上代 momAccel 系列（净过但连板0条）：把「短动量加速」换成「中期均线距离压缩」这一结构上不同的前兆——粘合意味着换手充分、上方套牢盘少，一旦启动更可能跨阶段连涨而非一次性冲高",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hmzz7o1_v3"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_2_5502",
+      "desc": "[变异] [v3草图] [month·主攻] 高覆盖双条件大样本降噪：volSqueeze20 收缩 + closePos 强收盘，两个近全覆盖正值域高频特征构成最小可证伪结构（蓄势+承接），先以最大样本把 t 推过 3.0 再谈精修；月度逻辑不加多余约束、靠网格分层读 month 分布。改进 mut_g20261204_9_6q4o / 10_07tk（volSqueeze20 负 between 与 bodyRatio<0 恒假致覆盖≈0、从未获读数），同时承接 12_50h3 的 t=2.195 差样本问题",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_h4uv38y_v5"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_3_mu80",
+      "desc": "[变异] [v3草图] [month] 前高下方缩量整固（骨架bug修复重测）：收盘距前20日高点不足5%、站上20日线、ATR收缩、量能温和未滞涨。修复 mut_g20261204_19_9dbm 中 volRatio5 被赋-12.5~-7.5空集区间（量恒正不成立）致近高点month骨架未测；同时把回撤结构从15号的-15~-5深带前移至近前高浅带。建议域：P1∈[-5,-3]，P2∈[-1.5,-0.2]，P3∈[0.7,0.92]，P4∈[0.5,2]，P5∈[0.6,0.9]，P6∈[1.0,1.3]",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hwbeppl_v1"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_7_sgl6",
+      "desc": "[变异] [v3草图] [month·主攻] 波动收缩×首量阶跃比·量纲修复版：新特征 sqVol=volRatio5/max(volSqueeze60,0.3)，衡量「收缩背景下当日量能相对抬升速率」；sqVol between(2,4) 温和阶跃非爆量 + pullback20∈[-6,0] 未深破位 + maGap60∈[0,8] 趋势内但非极端高位。与第126轮失败的 volIgnite 版本区别：sqVol 用固定下限0.3归一防除小数爆值，且明确 sqVol 中带而非极端带",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hl0icce_v2"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_8_qy4t",
+      "desc": "[变异] [v3草图] [month·主攻] 波动深压缩后量能预热比值：volSqueeze60 深压缩(volSqueeze60×volRamp 构造压缩-预热比 sqRamp)——长期波动收敛+短期量能温和抬升=吸筹完成待启动。改进 mut_g20261205_18_7uu7(特批轨草图未获验证结果)：把 volSqueeze60 与 volRamp 的独立单边条件合成为乘积表达式提高选择性，amtTrend 上界防已放量，走常规覆盖轨而非特批",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hsuhn18_v4"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_9_z9lp",
+      "desc": "[变异] [变异] [变异] [v3草图] [v3草图][month·主攻·回踩骨架修复] 强势股缩量浅回踩（修复上轮退化阈值）：pullback20 between @P1~@P2（比率量纲，建议-0.12~-0.03，距20日高点回踩3%~12%未破位）+ maGap60 > @P3（%量纲，建议5~15）+ ret60 > @P4（%量纲，建议10~30）+ volSqueeze60 < @P5（建议0.85~1.05）；unless streakLimit≥1。回踩不破位+中期强势未损，是启动前蓄势而非追高",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_14_tbvb"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_10_rjkb",
+      "desc": "[变异] [变异] [v3草图] [month·主攻] 高趋势+浅回踩+温和放量骨架（第129轮最强实证方向）：maGap60>8 高趋势单独 lift2.02，叠 volRatio5∈[1,1.5] 温和放量+pullback20∈[-3,0] 浅回踩不破位，实测覆盖2.04%/净+1.86%/t4.36/Wilson0.471/lift2.41/连板命中20条。改进 mut_g20261205_11_yt0v（t=8.8 但 lift 仅2.07 因 maGap60/pullback20 阈值太宽选到安静票）：趋势阈值抬到中高分位、回踩带收紧为浅回踩。网格：@P1∈[6,12]、@P2∈[1,1.2]、@P3∈[1.2,1.5]、@P4∈[-3,-2]、@P5∈[-1,0]",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261206_9_ci7l"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_11_7ytc",
+      "desc": "[变异] [变异] [v3草图] [v3草图][month·主攻] 箱体末端贴20日高+缩量+量能预热：直接落实宪章'盘整→启动前1~3天'，20日收益限定平盘~微涨(修正brf3的阴跌带)、收盘贴近前20日高点未破、ATR收缩、量温和爬升、MA60趋势内。持有逻辑：突破前夜按月维中期结构持有，突破确认由后续信号接力",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261204_2_t0ov"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_12_3ik8",
+      "desc": "[变异] [变异] [v3草图] [month] 贴近20日高点+长周期波动收缩+温和量：临突破蓄势结构，替换上代恒真条件为真收缩阈值并剔除连阴弱势项",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261204_6_5ivz"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_13_pr3v",
+      "desc": "[变异] [v3草图] 收缩后量能爆发比：新特征 sqVolPop=volRatio5/max(volSqueeze60,0.3)（60日波动长期收缩+当日相对量爆发度，压缩越久首度放量=沉睡票被唤醒），叠 breakout20 between @P1~@P2（贴近20日高点但未涨停）+ closePos>@P3 强收盘确认",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_REJECT",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hyf7jia_v0"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_14_ia56",
+      "desc": "[变异] [v3草图] [month] 贴近20日高点蓄势+量能温和预热+当日强收盘：把T+3浅亏的突破前夜结构迁month，closePos承担'启动前1~3天'时点职能",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_h10brj8_v2"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_15_q5fv",
+      "desc": "[变异] [v3草图] [v3草图][month·主攻] 波动收敛带×中期强势×温和放量：volSqueeze60 有效收缩带(网格下界0~0.1、上界0.7~1.0)+maGap60>@P3(网格3~12)+amtTrend>@P4(网格8~18)。改进 mut_g20261205_11_edco：其 eliteLift 1.458/eliteRate 0.70% 已过精英关、t=8.17，但胜率46.42%低于Wilson线(月基线46.88%+2pp=48.88%)被REFUTED——卡Wilson故收紧：叠加 amtTrend(AUC 0.564，强势均值15.3 vs 普通11.1)与 maGap60 收紧网格(AUC 0.583)提胜率稳定性，保留已验证的精英富集骨架不放松",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "v3sk_hivgvkh_v7"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_16_kwaw",
+      "desc": "[变异] [变异] [变异] [v3草图] [month·主攻] 60日线上方+波动收缩+行业相对强势的中期蓄势仓：月度持有逻辑全靠 when 表达——maGap60>0 中期趋势结构 + volSqueeze20 收缩=蓄势末端 + rsSlope20>0 资金相对偏好仍在，押注月维趋势延续跑赢 month 正基线。改进 mut_g20261204_12_50h3（上轮唯一净收益为正：netRet3=+0.1899%，但胜率45.08%卡Wilson、t=2.195卡t值）→ 定向收紧两条正交过滤提胜率稳定性",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_3_mksz"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
+      "id": "mut_g20261230_19_tpnt",
+      "desc": "[变异] [变异] [v3草图] [v3草图][month·主攻] 高t放量趋势基座换真锚收 Wilson：承接 mut_g20261205_18_gqwg（t=7.766/净+0.577%/eliteLift 1.50 已过四关，唯胜率46.28%<月基线+2pp≈48.9% 被 REFUTED）——其 volRamp>0 与 amtTrend>0 恒真、实际只有 maGap60>0 一个锚，本版换成 amtTrend 温和带（AUC 0.564，带内=温和放量、上界防末端过热）+ rsSlope20 强于行业（AUC 0.567），用真实区分度换 +2.6pp 胜率",
+      "status": "shadow",
+      "origin": "mutation",
+      "generation": null,
+      "n": 0,
+      "netRet3": null,
+      "netDelta": null,
+      "winRate": null,
+      "wilson": null,
+      "tStat": null,
+      "coverage": 0,
+      "worstSeg": null,
+      "excessOverHold": null,
+      "hardGate": "HARD_PASS",
+      "softJudge": "REFUTED",
+      "elo": null,
+      "parentIds": [
+        "mut_g20261205_16_0ynq"
+      ],
+      "ablation": null,
+      "dataNeeds": []
+    },
+    {
       "id": "mut_g20261205_13_0rcg",
       "desc": "[变异] [变异] [v3草图] [候选][month·主攻] 温和缩量上行的锁筹缓涨（pvrDiv 正方向的 month 化）：修 mut_g20261204_18_qmut（T+3净收益-0.2047，为全部实测中最接近转正的弱负、未被强证伪）与 mut_g20261204_11_x3ig（REFUTED 无实测）——锁筹缓涨本质是中期现象，T+3 口径系统性低估其价值；本版迁 month 正基线维度，pvrDiv 取温和正区间防极端值，加 rsSlope 相对强度锚排除弱股阴缩、量能上下界防地量虚涨与放量对倒，unless 排短期乖离过大；month 持有逻辑：筹码锁定下的中期缓涨趋势，靠 maGap60+rsSlope 表达",
       "status": "active",
@@ -190028,7 +190508,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.4692,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 2237,
+      "elo": 2285,
       "parentIds": [
         "mut_g20261204_2_0rcv"
       ],
@@ -190052,7 +190532,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.4617,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 2133,
+      "elo": 2174,
       "parentIds": [
         "v3sk_hc88n2q_v2"
       ],
@@ -190076,7 +190556,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.1861,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 2070,
+      "elo": 2105,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190098,7 +190578,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 1.1846,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 2008,
+      "elo": 2038,
       "parentIds": [
         "v3sk_hlsdpje_v6"
       ],
@@ -190122,7 +190602,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1962,
+      "elo": 1989,
       "parentIds": [
         "mut_g20261204_10_0j91"
       ],
@@ -190146,7 +190626,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1912,
+      "elo": 1936,
       "parentIds": [
         "mut_g20261204_16_2fre"
       ],
@@ -190170,7 +190650,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1859,
+      "elo": 1877,
       "parentIds": [
         "mut_g20261204_16_2fre"
       ],
@@ -190194,7 +190674,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9651,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1819,
+      "elo": 1837,
       "parentIds": [
         "mut_g20261205_11_8mh3"
       ],
@@ -190218,7 +190698,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.9584,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1758,
+      "elo": 1772,
       "parentIds": [
         "v3sk_h362a2p_v6"
       ],
@@ -190242,7 +190722,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.8271,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1683,
+      "elo": 1697,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190264,7 +190744,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.8164,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1641,
+      "elo": 1654,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190286,7 +190766,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.7881,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1602,
+      "elo": 1611,
       "parentIds": [
         "mut_g20261205_9_rctk"
       ],
@@ -190310,7 +190790,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.7573,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1534,
+      "elo": 1543,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190332,7 +190812,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.7019,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1492,
+      "elo": 1498,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190354,7 +190834,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6898,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1443,
+      "elo": 1450,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190376,7 +190856,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6868,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1396,
+      "elo": 1400,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190398,7 +190878,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.6761,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1343,
+      "elo": 1346,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190442,7 +190922,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": 0.5108,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1275,
+      "elo": 1270,
       "parentIds": [
         "mut_g20261204_15_ffde"
       ],
@@ -190466,7 +190946,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.1028,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1366,
+      "elo": 1290,
       "parentIds": [
         "v3sk_huikq7z_v49"
       ],
@@ -190490,7 +190970,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.55,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1170,
+      "elo": 1147,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190512,7 +190992,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.7333,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1138,
+      "elo": 1112,
       "parentIds": [
         "v3sk_hlq7438_v6"
       ],
@@ -190536,7 +191016,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.7499,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 1062,
+      "elo": 1034,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190558,7 +191038,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -0.899,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 993,
+      "elo": 963,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190580,7 +191060,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -1.5184,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 911,
+      "elo": 877,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": [
@@ -190605,7 +191085,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -1.8536,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 826,
+      "elo": 788,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190627,7 +191107,7 @@ window.AB_EVOLVE_REPORT = {
       "excessOverHold": -1.9574,
       "hardGate": "HARD_PASS",
       "softJudge": "NOT_REFUTED",
-      "elo": 738,
+      "elo": 693,
       "parentIds": [],
       "ablation": null,
       "dataNeeds": []
@@ -190641,11 +191121,11 @@ window.AB_EVOLVE_REPORT = {
     "模型建议：优先验证草图1：在唯一实测lift=2.083的缩量+温和放量+强相对强度骨架上加收盘位置/实体质量过滤，是当前离精英关最近的可改进方向"
   ],
   "population": {
-    "generation": 179,
-    "total": 8150,
+    "generation": 180,
+    "total": 8170,
     "active": 27,
-    "shadow": 8123,
-    "trialTotal": 140,
+    "shadow": 8143,
+    "trialTotal": 160,
     "needTestTime": false
   },
   "validation": {
@@ -190659,15 +191139,15 @@ window.AB_EVOLVE_REPORT = {
   },
   "heartbeat": {
     "status": "done",
-    "date": "2026-12-29",
-    "gen": 179
+    "date": "2026-12-30",
+    "gen": 180
   },
   "dailyHistory": [
     {
-      "at": "2026-12-29T08:06:49.615Z",
-      "gen": 179,
+      "at": "2026-12-30T08:05:21.790Z",
+      "gen": 180,
       "active": 27,
-      "evaluated": 8150
+      "evaluated": 8170
     }
   ],
   "llmOneLine": "优先验证草图1：在唯一实测lift=2.083的缩量+温和放量+强相对强度骨架上加收盘位置/实体质量过滤，是当前离精英关最近的可改进方向"
