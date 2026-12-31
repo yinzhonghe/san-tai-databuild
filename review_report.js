@@ -1,20 +1,20 @@
 /* 自动生成 by tools/evolve/daily_review.js，勿手改 */
 window.AB_MODEL_REVIEW = {
   "version": "1.0",
-  "asOf": "2026-12-30",
-  "from": "2026-09-28",
-  "generatedAt": "2026-12-30 08:22",
-  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-28 ~ 2026-12-30，早期无信号账本的强势票不计入，避免误判漏掉。",
+  "asOf": "2026-12-31",
+  "from": "2026-09-29",
+  "generatedAt": "2026-12-31 08:22",
+  "note": "用新发启动强势票（连板3~5，K线回放事后确认）复盘现有模型的提前埋伏能力；只归因+建议，不改模型。窗口限定在信号账本覆盖的 2026-09-29 ~ 2026-12-31，早期无信号账本的强势票不计入，避免误判漏掉。",
   "summary": {
-    "totalStrong": 110,
+    "totalStrong": 107,
     "caught": 9,
     "caughtHit": 7,
-    "cutBySize": 48,
-    "missed": 53,
-    "withSignal": 57,
-    "caughtRate": 8.2,
-    "missRate": 48.2,
-    "cutRate": 84.2,
+    "cutBySize": 47,
+    "missed": 51,
+    "withSignal": 56,
+    "caughtRate": 8.4,
+    "missRate": 47.7,
+    "cutRate": 83.9,
     "enough": true,
     "minTotal": 20
   },
@@ -23,7 +23,7 @@ window.AB_MODEL_REVIEW = {
     "pullback20": 0,
     "ret60": null,
     "volRatio5": null,
-    "amtTrend": 22.31,
+    "amtTrend": 22.72,
     "rsSlope20": 20.48,
     "nmc": 37.73
   },
@@ -31,13 +31,13 @@ window.AB_MODEL_REVIEW = {
     {
       "level": "主攻",
       "target": "规则覆盖",
-      "finding": "强势票中 53/110 条（48.2%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
+      "finding": "强势票中 51/107 条（47.7%）在信号窗内完全无信号——现有 active 规则的特征域没覆盖到这类票。",
       "action": "把这些漏掉强势票的信号日前特征整理成证据包，交给下一轮智谱快跑提草图；仍走 kernel+settle 正式八关，命中强势票显著性 + 近段对齐率都过才准进 active。不改门槛、不手工塞规则。"
     },
     {
       "level": "主攻",
       "target": "市值筛选层",
-      "finding": "被现有规则抓到但市值层砍掉 48 条（占有信号票 84.2%）。",
+      "finding": "被现有规则抓到但市值层砍掉 47 条（占有信号票 83.9%）。",
       "action": "按 strong35 标签在离线全样本上重新统计各市值档强势命中率，若小盘档系统性更高，用正式流程重标定下限；绝不因单日哪只涨停就临时改。"
     },
     {
@@ -48,48 +48,6 @@ window.AB_MODEL_REVIEW = {
     }
   ],
   "days": [
-    {
-      "date": "2026-09-28",
-      "strong": 3,
-      "buckets": {
-        "抓到且命中": 0,
-        "抓到未命中强势": 0,
-        "市值层砍掉": 1,
-        "规则未命中": 2
-      },
-      "detail": [
-        {
-          "code": "000011.SZ",
-          "name": "深物业A",
-          "streak": 3,
-          "chg": 10,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
-        },
-        {
-          "code": "000678.SZ",
-          "name": "襄阳轴承",
-          "streak": 3,
-          "chg": 10.02,
-          "bucket": "市值层砍掉",
-          "reason": "规则命中但流通市值 77.1 亿不在 80~300 区间",
-          "sigDate": "2026-09-28",
-          "nmc": 77.1
-        },
-        {
-          "code": "301190.SZ",
-          "name": "善水科技",
-          "streak": 3,
-          "chg": 20.29,
-          "bucket": "规则未命中",
-          "reason": "信号窗内无埋伏信号——强势票特征不在现有 active 规则覆盖区",
-          "sigDate": null,
-          "nmc": null
-        }
-      ]
-    },
     {
       "date": "2026-09-29",
       "strong": 4,
