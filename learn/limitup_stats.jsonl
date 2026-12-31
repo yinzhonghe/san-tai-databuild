@@ -80,3 +80,6 @@
 {"type":"watch","date":"2026-12-30","asOf":"2026-12-29","ruleVersion":2,"total":17,"settled":0,"tradable":13,"untradable":4,"winRate":null,"avgRet5":null}
 {"type":"observe","date":"2026-12-30","asOf":"2026-12-29","ruleVersion":2,"n":160,"boardN":36,"weakN":124,"boardWin":2.8,"weakWin":0}
 {"at":"2026-12-30 19:51","asOf":"2026-12-29","settled":770,"baseN":761,"baseRate":1.4,"criteria":{"a":1.4,"b":2.9,"c":45.7,"d":0},"comparison":{"A":1.4,"B":1.8,"C":3.9},"primary":"sumAll","fallback":false,"top":{"label":"信号日收涨","t5":3,"n":332}}
+{"type":"watch","date":"2026-12-31","asOf":"2026-12-30","ruleVersion":2,"total":19,"settled":0,"tradable":18,"untradable":1,"winRate":null,"avgRet5":null}
+{"type":"observe","date":"2026-12-31","asOf":"2026-12-30","ruleVersion":2,"n":152,"boardN":35,"weakN":117,"boardWin":5.7,"weakWin":0}
+{"at":"2026-12-31 19:49","asOf":"2026-12-30","settled":790,"baseN":778,"baseRate":2.1,"criteria":{"a":2.1,"b":3.9,"c":45.8,"d":0.1},"comparison":{"A":2.1,"B":1.9,"C":5.1},"primary":"sumAll","fallback":false,"top":{"label":"信号日收涨","t5":3.8,"n":342}}
