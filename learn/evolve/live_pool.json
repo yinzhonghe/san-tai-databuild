@@ -978,77 +978,77 @@
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.2108,
-      "elo": 1261
+      "elo": 1252
     },
     {
       "id": "mut_g20261204_16_2fre",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 2013
+      "elo": 2036
     },
     {
       "id": "v3sk_hlsdpje_v6",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.8861,
-      "elo": 2137
+      "elo": 2167
     },
     {
       "id": "mut_g20261204_10_1rnx",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1960
+      "elo": 1981
     },
     {
       "id": "mut_g20261204_2_0rcv",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 1.1617,
-      "elo": 2211
+      "elo": 2246
     },
     {
       "id": "mut_g20261205_12_2bgd",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.8846,
-      "elo": 2067
+      "elo": 2092
     },
     {
       "id": "mut_g20261205_11_8mh3",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1897
+      "elo": 1916
     },
     {
       "id": "v3sk_h362a2p_v0",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.5164,
-      "elo": 1664
+      "elo": 1670
     },
     {
       "id": "v3sk_h362a2p_v1",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.5271,
-      "elo": 1709
+      "elo": 1719
     },
     {
       "id": "v3sk_h362a2p_v2",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.4573,
-      "elo": 1547
+      "elo": 1551
     },
     {
       "id": "v3sk_h362a2p_v3",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.4019,
-      "elo": 1500
+      "elo": 1503
     },
     {
       "id": "v3sk_h362a2p_v4",
@@ -1069,42 +1069,98 @@
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.3671,
-      "elo": 1289
+      "elo": 1283
     },
     {
       "id": "v3sk_h362a2p_v7",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.3761,
-      "elo": 1343
+      "elo": 1342
     },
     {
       "id": "mut_g20261205_1_qex4",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6651,
-      "elo": 1854
+      "elo": 1870
     },
     {
       "id": "mut_g20261205_13_0rcg",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 1.1692,
-      "elo": 2329
+      "elo": 2370
     },
     {
       "id": "mut_g20261208_9_2h5j",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.6584,
-      "elo": 1785
+      "elo": 1798
     },
     {
       "id": "mut_g20261214_8_9fvv",
       "bornAt": "2026-12-17",
       "loseStreak": 0,
       "lastNet": 0.4881,
-      "elo": 1617
+      "elo": 1624
+    },
+    {
+      "id": "mut_g20261204_8_y4b8",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -1.0333,
+      "elo": 1067
+    },
+    {
+      "id": "v37_grid_amt10_deep",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -2.2574,
+      "elo": 615
+    },
+    {
+      "id": "v37_grid_amt10_mid",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -2.1536,
+      "elo": 719
+    },
+    {
+      "id": "v37_grid_ret20_w18",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -1.0499,
+      "elo": 986
+    },
+    {
+      "id": "v37_grid_ret20_w22",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -0.85,
+      "elo": 1110
+    },
+    {
+      "id": "v37_grid_squeeze_c3",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -1.199,
+      "elo": 908
+    },
+    {
+      "id": "v3sk_hrca7bc_v3",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -1.8184,
+      "elo": 818
+    },
+    {
+      "id": "mut_g20261229_10_fmkd",
+      "bornAt": "2027-01-01",
+      "loseStreak": 1,
+      "lastNet": -0.4028,
+      "elo": 1210
     }
   ],
   "history": [
@@ -2012,6 +2068,11 @@
       "at": "2026-12-31",
       "active": 27,
       "live": 158
+    },
+    {
+      "at": "2027-01-01",
+      "active": 27,
+      "live": 166
     }
   ]
 }
