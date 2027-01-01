@@ -1,7 +1,7 @@
 {
- "version": "c2026-12-31-0.2-0.3-151-17abc2",
+ "version": "c2027-01-01-0.2-0.3-151-bddf27",
  "type": "scorecard",
- "trainedAt": "2026-12-31T11:49:14",
+ "trainedAt": "2027-01-01T12:23:37",
  "asOf": "2026-11-18",
  "target": "r20",
  "hold": 20,
